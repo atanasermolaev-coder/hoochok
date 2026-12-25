@@ -11,3 +11,11 @@ for(const [phrase,code] of [["Собираем персональные данн
 for(const url of ["https://mail.example.com/inbox","https://example.com/login","chrome://settings","https://chat.example.com","https://example.com/account"]){test("private page "+url,()=>assert.equal(restricted(url),true))}
 test("public page",()=>assert.equal(restricted("https://example.com/shop"),false));
 test("manual by default",()=>assert.equal(defaults.auto,false));
+
+for(const phrase of ["Через 7 дней — 299 рублей в месяц", "Подписка стоит 499 ₽/мес.", "$9.99 per month", "15 USD per year"]){test("recurring "+phrase,()=>assert.ok(detect(phrase,"purchase").some(x=>x.code==="V1-recurring")))}
+for(const phrase of ["Гарантия 12 месяцев", "Цена 499 рублей", "Доставка за 7 дней"]){test("no recurring "+phrase,()=>assert.ok(!detect(phrase,"purchase").some(x=>x.code==="V1-recurring")))}
+
+test("remote API configuration requires HTTPS and no credentials/path",()=>{assert.equal(shared.normalizeApiBase('https://api.example.org'),'https://api.example.org');for(const u of ['http://api.example.org','https://user:pass@api.example.org','https://api.example.org/path','https://api.example.org/?secret=1'])assert.throws(()=>shared.normalizeApiBase(u));assert.equal(shared.normalizeApiBase('http://127.0.0.1:8000'),'http://127.0.0.1:8000')});
+test("trial converts to explicit billed period",()=>assert.ok(detect("Free trial for 7 days. Then $9.99 per month","purchase").some(x=>x.code==="V1-trial-convert")));
+test("free delivery is not a paid trial",()=>assert.ok(!detect("Free delivery in 7 days, then order again","purchase").some(x=>x.code==="V1-trial-convert")));
+test("manual cancellation channel",()=>assert.ok(detect("Cancel your subscription by phone or call us","purchase").some(x=>x.code==="V1-cancel-channel")));

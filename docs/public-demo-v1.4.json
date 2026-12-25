@@ -1,0 +1,18 @@
+{
+  "url": "https://books.toscrape.com/",
+  "method": "live public demo HTML, isolated Chromium DOM and extension API adapter; blocked external page resources",
+  "report": {
+    "signals": {
+      "status": "complete",
+      "signals": []
+    },
+    "purchase": {
+      "status": "complete",
+      "signals": []
+    },
+    "privacy": {
+      "status": "complete",
+      "signals": []
+    }
+  }
+}

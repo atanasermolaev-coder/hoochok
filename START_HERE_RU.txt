@@ -1,5 +1,14 @@
-КРЮЧОК — БЫСТРЫЙ ЗАПУСК
+КРЮЧОК 1.4 — БЫСТРЫЙ ЗАПУСК
 ========================
+
+macOS (14+, Intel/Apple Silicon):
+1. Установите нативный Python 3.12 и Tesseract 5.x.
+2. В папке проекта: chmod +x start_macos.command
+3. ./start_macos.command
+4. Откройте http://127.0.0.1:8000/
+5. Safari: extension/dist-safari, Firefox: extension/dist-firefox,
+   Chrome/Edge: extension/dist.
+   Порядок установки: docs/MACOS_BROWSER_COMPAT.md.
 
 Windows:
 1. Распакуйте ВЕСЬ архив.
@@ -8,7 +17,7 @@ Windows:
    https://tesseract-ocr.github.io/tessdoc/Installation.html
    Русские и английские языковые веса уже лежат в models.
 4. Запустите start_windows.cmd.
-5. Дождитесь сообщения OCR and ONNX models ready.
+5. Дождитесь сообщения SELF-CHECK OK.
 6. В Chrome/Edge откройте http://127.0.0.1:8000/
 7. Для расширения: chrome://extensions -> Режим разработчика ->
    Загрузить распакованное расширение -> выберите extension/dist.
@@ -21,14 +30,19 @@ Linux: bash start_linux.sh
 
 Содержимое:
  README.md                   подробная инструкция
- docs/REQUIREMENTS.md        соответствие ПР1–ПР8
- docs/TEST_REPORT.md         результаты, ограничения
+ docs/REPORTS_AUDIT_1.2.md    актуальная сверка ПР1–ПР8
+ docs/REQUIREMENTS.md        история соответствия требований
+ docs/CHANGELOG_1.4.md       текущие результаты, ограничения
+ docs/MACOS_BROWSER_COMPAT.md  инструкция macOS и браузеры
+ docs/TEST_REPORT.md         первоначальные результаты 1.0
  docs/ARCHITECTURE.md        архитектура и API
  docs/screenshots/           скриншоты выполненных проверок
  models/                     OCR и обученные ONNX-модели
  web/dist/                   готовый веб-интерфейс
  extension/dist/             готовое расширение Chromium
- server/                     серверные исходники
+ extension/dist-safari/      готовые ресурсы расширения Safari
+ extension/dist-firefox/     готовое расширение Firefox
+ src/kruchok/                устанавливаемый пакет Python: api/domain/services/analysis/adapters
  tests/ и extension/tests/   автотесты
  scripts/                    обучение, benchmark, самопроверка
 
@@ -36,3 +50,10 @@ Linux: bash start_linux.sh
 Нативную установку расширения в полном Chrome на Windows необходимо
 проверить отдельно по инструкции. Веб-интерфейс, API, ML и код расширения
 прошли проверки в доступной Linux-среде.
+Фактчекинг: без ключа работает поиск материалов FactCheck.org/Chequeado и справочных источников.
+Для структурированных вердиктов Google ClaimReview задайте GOOGLE_FACTCHECK_API_KEY
+в окружении сервера согласно README.md. Без ключа приложение запускается.
+
+Публичная ссылка: используйте кнопку чтения для FactCheck.org/Chequeado,
+другие источники — через цитаты. Настройки расширения позволяют выбрать
+собственный HTTPS-сервер. Не отправляйте частные сведения.

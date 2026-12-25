@@ -1,0 +1,16 @@
+PASS web OCR, heatmap toggles, blocks, index
+PASS local history save, open, delete; no screenshot persistence
+PASS neutral screen
+PASS selected-text analysis
+PASS fact evidence, comparison, consent default off
+PASS advertising evidence requirements
+PASS purchase and privacy categories
+PASS mobile layout, no page JS errors
+NATIVE EXTENSION NOT VERIFIED: BrowserContext.wait_for_event: Timeout 8000ms exceeded while waiting for event "serviceworker"
+PASS dynamic DOM auto-observer and bounded badge update
+PASS checkout public conditions without payment-field values, unknown custom option
+PASS separate privacy-policy discovery
+PASS built extension content script: text, structure, purchase, privacy, restricted forms
+PASS popup screenshot top-3 and clickable blocks
+PASS built popup with Chrome API adapter: prefilled selection, check, history, page summary
+Native extension verified: False

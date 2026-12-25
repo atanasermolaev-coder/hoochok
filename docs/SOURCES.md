@@ -13,3 +13,8 @@
 - SemEval 2020 Task 11, Da San Martino et al. https://aclanthology.org/2020.semeval-1.186/. Данные https://zenodo.org/records/3952415; преимущественно англоязычные политические/новостные тексты, условия перераспространения исходных статей не проверены. Не использованы в поставке.
 - UEyes, Jiang et al., CHI 2023 https://userinterfaces.aalto.fi/ueyeschi23/. Набор шире мобильных экранов; потенциальное дальнейшее исследование. Не включён. 
 - PaddleOCR/EasyOCR и pretrained ruBERT/XLM-RoBERTa из ПР1–ПР2: альтернативы. Вместо них в этой поставке Tesseract и лёгкая baseline M1 без многогигабайтных весов, явное ограничение.
+
+## Источники версии 1.1
+- Google Fact Check Tools, официальная документация: https://developers.google.com/fact-check/tools/api/ и https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search. Для API необходим личный ключ; платные сервисы не добавлены.
+- FactCheck.org, публичный REST-архив: https://www.factcheck.org/wp-json/wp/v2/posts; Chequeado, публичный REST-архив: https://chequeado.com/wp-json/wp/v2/posts. Запросы чтения, короткие выдержки из метаданных, ссылки на оригиналы, без копирования полного контента. Документация общего REST-формата: https://developer.wordpress.org/rest-api/reference/posts/. Доступность проверена HTTP 200; автоматический статус истины из этих архивов не выводится.
+- Проверено.Медиа: публичный WordPress REST не доступен без авторизации (401); не используется.

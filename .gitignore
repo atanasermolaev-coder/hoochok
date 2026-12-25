@@ -5,3 +5,15 @@ __pycache__/
 *.pyc
 .env
 .cache/
+
+*.egg-info/
+build/
+/dist/
+
+/deployment/certs/*.pem
+/deployment/certs/*.key
+
+/.venv-macos-*/
+/extension/safari-xcode/
+
+/release/

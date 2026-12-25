@@ -1,0 +1,65 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kruchok-extension@1.2.0 test
+> node --test tests/*.test.mjs
+
+✔ installs selection context menu (1.22207ms)
+✔ manual page scan sets badge (0.952196ms)
+✔ private page blocked (0.448833ms)
+✔ context selection requires explicit check (0.800431ms)
+✔ check requests only local API (4.431423ms)
+✔ auto off no scan on page load (0.172204ms)
+✔ auto on scans local page (0.329887ms)
+✔ private context selection is never stored (0.126267ms)
+✔ selection tickets cannot be replayed or stolen (0.159155ms)
+✔ history keeps completedAt and actual mode (3.591552ms)
+✔ image and heatmap are not stored (0.280725ms)
+✔ migrate old history without losing ID or date (0.375564ms)
+✔ K6 Только сегодня (11.706953ms)
+✔ K6 Осталось 2 минуты (3.91488ms)
+✔ K7 Осталось всего 2 штуки (0.119497ms)
+✔ K8 Нет, я не хочу экономить (0.10157ms)
+✔ K5 Вы не поверите (0.064285ms)
+✔ K4 Третьего не дано (0.052878ms)
+✔ K3 Только дураки (0.043965ms)
+✔ K2 Шокирующее открытие (0.058085ms)
+✔ K1 Ужасные последствия (0.06794ms)
+✔ neutral Гарантия 12 месяцев (0.18924ms)
+✔ neutral Открыть корзину (0.063003ms)
+✔ neutral Стоимость 500 рублей (0.042873ms)
+✔ neutral No thanks (2.678714ms)
+✔ V1-renewal (8.470936ms)
+✔ V1-recurring (4.252288ms)
+✔ V1-extra (0.117083ms)
+✔ V1-trial (0.044526ms)
+✔ V1-refund (0.02716ms)
+✔ V1-cancel (0.023304ms)
+✔ V2-data (11.242017ms)
+✔ V2-purpose (5.92073ms)
+✔ V2-sharing (0.087649ms)
+✔ V2-retention (0.037515ms)
+✔ V2-ads (0.024136ms)
+✔ V2-delete (0.179024ms)
+✔ private page https://mail.example.com/inbox (0.592866ms)
+✔ private page https://example.com/login (0.683299ms)
+✔ private page chrome://settings (0.059077ms)
+✔ private page https://chat.example.com (0.035202ms)
+✔ private page https://example.com/account (0.02732ms)
+✔ public page (0.279132ms)
+✔ manual by default (0.052498ms)
+✔ recurring Через 7 дней — 299 рублей в месяц (0.067539ms)
+✔ recurring Подписка стоит 499 ₽/мес. (0.02774ms)
+✔ recurring $9.99 per month (4.399615ms)
+✔ recurring 15 USD per year (0.164854ms)
+✔ no recurring Гарантия 12 месяцев (0.092376ms)
+✔ no recurring Цена 499 рублей (0.028442ms)
+✔ no recurring Доставка за 7 дней (0.022793ms)
+✔ remote API configuration requires HTTPS and no credentials/path (0.422835ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 214.408259

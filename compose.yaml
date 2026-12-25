@@ -5,6 +5,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       KRUCHOK_ENABLE_SEARCH: "1"
+      GOOGLE_FACTCHECK_API_KEY: ${GOOGLE_FACTCHECK_API_KEY:-}
     restart: "no"
     read_only: true
     tmpfs:
@@ -12,7 +13,7 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; import json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5))['ocr']['available']"]
+      test: ["CMD", "python", "-c", "import urllib.request; import json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5))['status']=='ok'"]
       interval: 30s
       timeout: 10s
       retries: 3

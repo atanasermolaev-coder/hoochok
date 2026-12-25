@@ -1,0 +1,61 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kruchok-extension@1.1.0 test
+> node --test tests/*.test.mjs
+
+✔ installs selection context menu (1.27375ms)
+✔ manual page scan sets badge (1.146823ms)
+✔ private page blocked (0.436274ms)
+✔ context selection requires explicit check (1.100455ms)
+✔ check requests only local API (3.161182ms)
+✔ auto off no scan on page load (0.182469ms)
+✔ auto on scans local page (0.250179ms)
+✔ private context selection is never stored (0.107309ms)
+✔ selection tickets cannot be replayed or stolen (0.205744ms)
+✔ K6 Только сегодня (10.186547ms)
+✔ K6 Осталось 2 минуты (4.117608ms)
+✔ K7 Осталось всего 2 штуки (0.127579ms)
+✔ K8 Нет, я не хочу экономить (0.083493ms)
+✔ K5 Вы не поверите (0.060069ms)
+✔ K4 Третьего не дано (0.106797ms)
+✔ K3 Только дураки (0.04789ms)
+✔ K2 Шокирующее открытие (0.059898ms)
+✔ K1 Ужасные последствия (0.085155ms)
+✔ neutral Гарантия 12 месяцев (0.227016ms)
+✔ neutral Открыть корзину (0.103182ms)
+✔ neutral Стоимость 500 рублей (0.044166ms)
+✔ neutral No thanks (3.073187ms)
+✔ V1-renewal (10.087757ms)
+✔ V1-recurring (6.796684ms)
+✔ V1-extra (0.058566ms)
+✔ V1-trial (0.04064ms)
+✔ V1-refund (0.023645ms)
+✔ V1-cancel (0.022484ms)
+✔ V2-data (14.467858ms)
+✔ V2-purpose (6.680932ms)
+✔ V2-sharing (0.065567ms)
+✔ V2-retention (0.104314ms)
+✔ V2-ads (0.037074ms)
+✔ V2-delete (0.023785ms)
+✔ private page https://mail.example.com/inbox (0.713052ms)
+✔ private page https://example.com/login (0.381834ms)
+✔ private page chrome://settings (0.062573ms)
+✔ private page https://chat.example.com (0.049894ms)
+✔ private page https://example.com/account (0.031316ms)
+✔ public page (0.163681ms)
+✔ manual by default (0.050805ms)
+✔ recurring Через 7 дней — 299 рублей в месяц (0.175559ms)
+✔ recurring Подписка стоит 499 ₽/мес. (0.034611ms)
+✔ recurring $9.99 per month (6.348703ms)
+✔ recurring 15 USD per year (0.138825ms)
+✔ no recurring Гарантия 12 месяцев (0.128189ms)
+✔ no recurring Цена 499 рублей (0.03397ms)
+✔ no recurring Доставка за 7 дней (0.024936ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.303386

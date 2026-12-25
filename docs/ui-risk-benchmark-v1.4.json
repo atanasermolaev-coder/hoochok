@@ -1,0 +1,139 @@
+{
+  "source": "https://raw.githubusercontent.com/yamanalab/ec-darkpattern/85ea9df31928d5ad6ea0b106316b441c201adbbe/dataset/dataset.tsv",
+  "sha256": "bd7bc7d93f5bf08591b10886d7aa3a7ba8ac266f5ce8206c00cd4daf7868508a",
+  "rows": 2356,
+  "groups": 888,
+  "split": {
+    "train": {
+      "n": 1401,
+      "positive": 699
+    },
+    "validation": {
+      "n": 488,
+      "positive": 245
+    },
+    "test": {
+      "n": 467,
+      "positive": 234
+    }
+  },
+  "grouping": "page_id + normalized text (digit masks), connected components; page id is not a verified domain",
+  "metric_scope": "binary English ecommerce text only; not K1-K8 or independent domain-level generalization",
+  "models": {
+    "tfidf": {
+      "validation": {
+        "precision": 0.9634146341463414,
+        "recall": 0.9673469387755103,
+        "f1": 0.9653767820773931,
+        "roc_auc": 0.9907785336356766,
+        "confusion": [
+          [
+            234,
+            9
+          ],
+          [
+            8,
+            237
+          ]
+        ],
+        "threshold": 0.5,
+        "n": 488
+      },
+      "test": {
+        "precision": 0.961864406779661,
+        "recall": 0.9700854700854701,
+        "f1": 0.9659574468085106,
+        "roc_auc": 0.9920032280547302,
+        "confusion": [
+          [
+            224,
+            9
+          ],
+          [
+            7,
+            227
+          ]
+        ],
+        "threshold": 0.5,
+        "n": 467
+      }
+    },
+    "rubert": {
+      "validation": {
+        "precision": 0.946058091286307,
+        "recall": 0.9306122448979591,
+        "f1": 0.9382716049382716,
+        "roc_auc": 0.9849668262366675,
+        "confusion": [
+          [
+            230,
+            13
+          ],
+          [
+            17,
+            228
+          ]
+        ],
+        "threshold": 0.5750000000000001,
+        "n": 488
+      },
+      "test": {
+        "precision": 0.9533898305084746,
+        "recall": 0.9615384615384616,
+        "f1": 0.9574468085106383,
+        "roc_auc": 0.9936906203000624,
+        "confusion": [
+          [
+            222,
+            11
+          ],
+          [
+            9,
+            225
+          ]
+        ],
+        "threshold": 0.5750000000000001,
+        "n": 467
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "precision": 0.9670781893004116,
+        "recall": 0.9591836734693877,
+        "f1": 0.9631147540983607,
+        "roc_auc": 0.9948937599731251,
+        "confusion": [
+          [
+            235,
+            8
+          ],
+          [
+            10,
+            235
+          ]
+        ],
+        "threshold": 0.6250000000000001,
+        "n": 488
+      },
+      "test": {
+        "precision": 0.9826839826839827,
+        "recall": 0.9700854700854701,
+        "f1": 0.9763440860215054,
+        "roc_auc": 0.9975422765122336,
+        "confusion": [
+          [
+            229,
+            4
+          ],
+          [
+            7,
+            227
+          ]
+        ],
+        "threshold": 0.6250000000000001,
+        "n": 467
+      }
+    }
+  },
+  "selected_by_validation": "tfidf"
+}

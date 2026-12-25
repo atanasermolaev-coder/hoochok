@@ -1,0 +1,4 @@
+RuBERT and UI-risk ready
+pressure {"awmi": 0.2094, "counts": {"K6": 2, "K7": 1, "K8": 1}, "blocks": 5, "timings_ms": {"ingest": 29.7, "ocr": 294.9, "classifier": 8.4, "saliency": 224.2, "total": 751.0}}
+neutral {"awmi": 0, "counts": {}, "blocks": 5, "timings_ms": {"ingest": 12.7, "ocr": 295.6, "classifier": 4.4, "saliency": 52.5, "total": 631.2}}
+SELF-CHECK OK

@@ -1,9 +1,9 @@
-INFO:     Started server process [131]
+INFO:     Started server process [159]
 INFO:     Waiting for application startup.
-[0;93m2026-12-25 16:18:08.888733553 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
+[0;93m2026-12-25 21:12:28.648305505 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier[m
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
 INFO:     Application shutdown complete.
-INFO:     Finished server process [131]
+INFO:     Finished server process [159]

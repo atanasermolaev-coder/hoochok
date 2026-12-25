@@ -1,0 +1,163 @@
+name: Kruchok quality and release
+on:
+  push:
+    branches: [main, "feature/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kruchok-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    name: Python 3.12 / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            requirements: requirements-lock.txt
+          - os: windows-2025
+            requirements: requirements-lock.txt
+          - os: macos-15
+            requirements: requirements-macos-arm64.txt
+          - os: macos-15-intel
+            requirements: requirements-macos-x86_64.txt
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tesseract Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - name: Tesseract macOS
+        if: runner.os == 'macOS'
+        run: brew install tesseract
+      - name: Tesseract Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install tesseract -y --no-progress
+          "C:\Program Files\Tesseract-OCR" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: python -m pip install -r ${{ matrix.requirements }} -r requirements-dev.txt
+      - run: python -m pip install --no-deps -e .
+      - run: python -m pytest --junitxml=core-tests.xml
+      - run: python -m scripts.selfcheck
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-${{ matrix.os }}
+          path: core-tests.xml
+
+  browsers:
+    name: Browser engine / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: python -m pip install -r requirements-lock.txt -r requirements-dev.txt
+      - run: python -m pip install -e . --no-deps
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: npm ci --prefix extension && npm run build --prefix extension && npm test --prefix extension
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Browser test (native Chromium extension required)
+        run: python -u tests/browser_e2e.py
+        env:
+          KRUCHOK_BROWSER_ENGINE: ${{ matrix.engine }}
+          KRUCHOK_BROWSER_FIXTURES: "1"
+          KRUCHOK_USE_BUNDLED: "1"
+          KRUCHOK_REQUIRE_NATIVE: ${{ matrix.engine == 'chromium' && '1' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.engine }}
+          path: |
+            docs/screenshots*
+            docs/browser-server.log
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kruchok:ci .
+      - run: |
+          docker run -d --name kruchok-ci -e KRUCHOK_ENABLE_SEARCH=0 -p 127.0.0.1:8000:8000 kruchok:ci
+          python - <<'PY'
+          import json, time, urllib.request
+          for _ in range(60):
+              try:
+                  host="http://127.0.0.1:8000"
+                  assert json.load(urllib.request.urlopen(host+"/health",timeout=3))["status"]=="ok"
+                  break
+              except Exception: time.sleep(2)
+          else: raise SystemExit("Container health not ready")
+          req=urllib.request.Request(host+"/api/v1/text",data=json.dumps({"text":"Only 2 items left"}).encode(),headers={"Content-Type":"application/json"})
+          assert json.load(urllib.request.urlopen(req,timeout=10))["techniques"]
+          PY
+      - if: always()
+        run: docker logs kruchok-ci || true
+
+  release:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: [backend, browsers, docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: npm ci --prefix extension && npm run build --prefix extension
+      - run: python scripts/build_release.py --output release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kruchok-release
+          path: release/
+
+
+  windows-installer:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    needs: [backend, browsers, docker]
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: npm ci --prefix extension && npm run build --prefix extension
+      - name: Compile user-scope Windows installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          New-Item -ItemType Directory -Force release | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "ISCC.exe not found" }
+          & $iscc "/O$($pwd.Path)\release" "deployment\windows\Kruchok.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: release/*.exe

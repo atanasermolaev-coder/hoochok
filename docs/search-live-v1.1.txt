@@ -1,0 +1,6 @@
+Public search smoke test (no Google key; synthetic public topics only).
+moon landing source counts: {'FactCheck.org': 3, 'Wikipedia': 5, 'Crossref': 5} errors: [] verdict: unverified
+FactCheck.org metadata link: https://www.factcheck.org/2009/07/lunar-conspiracy-theorists-come-back-to-earth/
+vacunas source counts: {'FactCheck.org': 5, 'Chequeado': 5, 'Wikipedia': 5, 'Crossref': 5} errors: [] verdict: unverified
+FactCheck.org metadata link: https://www.factcheck.org/es/2026/11/cirujano-general-de-florida-manipula-los-resultados-de-un-estudio-comparativo-de-vacunas-contra-el-covid-19-del-estado/
+Chequeado metadata link: https://chequeado.com/vacunas-una-alianza-de-chequeado-y-la-ops-para-fortalecer-la-confianza-y-contrarrestar-la-desinformacion/

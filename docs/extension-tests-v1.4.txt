@@ -1,0 +1,73 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kruchok-extension@1.4.0 test
+> node --test tests/*.test.mjs
+
+✔ installs selection context menu (4.879003ms)
+✔ manual page scan sets badge (1.290766ms)
+✔ private page blocked (0.493419ms)
+✔ context selection requires explicit check (1.258558ms)
+✔ check requests only local API (4.200011ms)
+✔ auto off no scan on page load (0.296417ms)
+✔ auto on scans local page (0.246674ms)
+✔ private context selection is never stored (0.165545ms)
+✔ selection tickets cannot be replayed or stolen (0.213134ms)
+✔ safari-web-extension uses promise namespace and expected host pattern (3.012758ms)
+✔ moz-extension uses promise namespace and expected host pattern (0.990702ms)
+✔ chrome-extension uses promise namespace and expected host pattern (0.891957ms)
+✔ ephemeral fallback ticket is one-time, no persistent API (1.525122ms)
+✔ session ticket survives API context and is consumed (1.074587ms)
+✔ history keeps completedAt and actual mode (2.915995ms)
+✔ image and heatmap are not stored (0.201167ms)
+✔ migrate old history without losing ID or date (3.501029ms)
+✔ K6 Только сегодня (13.272501ms)
+✔ K6 Осталось 2 минуты (8.015228ms)
+✔ K7 Осталось всего 2 штуки (0.145004ms)
+✔ K8 Нет, я не хочу экономить (0.093087ms)
+✔ K5 Вы не поверите (0.12195ms)
+✔ K4 Третьего не дано (0.06775ms)
+✔ K3 Только дураки (0.075511ms)
+✔ K2 Шокирующее открытие (0.063664ms)
+✔ K1 Ужасные последствия (0.099557ms)
+✔ neutral Гарантия 12 месяцев (0.27126ms)
+✔ neutral Открыть корзину (0.107348ms)
+✔ neutral Стоимость 500 рублей (0.045968ms)
+✔ neutral No thanks (3.180365ms)
+✔ V1-renewal (18.070814ms)
+✔ V1-recurring (6.624671ms)
+✔ V1-extra (0.072027ms)
+✔ V1-trial (0.031577ms)
+✔ V1-refund (0.024706ms)
+✔ V1-cancel (0.100839ms)
+✔ V2-data (12.806878ms)
+✔ V2-purpose (9.480306ms)
+✔ V2-sharing (0.111154ms)
+✔ V2-retention (0.034692ms)
+✔ V2-ads (0.023755ms)
+✔ V2-delete (0.023825ms)
+✔ private page https://mail.example.com/inbox (0.412469ms)
+✔ private page https://example.com/login (0.286133ms)
+✔ private page chrome://settings (0.090383ms)
+✔ private page https://chat.example.com (0.038717ms)
+✔ private page https://example.com/account (0.103542ms)
+✔ public page (0.192544ms)
+✔ manual by default (0.062142ms)
+✔ recurring Через 7 дней — 299 рублей в месяц (0.072257ms)
+✔ recurring Подписка стоит 499 ₽/мес. (0.028111ms)
+✔ recurring $9.99 per month (4.448197ms)
+✔ recurring 15 USD per year (0.048342ms)
+✔ no recurring Гарантия 12 месяцев (0.075531ms)
+✔ no recurring Цена 499 рублей (0.026329ms)
+✔ no recurring Доставка за 7 дней (0.129271ms)
+✔ remote API configuration requires HTTPS and no credentials/path (2.232536ms)
+✔ trial converts to explicit billed period (0.081441ms)
+✔ free delivery is not a paid trial (0.125365ms)
+✔ manual cancellation channel (0.066749ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 336.58885

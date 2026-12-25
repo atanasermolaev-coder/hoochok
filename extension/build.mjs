@@ -1,5 +1,15 @@
 import {build} from "esbuild";
-import {cp,mkdir} from "node:fs/promises";
-await mkdir("dist",{recursive:true});
-await build({entryPoints:["src/content.ts","src/background.ts","src/popup.ts"],bundle:true,format:"iife",target:"chrome120",outdir:"dist",minify:false});
-await cp("manifest.json","dist/manifest.json");await cp("popup.html","dist/popup.html");await cp("popup.css","dist/popup.css");await cp("icons","dist/icons",{recursive:true});
+import {cp,mkdir,readFile,writeFile,rm} from "node:fs/promises";
+const manifest=JSON.parse(await readFile("manifest.json","utf8"));
+const portableHosts=["http://127.0.0.1/*","http://localhost/*"];
+const variants=[
+ {dir:"dist",target:"chrome120",manifest},
+ {dir:"dist-safari",target:"safari17.4",manifest:{...manifest,host_permissions:portableHosts,background:{scripts:["background.js"],persistent:false},browser_specific_settings:{safari:{strict_min_version:"17.4"}}}},
+ {dir:"dist-firefox",target:"firefox128",manifest:{...manifest,host_permissions:portableHosts,background:{scripts:["background.js"],persistent:false},browser_specific_settings:{gecko:{id:"kruchok-local@example.org",strict_min_version:"128.0"}}}},
+];
+for(const variant of variants){
+ await rm(variant.dir,{recursive:true,force:true});await mkdir(variant.dir,{recursive:true});
+ await build({entryPoints:["src/content.ts","src/background.ts","src/popup.ts"],bundle:true,format:"iife",target:variant.target,outdir:variant.dir,minify:false});
+ await writeFile(`${variant.dir}/manifest.json`,JSON.stringify(variant.manifest,null,2)+"\n");
+ for(const name of ["popup.html","popup.css","icons"])await cp(name,`${variant.dir}/${name}`,{recursive:true});
+}

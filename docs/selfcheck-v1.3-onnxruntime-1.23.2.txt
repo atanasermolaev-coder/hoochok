@@ -1,0 +1,3 @@
+pressure {"awmi": 0.2094, "counts": {"K6": 2, "K7": 1, "K8": 1}, "blocks": 5, "timings_ms": {"ingest": 22.5, "ocr": 267.9, "classifier": 10.1, "saliency": 57.5, "total": 533.2}}
+neutral {"awmi": 0, "counts": {}, "blocks": 5, "timings_ms": {"ingest": 15.5, "ocr": 301.4, "classifier": 4.8, "saliency": 53.3, "total": 583.1}}
+SELF-CHECK OK

@@ -1,0 +1,1 @@
+"""Kruchok api routes package."""

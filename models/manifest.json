@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "file": "eng.traineddata",
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "bytes": 4113088
+    },
+    {
+      "file": "m1.json",
+      "sha256": "cd27b90d33331152b81cfe3a7e611402292ffde9de120e7751e2f9a607d2c0b3",
+      "bytes": 3070257
+    },
+    {
+      "file": "m1.onnx",
+      "sha256": "82648225697c26a6197a5867ac3456e56b985ba48e81dda05b75cf7d161a5567",
+      "bytes": 453503
+    },
+    {
+      "file": "m2.json",
+      "sha256": "5202ba1dc300abb31378c00e3dec4a355798ca0edc0ff49fc28ddea41c4456a8",
+      "bytes": 847
+    },
+    {
+      "file": "m2.onnx",
+      "sha256": "2e2b90e09246fba683ba8888926f0fb76e81949c5c8af944400bd98580037dd1",
+      "bytes": 2600
+    },
+    {
+      "file": "rubert-encoder-int8.onnx",
+      "sha256": "02eebec60854f5a8761499e3a3e2550dc4a3d5099429b9fba5b06d11cc2f2160",
+      "bytes": 11861832
+    },
+    {
+      "file": "rubert-tokenizer.json",
+      "sha256": "ab50fe01eb78a45f917be4c1ead1e08d87738b074900f447f7c3d74e9b7d6017",
+      "bytes": 705882
+    },
+    {
+      "file": "rus.traineddata",
+      "sha256": "e16e5e036cce1d9ec2b00063cf8b54472625b9e14d893a169e2b0dedeb4df225",
+      "bytes": 3861738
+    },
+    {
+      "file": "ui-risk.json",
+      "sha256": "965a8da0230029d5f03c1b2e2cd31414cd75121a2f005fc980764cfe4f3cc402",
+      "bytes": 655355
+    }
+  ]
+}

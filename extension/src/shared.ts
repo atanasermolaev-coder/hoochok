@@ -1,8 +1,10 @@
-export type Finding={id:string;code:string;title:string;quote:string;reason:string;level:"rule"|"structure";href?:string}
-export type ScanPage={url:string;findings:Finding[];skipped?:string;mode:string}
-export type Settings={auto:boolean;highlight:boolean}
-export const defaults:Settings={auto:false,highlight:true}
+export type Finding={id:string;code:string;title:string;quote:string;reason:string;level:"rule"|"structure";href?:string;selected?:boolean|null;confidence?:string}
+export type PolicyLink={url:string;title:string}
+export type ScanPage={url:string;findings:Finding[];skipped?:string;mode:string;optionsRead?:boolean|null;policyLinks?:PolicyLink[];warnings?:string[];status?:"complete"|"unavailable"|"partial";checkedAt?:string;completedAt?:string}
 export const BASE="http://127.0.0.1:8000";
+export type Settings={auto:boolean;highlight:boolean;apiBase:string}
+export const defaults:Settings={auto:false,highlight:true,apiBase:BASE}
+export function normalizeApiBase(value:string):string {const u=new URL(value);const local=["127.0.0.1","localhost"].includes(u.hostname);if((u.protocol!=="https:"&&!(local&&u.protocol==="http:"))||u.username||u.password||u.pathname!=="/"||u.search||u.hash)throw Error("Укажите HTTPS-адрес сервера без пути или локальный http://127.0.0.1:8000");return u.origin;}
 export const restricted=(url:string)=>{try{const u=new URL(url);return !["http:","https:"].includes(u.protocol)||/(?:^|[.\/-])(?:chat|messages|messenger|mail|webmail|account|signin|sign-in|login|auth|oauth|password|wallet|banking)(?:[.\/-]|$)/iu.test(u.hostname+u.pathname)}catch{return true}};
 export const rules:[string,string,RegExp,string][]=[
  ["K1","Страх и угроза",/потеряете всё|ужасные последствия|жизнь под угрозой|lose everything|devastating consequences/iu,"Давление страхом; проверьте фактический риск."],
@@ -16,9 +18,11 @@ export const rules:[string,string,RegExp,string][]=[
 ];
 export const purchase:[string,string,RegExp,string][]=[
  ["V1-renewal","Автопродление",/автоматическ[\p{L}\p{N}_]* продлен|автопродлен|auto(?:matic(?:ally)?)?[- ]renew/iu,"Проверьте условия продления."],
- ["V1-recurring","Регулярное списание",/ежемесячн[\p{L}\p{N}_]*\s*(?:списан|плат|оплат)|каждый месяц|billed monthly|recurring payment/iu,"Уточните сумму и периодичность."],
+ ["V1-recurring","Регулярное списание",/ежемесячн[\p{L}\p{N}_]*\s*(?:списан|плат|оплат)|каждый месяц|(?:\d[\d\s.,]*\s*(?:руб(?:л[её]й|ля|ь)?\.?|₽|€|\$|тенге|₸|доллар[\p{L}]*|евро))\s*(?:[\/]|в\s+|за\s+)\s*(?:мес(?:яц[\p{L}]*)?\.?|недел[\p{L}]*|год[\p{L}]*)|(?:[$€£]\s*\d[\d.,]*|\d[\d.,]*\s*(?:usd|eur|gbp))\s*(?:\/|per\s+|a\s+|every\s+)\s*(?:month|year|week)\b|billed (?:monthly|annually|weekly)|recurring (?:payment|charge|billing)/iu,"Уточните сумму и периодичность."],
  ["V1-extra","Дополнительная плата",/дополнительн[\p{L}\p{N}_]* (?:плат[\p{L}\p{N}_]*|комисси[\p{L}\p{N}_]*|услуг[\p{L}\p{N}_]*|сбор[\p{L}\p{N}_]*)|платн[\p{L}\p{N}_]* опци|service fee|additional fee|paid add[- ]on/iu,"Проверьте, включена ли сумма в цену."],
  ["V1-trial","Пробный период",/пробн[\p{L}\p{N}_]* период|бесплатн[\p{L}\p{N}_]* период|free trial/iu,"Проверьте, что происходит после пробного периода."],
+ ["V1-trial-convert","Платный период после пробного",/(?:бесплатн[\p{L}]* период|пробн[\p{L}]* период|free trial|\d+\s+days? free).{0,110}(?:затем|далее|после|then|after).{0,75}(?:\d[\d.,]*\s*(?:₽|руб[\p{L}]*|USD|EUR|€|\$)|[$€£]\s*\d|списан[\p{L}]*|charged|billed)/iu,"Проверьте сумму, дату первого списания и условия отмены."],
+ ["V1-cancel-channel","Способ отмены вне интерфейса",/(?:отмен[\p{L}]* подпис[\p{L}]*|отказ[\p{L}]* от подпис[\p{L}]*).{0,80}(?:по телефону|позвон|по электронной почте|обратиться в поддержку)|(?:cancel|cancellation).{0,45}(?:by phone|call us|contact support|by email)/iu,"Указан дополнительный канал отмены; проверьте доступность и срок."],
  ["V1-refund","Возврат",/возврат[\p{L}\p{N}_]* (?:денег|средств|товар[\p{L}\p{N}_]*)|refund|return policy/iu,"Изучите ограничения возврата."],
  ["V1-cancel","Отмена",/отмен[\p{L}\p{N}_]* подпис[\p{L}\p{N}_]*|cancel(?:lation)? (?:the |your )?subscription/iu,"Найдите понятный способ отмены."]
 ];

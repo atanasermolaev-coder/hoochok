@@ -1,0 +1,2 @@
+-r requirements-macos-common.txt
+onnxruntime==1.32.0

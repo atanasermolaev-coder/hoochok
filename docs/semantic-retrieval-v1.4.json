@@ -1,0 +1,33 @@
+{
+  "source": "https://raw.githubusercontent.com/facebookresearch/LASER/d7e2544234c1d2a7076280944bdc2637f98ef3c2/data/tatoeba/v1/tatoeba.rus-eng.{rus,eng}",
+  "sha256": {
+    "rus": "446ff2cae66053c2277d9735b2c2df6b786cae258385f7ade7bed68d8835c6a0",
+    "eng": "7b26f52d6085b7c4944d6f5f6f5b6e1932085b42112f1444db515ce59e878fb8"
+  },
+  "pairs": 1000,
+  "caveat": "Translation retrieval; possible RuBERT pretraining overlap; not NLI or fact verification.",
+  "tfidf": {
+    "ru_to_en": {
+      "recall_at_1": 0.005,
+      "recall_at_5": 0.011,
+      "mrr": 0.012569678463635402
+    },
+    "en_to_ru": {
+      "recall_at_1": 0.007,
+      "recall_at_5": 0.011,
+      "mrr": 0.013485522263095304
+    }
+  },
+  "rubert": {
+    "ru_to_en": {
+      "recall_at_1": 0.88,
+      "recall_at_5": 0.976,
+      "mrr": 0.9236565443367016
+    },
+    "en_to_ru": {
+      "recall_at_1": 0.876,
+      "recall_at_5": 0.982,
+      "mrr": 0.9254477629344651
+    }
+  }
+}
