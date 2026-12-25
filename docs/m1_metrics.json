@@ -1,0 +1,578 @@
+{
+  "split_counts": {
+    "train": 871,
+    "validation": 350,
+    "test": 181
+  },
+  "data": "synthetic grouped by source phrase plus optional approximate external training labels; test synthetic here, no population inference",
+  "external_training": {
+    "used": true,
+    "source": "Mathur et al. 2019, dark-patterns-v2.csv",
+    "sha256": "fb2877af3b7bef359abcfb415f3a477df02481300d84f5eb9762b3ca2523bc9b",
+    "counts": {
+      "train": 489,
+      "validation": 168
+    },
+    "dedup": "class + normalized digits/text; whole heldout domains excluded; repeated generic phrases across domains possible",
+    "mapping": {
+      "Countdown Timer": "K6",
+      "Limited-time Message": "K6",
+      "Low-stock Message": "K7",
+      "Activity Notification": "K7",
+      "High-demand Message": "K7",
+      "Confirmshaming": "K8"
+    }
+  },
+  "thresholds": [
+    0.9500000000000002,
+    0.9500000000000002,
+    0.9500000000000002,
+    0.9500000000000002,
+    0.9500000000000002,
+    0.7,
+    0.75,
+    0.8
+  ],
+  "rules": {
+    "macro_f1": 0.8737373737373737,
+    "classes": {
+      "K1": {
+        "precision": 1.0,
+        "recall": 0.2857142857142857,
+        "f1": 0.4444444444444444,
+        "support": 21,
+        "confusion": [
+          [
+            160,
+            0
+          ],
+          [
+            15,
+            6
+          ]
+        ]
+      },
+      "K2": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 24,
+        "confusion": [
+          [
+            157,
+            0
+          ],
+          [
+            0,
+            24
+          ]
+        ]
+      },
+      "K3": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            0,
+            20
+          ]
+        ]
+      },
+      "K4": {
+        "precision": 1.0,
+        "recall": 0.375,
+        "f1": 0.5454545454545454,
+        "support": 16,
+        "confusion": [
+          [
+            165,
+            0
+          ],
+          [
+            10,
+            6
+          ]
+        ]
+      },
+      "K5": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            0,
+            20
+          ]
+        ]
+      },
+      "K6": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 26,
+        "confusion": [
+          [
+            155,
+            0
+          ],
+          [
+            0,
+            26
+          ]
+        ]
+      },
+      "K7": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 17,
+        "confusion": [
+          [
+            164,
+            0
+          ],
+          [
+            0,
+            17
+          ]
+        ]
+      },
+      "K8": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18,
+        "confusion": [
+          [
+            163,
+            0
+          ],
+          [
+            0,
+            18
+          ]
+        ]
+      }
+    }
+  },
+  "logistic": {
+    "macro_f1": 0.1389784946236559,
+    "classes": {
+      "K1": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 21,
+        "confusion": [
+          [
+            160,
+            0
+          ],
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      "K2": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 24,
+        "confusion": [
+          [
+            157,
+            0
+          ],
+          [
+            24,
+            0
+          ]
+        ]
+      },
+      "K3": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      },
+      "K4": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 16,
+        "confusion": [
+          [
+            165,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ]
+      },
+      "K5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      },
+      "K6": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 26,
+        "confusion": [
+          [
+            155,
+            0
+          ],
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      "K7": {
+        "precision": 0.7142857142857143,
+        "recall": 0.5882352941176471,
+        "f1": 0.6451612903225806,
+        "support": 17,
+        "confusion": [
+          [
+            160,
+            4
+          ],
+          [
+            7,
+            10
+          ]
+        ]
+      },
+      "K8": {
+        "precision": 0.5833333333333334,
+        "recall": 0.3888888888888889,
+        "f1": 0.4666666666666667,
+        "support": 18,
+        "confusion": [
+          [
+            158,
+            5
+          ],
+          [
+            11,
+            7
+          ]
+        ]
+      }
+    }
+  },
+  "logistic_diagnostic": {
+    "macro_f1": 0.25377832951362367,
+    "classes": {
+      "K1": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 21,
+        "confusion": [
+          [
+            160,
+            0
+          ],
+          [
+            21,
+            0
+          ]
+        ]
+      },
+      "K2": {
+        "precision": 1.0,
+        "recall": 0.4166666666666667,
+        "f1": 0.5882352941176471,
+        "support": 24,
+        "confusion": [
+          [
+            157,
+            0
+          ],
+          [
+            14,
+            10
+          ]
+        ]
+      },
+      "K3": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      },
+      "K4": {
+        "precision": 0.4166666666666667,
+        "recall": 0.3125,
+        "f1": 0.35714285714285715,
+        "support": 16,
+        "confusion": [
+          [
+            158,
+            7
+          ],
+          [
+            11,
+            5
+          ]
+        ]
+      },
+      "K5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      },
+      "K6": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 26,
+        "confusion": [
+          [
+            155,
+            0
+          ],
+          [
+            26,
+            0
+          ]
+        ]
+      },
+      "K7": {
+        "precision": 0.4473684210526316,
+        "recall": 1.0,
+        "f1": 0.6181818181818182,
+        "support": 17,
+        "confusion": [
+          [
+            143,
+            21
+          ],
+          [
+            0,
+            17
+          ]
+        ]
+      },
+      "K8": {
+        "precision": 0.5833333333333334,
+        "recall": 0.3888888888888889,
+        "f1": 0.4666666666666667,
+        "support": 18,
+        "confusion": [
+          [
+            158,
+            5
+          ],
+          [
+            11,
+            7
+          ]
+        ]
+      }
+    }
+  },
+  "diagnostic_thresholds": [
+    0.49999999999999994,
+    0.44999999999999996,
+    0.35,
+    0.35,
+    0.35,
+    0.5999999999999999,
+    0.39999999999999997,
+    0.7999999999999998
+  ],
+  "hybrid": {
+    "macro_f1": 0.8737373737373737,
+    "classes": {
+      "K1": {
+        "precision": 1.0,
+        "recall": 0.2857142857142857,
+        "f1": 0.4444444444444444,
+        "support": 21,
+        "confusion": [
+          [
+            160,
+            0
+          ],
+          [
+            15,
+            6
+          ]
+        ]
+      },
+      "K2": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 24,
+        "confusion": [
+          [
+            157,
+            0
+          ],
+          [
+            0,
+            24
+          ]
+        ]
+      },
+      "K3": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            0,
+            20
+          ]
+        ]
+      },
+      "K4": {
+        "precision": 1.0,
+        "recall": 0.375,
+        "f1": 0.5454545454545454,
+        "support": 16,
+        "confusion": [
+          [
+            165,
+            0
+          ],
+          [
+            10,
+            6
+          ]
+        ]
+      },
+      "K5": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 20,
+        "confusion": [
+          [
+            161,
+            0
+          ],
+          [
+            0,
+            20
+          ]
+        ]
+      },
+      "K6": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 26,
+        "confusion": [
+          [
+            155,
+            0
+          ],
+          [
+            0,
+            26
+          ]
+        ]
+      },
+      "K7": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 17,
+        "confusion": [
+          [
+            164,
+            0
+          ],
+          [
+            0,
+            17
+          ]
+        ]
+      },
+      "K8": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 18,
+        "confusion": [
+          [
+            163,
+            0
+          ],
+          [
+            0,
+            18
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "scope": "two synthetic demos, six input variants each; timings machine-specific",
+  "runs": [
+    {
+      "scene": "pressure",
+      "scale": 1,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0.2094,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 581.2
+    },
+    {
+      "scene": "pressure",
+      "scale": 0.75,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0.20982,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 2152.0
+    },
+    {
+      "scene": "pressure",
+      "scale": 0.5,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0.21339,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 563.3
+    },
+    {
+      "scene": "pressure",
+      "scale": 1,
+      "format": "JPEG",
+      "quality": 45,
+      "awmi": 0.20969,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 596.3
+    },
+    {
+      "scene": "pressure",
+      "scale": 1,
+      "format": "JPEG",
+      "quality": 75,
+      "awmi": 0.20854,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 573.0
+    },
+    {
+      "scene": "pressure",
+      "scale": 0.75,
+      "format": "JPEG",
+      "quality": 55,
+      "awmi": 0.20607,
+      "counts": {
+        "K6": 2,
+        "K7": 1,
+        "K8": 1
+      },
+      "blocks": 5,
+      "ms": 769.4
+    },
+    {
+      "scene": "neutral",
+      "scale": 1,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 563.2
+    },
+    {
+      "scene": "neutral",
+      "scale": 0.75,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 826.5
+    },
+    {
+      "scene": "neutral",
+      "scale": 0.5,
+      "format": "PNG",
+      "quality": 100,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 641.6
+    },
+    {
+      "scene": "neutral",
+      "scale": 1,
+      "format": "JPEG",
+      "quality": 45,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 489.2
+    },
+    {
+      "scene": "neutral",
+      "scale": 1,
+      "format": "JPEG",
+      "quality": 75,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 517.9
+    },
+    {
+      "scene": "neutral",
+      "scale": 0.75,
+      "format": "JPEG",
+      "quality": 55,
+      "awmi": 0,
+      "counts": {},
+      "blocks": 5,
+      "ms": 578.6
+    }
+  ],
+  "median_ms": 579.9000000000001,
+  "max_ms": 2152.0
+}

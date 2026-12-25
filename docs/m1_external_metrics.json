@@ -1,0 +1,50 @@
+{
+  "source": "Mathur et al. 2019, https://webtransparency.cs.princeton.edu/dark-patterns/assets/dark-patterns-v2.csv",
+  "dataset_sha256": "fb2877af3b7bef359abcfb415f3a477df02481300d84f5eb9762b3ca2523bc9b",
+  "mapping": {
+    "Countdown Timer": "K6",
+    "Limited-time Message": "K6",
+    "Low-stock Message": "K7",
+    "Activity Notification": "K7",
+    "High-demand Message": "K7",
+    "Confirmshaming": "K8"
+  },
+  "split": "group by source domain, SHA256 mod 4; dev/heldout",
+  "metric": "positive-class recall only; no neutral examples or exhaustive multilabel annotation, some labels are approximate",
+  "results": {
+    "dev": {
+      "K6": {
+        "labeled": 186,
+        "detected": 173,
+        "recall": 0.9301075268817204
+      },
+      "K7": {
+        "labeled": 763,
+        "detected": 704,
+        "recall": 0.9226736566186108
+      },
+      "K8": {
+        "labeled": 136,
+        "detected": 111,
+        "recall": 0.8161764705882353
+      }
+    },
+    "heldout": {
+      "K6": {
+        "labeled": 51,
+        "detected": 50,
+        "recall": 0.9803921568627451
+      },
+      "K7": {
+        "labeled": 228,
+        "detected": 210,
+        "recall": 0.9210526315789473
+      },
+      "K8": {
+        "labeled": 33,
+        "detected": 27,
+        "recall": 0.8181818181818182
+      }
+    }
+  }
+}

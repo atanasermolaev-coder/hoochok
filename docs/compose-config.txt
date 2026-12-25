@@ -1,0 +1,35 @@
+name: kruchok
+services:
+  kruchok:
+    restart: "no"
+    environment:
+      KRUCHOK_ENABLE_SEARCH: "1"
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m
+    build:
+      context: <project>
+      dockerfile: Dockerfile
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; import json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5))['ocr']['available']
+      timeout: 10s
+      interval: 30s
+      retries: 3
+      start_period: 15s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8000
+        published: "8000"
+        protocol: tcp
+networks:
+  default:
+    name: kruchok_default

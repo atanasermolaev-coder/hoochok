@@ -1,0 +1,38 @@
+КРЮЧОК — БЫСТРЫЙ ЗАПУСК
+========================
+
+Windows:
+1. Распакуйте ВЕСЬ архив.
+2. Установите Python 3.12 x64 (3.11 также проверена).
+3. Установите Tesseract OCR 5.x:
+   https://tesseract-ocr.github.io/tessdoc/Installation.html
+   Русские и английские языковые веса уже лежат в models.
+4. Запустите start_windows.cmd.
+5. Дождитесь сообщения OCR and ONNX models ready.
+6. В Chrome/Edge откройте http://127.0.0.1:8000/
+7. Для расширения: chrome://extensions -> Режим разработчика ->
+   Загрузить распакованное расширение -> выберите extension/dist.
+8. Для примеров: на веб-странице кнопки "Пример с давлением"
+   и "Нейтральный пример". Для DOM:
+   http://127.0.0.1:8000/demo/shop.html
+
+Docker: docker compose up --build
+Linux: bash start_linux.sh
+
+Содержимое:
+ README.md                   подробная инструкция
+ docs/REQUIREMENTS.md        соответствие ПР1–ПР8
+ docs/TEST_REPORT.md         результаты, ограничения
+ docs/ARCHITECTURE.md        архитектура и API
+ docs/screenshots/           скриншоты выполненных проверок
+ models/                     OCR и обученные ONNX-модели
+ web/dist/                   готовый веб-интерфейс
+ extension/dist/             готовое расширение Chromium
+ server/                     серверные исходники
+ tests/ и extension/tests/   автотесты
+ scripts/                    обучение, benchmark, самопроверка
+
+ВАЖНО: ни AWMI, ни предупреждение не доказывают ложь.
+Нативную установку расширения в полном Chrome на Windows необходимо
+проверить отдельно по инструкции. Веб-интерфейс, API, ML и код расширения
+прошли проверки в доступной Linux-среде.

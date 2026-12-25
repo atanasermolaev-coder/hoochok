@@ -1,0 +1,15 @@
+PASS web OCR, heatmap toggles, blocks, index
+PASS local history save, open, delete; no screenshot persistence
+PASS neutral screen
+PASS selected-text analysis
+PASS fact evidence, comparison, consent default off
+PASS advertising evidence requirements
+PASS purchase and privacy categories
+PASS mobile layout, no page JS errors
+NATIVE EXTENSION NOT VERIFIED: BrowserType.launch_persistent_context: Target page, context or browser has been closed
+Browser logs:
+
+<launching> <project>/.cache/chrome-full/chrome-linux64/chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-
+PASS built extension content script: text, structure, purchase, privacy, restricted forms
+PASS built popup with Chrome API adapter: prefilled selection, check, history, page summary
+Native extension verified: False

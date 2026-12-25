@@ -1,0 +1,52 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kruchok-extension@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ installs selection context menu (1.082276ms)
+✔ manual page scan sets badge (0.99255ms)
+✔ private page blocked (0.406564ms)
+✔ context selection requires explicit check (0.294516ms)
+✔ check requests only local API (3.564037ms)
+✔ auto off no scan on page load (0.23778ms)
+✔ auto on scans local page (0.20518ms)
+✔ K6 Только сегодня (10.489876ms)
+✔ K6 Осталось 2 минуты (5.039508ms)
+✔ K7 Осталось всего 2 штуки (0.208165ms)
+✔ K8 Нет, я не хочу экономить (0.123737ms)
+✔ K5 Вы не поверите (0.067031ms)
+✔ K4 Третьего не дано (3.038482ms)
+✔ K3 Только дураки (0.063846ms)
+✔ K2 Шокирующее открытие (0.172761ms)
+✔ K1 Ужасные последствия (0.094863ms)
+✔ neutral Гарантия 12 месяцев (0.233573ms)
+✔ neutral Открыть корзину (0.088093ms)
+✔ neutral Стоимость 500 рублей (0.04635ms)
+✔ neutral No thanks (3.346438ms)
+✔ V1-renewal (7.742844ms)
+✔ V1-recurring (3.201279ms)
+✔ V1-extra (0.091999ms)
+✔ V1-trial (0.035103ms)
+✔ V1-refund (0.023105ms)
+✔ V1-cancel (0.021062ms)
+✔ V2-data (13.034789ms)
+✔ V2-purpose (8.406938ms)
+✔ V2-sharing (0.163677ms)
+✔ V2-retention (0.147203ms)
+✔ V2-ads (0.11278ms)
+✔ V2-delete (0.224219ms)
+✔ private page https://mail.example.com/inbox (0.605305ms)
+✔ private page https://example.com/login (0.196487ms)
+✔ private page chrome://settings (0.12614ms)
+✔ private page https://chat.example.com (0.046149ms)
+✔ private page https://example.com/account (0.028012ms)
+✔ public page (0.051738ms)
+✔ manual by default (0.141284ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 219.728596

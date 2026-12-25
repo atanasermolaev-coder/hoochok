@@ -1,0 +1,4 @@
+2026-12-25 16:19:06.143988228 [W:onnxruntime:Default, telemetry_1ds.cc:613 operator()] Failed to persist telemetry device ID; using an in-memory identifier
+pressure {"awmi": 0.2094, "counts": {"K6": 2, "K7": 1, "K8": 1}, "blocks": 5, "timings_ms": {"ingest": 51.0, "ocr": 443.1, "classifier": 8.2, "saliency": 70.4, "total": 746.9}}
+neutral {"awmi": 0, "counts": {}, "blocks": 5, "timings_ms": {"ingest": 19.5, "ocr": 309.5, "classifier": 4.3, "saliency": 76.8, "total": 586.1}}
+SELF-CHECK OK

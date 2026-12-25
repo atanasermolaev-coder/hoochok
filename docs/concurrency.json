@@ -1,0 +1,29 @@
+{
+  "scope": "4 concurrent requests on demo screenshots, 2 simultaneous OCR slots; not load test",
+  "results": [
+    {
+      "scene": "neutral",
+      "status": 200,
+      "latency_ms": 658.8,
+      "awmi": 0
+    },
+    {
+      "scene": "pressure",
+      "status": 200,
+      "latency_ms": 665.5,
+      "awmi": 0.2094
+    },
+    {
+      "scene": "neutral",
+      "status": 200,
+      "latency_ms": 1271.2,
+      "awmi": 0
+    },
+    {
+      "scene": "pressure",
+      "status": 200,
+      "latency_ms": 1484.8,
+      "awmi": 0.2094
+    }
+  ]
+}
