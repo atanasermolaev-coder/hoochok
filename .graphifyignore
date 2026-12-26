@@ -1,0 +1,25 @@
+# Generated output, dependencies, datasets and model artifacts are not source code.
+.git/
+.codex/
+.agents/
+graphify-out/
+.venv/
+.venv-macos-*/
+node_modules/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+*.egg-info/
+models/
+docs/
+extension/dist/
+extension/dist-firefox/
+extension/dist-safari/
+extension/safari-xcode/
+web/dist/
+release/
+deployment/certs/
+.env
+*.key
+*.pem
+**/package-lock.json
