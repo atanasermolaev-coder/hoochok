@@ -1,6 +1,7 @@
 import {TRICKS} from "../../shared/tricks";
 import {CONDITIONS,RULES} from "./rules";
-export type Finding={id:string;code:string;title:string;/** Предложение, в котором нашлись слова. */quote:string;/** Сами слова: их подчёркиваем на странице. */phrase?:string;reason:string;advice?:string;color:string;level:"rule"|"structure";href?:string;/** Документ, на который ведёт ссылка: политика, условия. */link?:string;/** Что Крючок заметил, сравнив с прошлым разом. */note?:string;selected?:boolean|null;/** Сколько раз то же самое встретилось на странице. */count?:number}
+import type {Sure} from "./sureness";
+export type Finding={id:string;code:string;title:string;/** Предложение, в котором нашлись слова. */quote:string;/** Сами слова: их подчёркиваем на странице. */phrase?:string;reason:string;advice?:string;color:string;level:"rule"|"structure";href?:string;/** Документ, на который ведёт ссылка: политика, условия. */link?:string;/** Что Крючок заметил, сравнив с прошлым разом. */note?:string;/** Насколько Крючок уверен, в процентах. В старых записях истории этого нет или записан только уровень. */sure?:number|Sure;selected?:boolean|null;/** Сколько раз то же самое встретилось на странице. */count?:number}
 export type Mode="signals"|"purchase"|"privacy";
 export type ScanPage={url:string;findings:Finding[];skipped?:string;/** Человек сам просил не проверять этот сайт. */paused?:boolean;mode:string;/** Сколько всего нашлось по каждому разделу. */counts?:Partial<Record<Mode,number>>;optionsRead?:boolean|null;warnings?:string[];status?:"complete"|"unavailable"|"partial";checkedAt?:string;completedAt?:string}
 export const BASE="http://127.0.0.1:8000";

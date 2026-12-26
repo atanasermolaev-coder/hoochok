@@ -746,10 +746,10 @@
       this.opened?.tag.setAttribute("aria-expanded", "false");
       this.opened = view;
       view.tag.setAttribute("aria-expanded", "true");
-      const { name, why, advice, color } = view.item, title = make("strong", { display: "flex", "align-items": "center", gap: "7px", font: FONT.replace("600 12px/16px", "600 16px/22px"), margin: "0 0 5px" });
+      const { name, why, advice, color, sure } = view.item, title = make("strong", { display: "flex", "align-items": "center", gap: "7px", font: FONT.replace("600 12px/16px", "600 16px/22px"), margin: "0 0 5px" });
       title.append(hookIcon(color, 17), document.createTextNode(name));
       const note = view.item.note;
-      this.card.replaceChildren(title, ...note ? [make("span", { display: "block", margin: "0 0 8px", "font-weight": 600 }, note)] : [], make("span", { display: "block" }, why), ...advice ? [make("span", { display: "block", margin: "8px 0 0", color: "#a5a5ac" }, advice)] : []);
+      this.card.replaceChildren(title, ...note ? [make("span", { display: "block", margin: "0 0 8px", "font-weight": 600 }, note)] : [], make("span", { display: "block" }, why), ...advice ? [make("span", { display: "block", margin: "8px 0 0", color: "#a5a5ac" }, advice)] : [], ...sure ? [make("span", { display: "block", margin: "8px 0 0", font: FONT.replace("600 12px/16px", "400 13px/18px"), color: "#a5a5ac" }, sure)] : []);
       this.card.style.display = "block";
       this.put(view);
       this.onOpen?.(view.item.id);
@@ -874,6 +874,31 @@
     }
   };
 
+  // src/sureness.ts
+  var SURE = {
+    high: { name: "\u0432\u044B\u0441\u043E\u043A\u0430\u044F", why: "\u041F\u0440\u0438\u0437\u043D\u0430\u043A\u0438 \u043F\u0440\u044F\u043C\u044B\u0435, \u0441\u043F\u0443\u0442\u0430\u0442\u044C \u0442\u0440\u0443\u0434\u043D\u043E." },
+    medium: { name: "\u0441\u0440\u0435\u0434\u043D\u044F\u044F", why: "\u041F\u043E\u0445\u043E\u0436\u0435, \u043D\u043E \u0432\u043E\u0437\u043C\u043E\u0436\u043D\u044B \u0438\u0441\u043A\u043B\u044E\u0447\u0435\u043D\u0438\u044F." },
+    low: { name: "\u043D\u0438\u0437\u043A\u0430\u044F", why: "\u041F\u0440\u0438\u0437\u043D\u0430\u043A \u0441\u043B\u0430\u0431\u044B\u0439, \u0440\u0435\u0448\u0430\u0439\u0442\u0435 \u0441\u0430\u043C\u0438." }
+  };
+  var PROVEN = 95;
+  var levelOf = (percent) => percent >= 75 ? "high" : percent >= 50 ? "medium" : "low";
+  var sureText = (percent) => {
+    const s = SURE[levelOf(percent)];
+    return `\u0423\u0432\u0435\u0440\u0435\u043D\u043D\u043E\u0441\u0442\u044C ${s.name}, ${percent}%. ${s.why}`;
+  };
+  function sureOfWords({ code, phrase, text, others = 0, checked = false }) {
+    if (checked) return PROVEN;
+    let n = code === "K8" ? 85 : code === "K2" || /^[\d:\s]+$/.test(phrase) ? 40 : 60;
+    if (text.length <= 80) n += 25;
+    else if (text.length > 300) n -= 25;
+    if (others) n += 15;
+    if (promiseOf(code, phrase, text) || code === "K7" && /\d/.test(phrase)) n = Math.min(n, 70);
+    return Math.min(PROVEN, n);
+  }
+  var BROAD = /* @__PURE__ */ new Set(["V1-extra", "V2-data", "V2-purpose", "V2-sharing"]);
+  var sureOfCondition = (code, joined = false) => joined || BROAD.has(code) ? 65 : 90;
+  var sureOfLayout = (code) => code === "V1-option-unknown" ? 30 : code === "D2-asymmetry" ? 60 : 90;
+
   // src/content.ts
   if (!window.__kruchokReady) {
     let stopAuto = function() {
@@ -938,11 +963,14 @@
     }, read = function(mode, blocks, url) {
       const warnings = [], findings = [], items = [], known = /* @__PURE__ */ new Map();
       let readable = 0, optionsRead = mode === "purchase" ? true : null;
-      const add = (el, f) => {
+      const add = (el, given) => {
+        const f = { ...given, sure: Number(given.sure) || sureOfLayout(given.code) };
         const key = f.code + ":" + (f.code === "K7" ? f.quote.replace(/\d[\d\s]*/g, "#") : f.quote);
         let same = known.get(key);
-        if (same) same.count = (same.count || 1) + 1;
-        else {
+        if (same) {
+          same.count = (same.count || 1) + 1;
+          same.sure = Math.max(Number(same.sure), f.sure);
+        } else {
           if (findings.length >= 100) return;
           same = { id: "f" + hash(key), ...f, href: el?.id ? url + "#" + encodeURIComponent(el.id) : url };
           findings.push(same);
@@ -964,12 +992,13 @@
             [h.code, h.title, h.reason] = c;
           }
         }
-        const whole = hits.length === 1 && text.length <= 60;
-        for (const h of hits) add(el, { code: h.code, title: h.title, quote: sentence(text, h.at, h.phrase.length), phrase: whole ? text : h.phrase, reason: h.reason, advice: h.advice, color: h.color, level: "rule" });
+        const whole = hits.length === 1 && text.length <= 60, kinds = new Set(hits.map((h) => h.code)).size;
+        const sure = (h) => mode === "signals" ? sureOfWords({ code: h.code, phrase: h.phrase, text, others: kinds - 1, checked: h.code === "K9" && splits(el, h.phrase) }) : sureOfCondition(h.code);
+        for (const h of hits) add(el, { code: h.code, title: h.title, quote: sentence(text, h.at, h.phrase.length), phrase: whole ? text : h.phrase, reason: h.reason, advice: h.advice, color: h.color, level: "rule", sure: sure(h) });
         if (mode === "purchase" && !hits.some((h) => h.code === "V1-trial-convert") && /пробн|бесплатн|free trial|days? free/i.test(text) && el.nextElementSibling instanceof HTMLElement) {
           const next = safeText(el.nextElementSibling), both = text + " " + next;
           if (next && both.length <= 380) {
-            for (const h of detect(both, mode)) if (h.code === "V1-trial-convert") add(el, { code: h.code, title: h.title, quote: both, reason: h.reason, color: h.color, level: "rule" });
+            for (const h of detect(both, mode)) if (h.code === "V1-trial-convert") add(el, { code: h.code, title: h.title, quote: both, reason: h.reason, color: h.color, level: "rule", sure: sureOfCondition(h.code, true) });
           }
         }
       }
@@ -1016,6 +1045,10 @@
         }
       }
       if (findings.length >= 100) warnings.push("\u041D\u0430\u0448\u043B\u043E\u0441\u044C \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E, \u043F\u043E\u043A\u0430\u0437\u0430\u043D\u044B \u043F\u0435\u0440\u0432\u044B\u0435 \u0441\u0442\u043E.");
+      for (const i of items) {
+        const f = findings.find((x) => x.id === i.id);
+        if (f) i.sure = sureText(Number(f.sure));
+      }
       return { findings, items, warnings, optionsRead, readable };
     }, scan = function(mode, highlight, { cast = false, all = false } = {}) {
       const checkedAt = (/* @__PURE__ */ new Date()).toISOString(), url = location.origin + location.pathname;
@@ -1052,7 +1085,11 @@
         let news = false;
         for (const { f, vow } of vows) if (notes[vow.key] && f.note !== notes[vow.key]) {
           f.note = notes[vow.key];
-          for (const i of items) if (i.id === f.id) i.note = f.note;
+          f.sure = PROVEN;
+          for (const i of items) if (i.id === f.id) {
+            i.note = f.note;
+            i.sure = sureText(PROVEN);
+          }
           news = true;
         }
         return news;

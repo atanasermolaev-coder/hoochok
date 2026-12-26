@@ -305,7 +305,7 @@ def web(p):
 # Окно расширения без самого расширения: страницу и вкладку изображают заглушки, сервер настоящий.
 POPUP_API = """window.__hist={settings:{auto:true,highlight:true}};window.__sent=[];window.close=()=>{window.__closed=true};
 const reply={
- START_SCAN:m=>window.__hist.settings?.skip?.length?{url:'http://127.0.0.1:8000/demo/shop.html',findings:[],mode:m.mode,skipped:'Вы просили не проверять этот сайт.',paused:true}:{url:'http://127.0.0.1:8000/demo/shop.html',findings:[{id:'f1',code:'K6',title:'Торопят',color:'#ff9a3d',quote:'Только сегодня',phrase:'Только сегодня',reason:'Делают вид, что времени почти нет.',level:'rule'}],mode:m.mode,counts:{signals:1,purchase:2,privacy:0}},
+ START_SCAN:m=>window.__hist.settings?.skip?.length?{url:'http://127.0.0.1:8000/demo/shop.html',findings:[],mode:m.mode,skipped:'Вы просили не проверять этот сайт.',paused:true}:{url:'http://127.0.0.1:8000/demo/shop.html',findings:[{id:'f1',code:'K6',title:'Торопят',color:'#ff9a3d',quote:'Только сегодня',phrase:'Только сегодня',reason:'Делают вид, что времени почти нет.',level:'rule',sure:70}],mode:m.mode,counts:{signals:1,purchase:2,privacy:0}},
  CHECK:async m=>(await fetch('http://127.0.0.1:8000/api/v1/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m.data)})).json(),
  CAPTURE:async()=>{const blob=await (await fetch('http://127.0.0.1:8000/demo/pressure.png')).blob();const image=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)});return {image,view:{x:0,y:0,width:900,height:660}}},
  SHOW_MAP:m=>{window.__map=m;return {ok:true}},
@@ -456,6 +456,7 @@ def extension_adapter(p):
     r = scan("signals")
     codes = {x["code"] for x in r["findings"]}
     assert {"K5", "K6", "K7", "K8", "D2-asymmetry"} <= codes, codes
+    assert all(0 < x["sure"] <= 95 for x in r["findings"]), r
     assert page.locator(".kruchok-highlight-v12").count() > 0
     page.screenshot(path=str(OUT / "05-extension-dom.png"), full_page=True)
     r = scan("purchase")
@@ -543,6 +544,7 @@ def extension_adapter(p):
     )
     assert place["ok"] and 0 <= place["box"]["top"] and place["box"]["bottom"] <= 900, place
     expect(page.locator("kruchok-marks").get_by_role("tooltip")).to_contain_text("Где об этом написано")
+    expect(page.locator("kruchok-marks").get_by_role("tooltip")).to_contain_text("Уверенность высокая, 90%")
     print("PASS privacy-policy link is found and can be jumped to")
     counts = page.evaluate("()=>new Promise(ok=>window.__listener({type:'SCAN_PAGE',mode:'signals',highlight:false},{},ok))")["counts"]
     assert set(counts) == {"signals", "purchase", "privacy"} and counts["privacy"] == len(r["findings"]), counts
@@ -600,6 +602,7 @@ def extension_adapter(p):
     popup.goto(BASE + "/__extension__/popup.html")
     expect(popup.locator("#summary")).to_contain_text("1 уловка")
     expect(popup.locator("#findings")).to_contain_text("Торопят")
+    expect(popup.locator("#findings .sure")).to_have_text("Уверенность средняя, 70%")
     expect(popup.locator("#modes label").nth(1)).to_have_text(re.compile("Оплата"))
     expect(popup.locator("#modes label").nth(1).locator("b")).to_have_text("2")
     popup.screenshot(path=str(OUT / "06-extension-popup.png"), full_page=True)

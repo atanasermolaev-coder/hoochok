@@ -2,6 +2,7 @@ import {Finding,Mode,ScanPage,privacy,purchase,siteOf} from "../shared";
 import {plural,trickOf} from "../../../shared/tricks";
 import {$,ask,el,input,label,outside,press,saver,status} from "../ui";
 import * as history from "../history";
+import {SURE,levelOf} from "../sureness";
 import {extensionApi} from "../compat";
 import {current,save,skip} from "./settings";
 /* Проверка открытой страницы. Начинается сама, как только открылось окно. */
@@ -25,6 +26,8 @@ function hang(found:Finding[]){
 function quote(f:Finding,pick:(f:Finding)=>void,hint:string){
  const at=f.phrase?f.quote.indexOf(f.phrase):-1,words=at<0||f.phrase!.length>f.quote.length-3?el("span","",f.quote):el("span","part",f.quote.slice(0,at),el("b","",f.phrase),f.quote.slice(at+f.phrase!.length));
  const b=press("","quote",()=>pick(f));b.title=hint;b.append(words);if((f.count||1)>1)b.append(el("i","","×"+f.count));
+ const level=typeof f.sure==="number"?levelOf(f.sure):f.sure;
+ if(level){const s=el("small","sure "+level,`Уверенность ${SURE[level].name}${typeof f.sure==="number"?`, ${f.sure}%`:""}`);s.title=SURE[level].why+" Процент — оценка по признакам, а не измеренная точность.";b.append(s)}
  return el("div","",b,f.note?el("p","note",f.note):null,f.link?el("p","note",outside(f.link,"Открыть документ")):null);
 }
 /** Одинаковые находки собираем вместе: одно объяснение, под ним все фразы. */

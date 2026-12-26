@@ -5,7 +5,7 @@
  * Чужую вёрстку не меняем: всё лежит в отдельном слое с теневым деревом. Стили задаём свойствами
  * элементов, а не таблицей: политика безопасности чужого сайта может запретить вставленный <style>.
  */
-export type MarkItem={id:string;el:HTMLElement;/** Точные слова. Без них отмечаем весь элемент. */phrase?:string;name:string;color:string;why:string;advice?:string;/** Что заметили именно здесь: таймер начался заново, то же самое было вчера. */note?:string};
+export type MarkItem={id:string;el:HTMLElement;/** Точные слова. Без них отмечаем весь элемент. */phrase?:string;name:string;color:string;why:string;advice?:string;/** Что заметили именно здесь: таймер начался заново, то же самое было вчера. */note?:string;/** Насколько Крючок уверен: готовая фраза. */sure?:string};
 type Box={left:number;top:number;right:number;bottom:number};
 type View={item:MarkItem;key:string;range:Range|null;clips:HTMLElement[];wrap:HTMLElement;lines:HTMLElement[];tag:HTMLButtonElement;boxes:Box[];at:string;/** Выбранное место ярлычка, -1 пока не выбрано. */spot:number};
 const INK="#141416",FONT='600 12px/16px system-ui,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif';
@@ -221,10 +221,10 @@ export class Marks{
  private reveal(view:View){
   clearTimeout(this.closing);if(this.opened===view)return;
   this.opened?.tag.setAttribute("aria-expanded","false");this.opened=view;view.tag.setAttribute("aria-expanded","true");
-  const {name,why,advice,color}=view.item,title=make("strong",{display:"flex","align-items":"center",gap:"7px",font:FONT.replace("600 12px/16px","600 16px/22px"),margin:"0 0 5px"});
+  const {name,why,advice,color,sure}=view.item,title=make("strong",{display:"flex","align-items":"center",gap:"7px",font:FONT.replace("600 12px/16px","600 16px/22px"),margin:"0 0 5px"});
   title.append(hookIcon(color,17),document.createTextNode(name));
   const note=view.item.note;
-  this.card.replaceChildren(title,...(note?[make("span",{display:"block",margin:"0 0 8px","font-weight":600},note)]:[]),make("span",{display:"block"},why),...(advice?[make("span",{display:"block",margin:"8px 0 0",color:"#a5a5ac"},advice)]:[]));
+  this.card.replaceChildren(title,...(note?[make("span",{display:"block",margin:"0 0 8px","font-weight":600},note)]:[]),make("span",{display:"block"},why),...(advice?[make("span",{display:"block",margin:"8px 0 0",color:"#a5a5ac"},advice)]:[]),...(sure?[make("span",{display:"block",margin:"8px 0 0",font:FONT.replace("600 12px/16px","400 13px/18px"),color:"#a5a5ac"},sure)]:[]));
   this.card.style.display="block";this.put(view);this.onOpen?.(view.item.id);
   if(!calm())this.card.animate([{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"none"}],{duration:140,easing:"cubic-bezier(.16,1,.3,1)"});
  }

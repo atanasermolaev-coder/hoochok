@@ -5,6 +5,7 @@ import {Vow,hash,promiseOf,recall,secondsLeft} from "./memory";
 import {Marks,MarkItem} from "../../shared/marks";
 import {LAYOUT_TRICKS} from "../../shared/tricks";
 import {HeatLayer} from "./heat";
+import {sureOfCondition,sureOfLayout,sureOfWords,sureText,PROVEN} from "./sureness";
 
 declare global{interface Window{__kruchokReady?:boolean}}
 if(!window.__kruchokReady){
@@ -74,10 +75,11 @@ if(!window.__kruchokReady){
  function read(mode:Mode,blocks:TextBlock[],url:string):Reading{
   const warnings:string[]=[],findings:Finding[]=[],items:MarkItem[]=[],known=new Map<string,Finding>();
   let readable=0,optionsRead:boolean|null=mode==="purchase"?true:null;
-  const add=(el:HTMLElement|null,f:Omit<Finding,"id">)=>{
+  const add=(el:HTMLElement|null,given:Omit<Finding,"id">)=>{
+   const f={...given,sure:Number(given.sure)||sureOfLayout(given.code)};
    // «3 ед осталось» и «77 ед осталось» в соседних карточках: в списке это одна строка.
    const key=f.code+":"+(f.code==="K7"?f.quote.replace(/\d[\d\s]*/g,"#"):f.quote);let same=known.get(key);
-   if(same)same.count=(same.count||1)+1;
+   if(same){same.count=(same.count||1)+1;same.sure=Math.max(Number(same.sure),f.sure)}
    else{
     if(findings.length>=100)return;
     same={id:"f"+hash(key),...f,href:el?.id?url+"#"+encodeURIComponent(el.id):url};findings.push(same);known.set(key,same);
@@ -91,12 +93,13 @@ if(!window.__kruchokReady){
    // Короткую надпись отмечаем целиком: «17 человек смотрят этот товар», а не первые три слова.
    // «От 24 ₽ в мес» рядом с полной ценой: это рассрочка, а не подписка.
    if(mode==="purchase")for(const h of hits)if(h.code==="V1-recurring"&&/(?:^|\s)от\s*$/i.test(text.slice(0,h.at))&&splits(el,h.phrase)){const c=purchase.find(x=>x[0]==="V1-credit")!;[h.code,h.title,h.reason]=c}
-   const whole=hits.length===1&&text.length<=60;
-   for(const h of hits)add(el,{code:h.code,title:h.title,quote:sentence(text,h.at,h.phrase.length),phrase:whole?text:h.phrase,reason:h.reason,advice:h.advice,color:h.color,level:"rule"});
+   const whole=hits.length===1&&text.length<=60,kinds=new Set(hits.map(h=>h.code)).size;
+   const sure=(h:(typeof hits)[number])=>mode==="signals"?sureOfWords({code:h.code,phrase:h.phrase,text,others:kinds-1,checked:h.code==="K9"&&splits(el,h.phrase)}):sureOfCondition(h.code);
+   for(const h of hits)add(el,{code:h.code,title:h.title,quote:sentence(text,h.at,h.phrase.length),phrase:whole?text:h.phrase,reason:h.reason,advice:h.advice,color:h.color,level:"rule",sure:sure(h)});
    // Условие часто разбито на два соседних абзаца: «Первые 7 дней бесплатно» и «Затем 499 ₽ в месяц».
    if(mode==="purchase"&&!hits.some(h=>h.code==="V1-trial-convert")&&/пробн|бесплатн|free trial|days? free/i.test(text)&&el.nextElementSibling instanceof HTMLElement){
     const next=safeText(el.nextElementSibling),both=text+" "+next;
-    if(next&&both.length<=380)for(const h of detect(both,mode))if(h.code==="V1-trial-convert")add(el,{code:h.code,title:h.title,quote:both,reason:h.reason,color:h.color,level:"rule"});
+    if(next&&both.length<=380)for(const h of detect(both,mode))if(h.code==="V1-trial-convert")add(el,{code:h.code,title:h.title,quote:both,reason:h.reason,color:h.color,level:"rule",sure:sureOfCondition(h.code,true)});
    }
   }
   if(mode!=="privacy"){
@@ -131,6 +134,8 @@ if(!window.__kruchokReady){
    }
   }
   if(findings.length>=100)warnings.push("Нашлось слишком много, показаны первые сто.");
+  // Одинаковые находки в списке одной строкой, поэтому и на странице уровень у них один.
+  for(const i of items){const f=findings.find(x=>x.id===i.id);if(f)i.sure=sureText(Number(f.sure))}
   return {findings,items,warnings,optionsRead,readable};
  }
  /** all: заодно посчитать, сколько нашлось в остальных режимах. Для окна расширения это нужно, для проверки без нажатий нет. */
@@ -155,7 +160,7 @@ if(!window.__kruchokReady){
  function remember(url:string,findings:Finding[],items:MarkItem[]){
   if(url!==place){place=url;notes={};asked=new Set()}
   const vows=findings.map(f=>{const item=items.find(i=>i.id===f.id),vow=item&&promiseOf(f.code,f.phrase||f.quote,item.el.textContent||"");return vow&&{f,item,vow}}).filter(x=>x!==null&&x!==undefined&&Boolean(x)) as {f:Finding;item:MarkItem;vow:Vow}[];
-  const tell=()=>{let news=false;for(const {f,vow} of vows)if(notes[vow.key]&&f.note!==notes[vow.key]){f.note=notes[vow.key];for(const i of items)if(i.id===f.id)i.note=f.note;news=true}return news};
+  const tell=()=>{let news=false;for(const {f,vow} of vows)if(notes[vow.key]&&f.note!==notes[vow.key]){f.note=notes[vow.key];f.sure=PROVEN;for(const i of items)if(i.id===f.id){i.note=f.note;i.sure=sureText(PROVEN)}news=true}return news};
   tell();
   const fresh=vows.filter(v=>!asked.has(v.vow.key));if(!fresh.length)return;for(const v of fresh)asked.add(v.vow.key);
   const ask=async(list:Vow[])=>{

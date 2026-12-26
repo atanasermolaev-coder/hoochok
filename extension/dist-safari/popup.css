@@ -83,9 +83,15 @@ button:disabled{cursor:default;color:var(--sub)}
 .group{padding:15px 0 11px;border-top:1px solid var(--line)}
 .group:first-child{border-top:0;padding-top:0}
 .why{color:var(--sub);font-size:14px;margin:7px 0 4px}
-.quote{display:flex;gap:10px;width:calc(100% + 16px);text-align:left;border-radius:9px;padding:5px 8px 6px;margin:0 -8px;overflow-wrap:anywhere;transition:background-color .12s}
+.quote{display:flex;flex-wrap:wrap;gap:0 10px;width:calc(100% + 16px);text-align:left;border-radius:9px;padding:5px 8px 6px;margin:0 -8px;overflow-wrap:anywhere;transition:background-color .12s}
 .quote:hover{background:var(--raise)}
 .quote span{flex:1;min-width:0}
+/* Уровень уверенности: три деления шкалы и слово. */
+.sure{flex:0 0 100%;display:flex;align-items:center;gap:7px;color:var(--sub);margin-top:2px}
+.sure::before{content:"";width:26px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--n),var(--edge) var(--n));-webkit-mask:repeating-linear-gradient(90deg,#000 0 7.4px,transparent 7.4px 9.3px);mask:repeating-linear-gradient(90deg,#000 0 7.4px,transparent 7.4px 9.3px)}
+.sure.low{--n:33%}
+.sure.medium{--n:69%}
+.sure.high{--n:100%}
 .quote .part{color:var(--sub)}
 .quote b{font-weight:400;color:var(--ink)}
 .quote i{font-style:normal;color:var(--sub)}
