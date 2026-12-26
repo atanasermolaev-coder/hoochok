@@ -99,7 +99,7 @@ def attention(image, method="hybrid", *, strict=False):
                     fs.shape[:2]
                 )
                 learned = density(cv2.GaussianBlur(learned, (0, 0), sigma))
-                blend = float(json.loads((MODELS / "m2.json").read_text())["blend"])
+                blend = float(json.loads((MODELS / "m2.json").read_text(encoding="utf-8"))["blend"])
                 raw = blend * learned + (1 - blend) * base
             except Exception as exc:
                 if strict:

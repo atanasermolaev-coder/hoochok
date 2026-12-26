@@ -28,7 +28,7 @@ def test_same_whitelist_for_safari_and_firefox(monkeypatch):
 @pytest.mark.parametrize('folder,key',[('dist','service_worker'),('dist-safari','scripts'),('dist-firefox','scripts')])
 def test_target_manifest(folder,key):
     base=ROOT/'extension'/folder
-    manifest=json.loads((base/'manifest.json').read_text())
+    manifest=json.loads((base/'manifest.json').read_text(encoding='utf-8'))
     assert manifest['manifest_version']==3 and manifest['version']==__version__ and key in manifest['background']
     if key=='scripts':
         assert manifest['background']['persistent'] is False

@@ -91,7 +91,7 @@ def test_multilabel():
 
 
 def test_taxonomy():
-    assert [t["code"] for t in taxonomy_json()] == [f"K{i}" for i in range(1, 9)]
+    assert [t["code"] for t in taxonomy_json()] == [f"K{i}" for i in range(1, 10)]
 
 
 def test_model():
@@ -164,7 +164,7 @@ def test_blank():
 def test_english_ocr():
     im = Image.new("RGB", (1000, 350), "white")
     d = ImageDraw.Draw(im)
-    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 44)
+    f = ImageFont.load_default(44)
     d.text((40, 60), "Today only", fill="black", font=f)
     d.text((40, 160), "Only 2 items left", fill="black", font=f)
     b = BytesIO()

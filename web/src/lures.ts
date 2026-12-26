@@ -1,6 +1,6 @@
 import {TRICKS,Trick} from "../../shared/tricks";
 /*
- * Восемь уловок и рыболовная приманка, которая устроена так же.
+ * Девять уловок и рыболовная приманка, которая устроена так же.
  * Фразы bait сервер распознаёт, а honest нет: это проверяет tests/test_web_examples.py.
  */
 type Extra={code:string;lure:string;about:string;bait:string;honest:string};
@@ -13,6 +13,7 @@ const LIST:Extra[]=[
  {code:"K6",lure:"Вертушка",about:"крутится, и рыба не успевает её разглядеть.",bait:"Только сегодня скидка 50%",honest:"Скидка 50% до 28 августа"},
  {code:"K7",lure:"Мормышка",about:"совсем крошечная, будто последняя.",bait:"Осталось всего 2 штуки",honest:"На складе 2 штуки, новая поставка в среду"},
  {code:"K8",lure:"Виброхвост",about:"мягкий снаружи, а крючок внутри.",bait:"Нет, я не хочу экономить",honest:"Нет, спасибо"},
+ {code:"K9",lure:"Самодур",about:"несёт много мелких крючков вместо одного большого.",bait:"От 24 ₽ в месяц",honest:"Цена 288 ₽, можно платить частями"},
 ];
 export type Lure=Trick&Extra;
 export const LURES:Lure[]=LIST.map(l=>({...TRICKS.find(t=>t.code===l.code)!,...l}));

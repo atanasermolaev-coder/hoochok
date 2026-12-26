@@ -105,12 +105,12 @@ function Rush(){
   <h2>{over?"Ничего не случилось":"Решайте быстрее!"}</h2>
   <p className="rush-clock" ref={box} role="timer" aria-label={`Осталось секунд: ${left}`}><Foil/><span aria-hidden="true">00:{String(left).padStart(2,"0")}</span></p>
   <div className="rush-text">{over
-   ?<><p>В магазинах бывает так же. Исследователи дождались нуля у 393 таймеров: у 157 отсчёт начался заново или скидка осталась. <a href="https://arxiv.org/abs/1907.07032" target="_blank" rel="noreferrer">Исследование 2019 года</a></p><button className="secondary" onClick={()=>setLeft(10)}>Запустить ещё раз</button></>
+   ?<><p>В магазинах бывает так же. Исследователи дождались нуля у 393 таймеров: у 157 отсчёт начался заново или скидка осталась. <a href="https://arxiv.org/abs/1907.07032" target="_blank" rel="noreferrer">Исследование 2019 года</a></p><p>Расширение запоминает таймеры и скажет, если какой-то пошёл по второму кругу.</p><button className="secondary" onClick={()=>setLeft(10)}>Запустить ещё раз</button></>
    :<p>Осталось несколько секунд. Потом может быть поздно.</p>}</div>
  </section>;
 }
 
-/** Перемёт: одна верёвка через всю ширину и восемь поводков. */
+/** Перемёт: одна верёвка через всю ширину и девять поводков. */
 function Rack(){
  const [at,setAt]=useState(5),[hover,setHover]=useState(-1),lure=LURES[at],tabs=useRef<(HTMLButtonElement|null)[]>([]),strip=useRef<HTMLDivElement>(null);
  // На телефоне перемёт прокручивается: выбранная приманка всегда посередине.
@@ -120,7 +120,7 @@ function Rack(){
  const sag=(i:number)=>{const x=(i+.5)/LURES.length*2-1;return 1-x*x};
  const key=(e:React.KeyboardEvent)=>{const step=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!step)return;e.preventDefault();const next=(at+step+LURES.length)%LURES.length;pick(next);tabs.current[next]?.focus({preventScroll:true})};
  return <section className="rack">
-  <header><h2>Восемь уловок, которые он знает</h2></header>
+  <header><h2>Девять уловок, которые он знает</h2></header>
   <div className="rack-scroll" ref={strip}><div className="rack-line" role="tablist" aria-label="Уловки" onKeyDown={key}>
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 200 100 0" vectorEffect="non-scaling-stroke"/></svg>
    {LURES.map((l,i)=><button key={l.code} ref={el=>{tabs.current[i]=el}} role="tab" id={"tab-"+l.code} aria-selected={at===i} aria-controls="rack-card" tabIndex={at===i?0:-1} style={{"--sag":sag(i),...paint(l.code)} as React.CSSProperties}
@@ -165,7 +165,7 @@ function Questions(){
  return <section className="faq"><h2>Что обычно спрашивают</h2><div>
   <details><summary>Увидит ли расширение мои пароли и карты?</summary><p>Нет. Страницы с полем для пароля, почту и переписку оно не читает. Там, где вводят номер карты, оно смотрит только на условия оплаты. То, что вы печатаете в полях, не читает нигде.</p></details>
   <details><summary>Куда уходят данные?</summary><p>Страницу расширение проверяет внутри браузера и никуда не отправляет. На сервер Крючка попадает только то, что вы отправили сами: снимок экрана, текст или утверждение. Снимки там не сохраняются. Утверждение сервер ищет в Википедии, а если подключён Google Fact Check, то и там. Если включить поиск за рубежом, фразу и найденное переведёт нейросеть через сервис OpenRouter.</p></details>
-  <details><summary>Если ничего не нашлось, магазину можно верить?</summary><p>Нет. Крючок знает восемь уловок и часть русских фраз пропускает. Честный ли магазин, он не проверяет.</p></details>
+  <details><summary>Если ничего не нашлось, магазину можно верить?</summary><p>Нет. Крючок знает девять уловок и часть русских фраз пропускает. Честный ли магазин, он не проверяет.</p></details>
   <details><summary>Почему расширения нет в магазине Chrome?</summary><p>Это учебный проект, туда его не отправляли. Поэтому ставить придётся вручную, <a href={href("extension")}>по шагам</a>.</p></details>
  </div></section>;
 }

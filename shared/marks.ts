@@ -5,12 +5,13 @@
  * Чужую вёрстку не меняем: всё лежит в отдельном слое с теневым деревом. Стили задаём свойствами
  * элементов, а не таблицей: политика безопасности чужого сайта может запретить вставленный <style>.
  */
-export type MarkItem={id:string;el:HTMLElement;/** Точные слова. Без них отмечаем весь элемент. */phrase?:string;name:string;color:string;why:string;advice?:string};
+export type MarkItem={id:string;el:HTMLElement;/** Точные слова. Без них отмечаем весь элемент. */phrase?:string;name:string;color:string;why:string;advice?:string;/** Что заметили именно здесь: таймер начался заново, то же самое было вчера. */note?:string};
 type Box={left:number;top:number;right:number;bottom:number};
 type View={item:MarkItem;key:string;range:Range|null;clips:HTMLElement[];wrap:HTMLElement;lines:HTMLElement[];tag:HTMLButtonElement;boxes:Box[];at:string;/** Выбранное место ярлычка, -1 пока не выбрано. */spot:number};
 const INK="#141416",FONT='600 12px/16px system-ui,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif';
 const HOOK="M17 8v13a6.5 6.5 0 0 1-13 0v-4l4.5 4";
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const tick=()=>new Promise<void>(done=>{const t=setTimeout(done,60);requestAnimationFrame(()=>{clearTimeout(t);done()})});
 const css=(el:HTMLElement|SVGElement,style:Record<string,string|number>)=>{for(const [k,v] of Object.entries(style))el.style.setProperty(k,String(v))};
 function make<K extends keyof HTMLElementTagNameMap>(tag:K,style:Record<string,string|number>,text?:string){
  const el=document.createElement(tag);css(el,style);if(text!==undefined)el.textContent=text;return el;
@@ -47,7 +48,7 @@ const cut=(a:Box,b:Box):Box=>({left:Math.max(a.left,b.left),top:Math.max(a.top,b
 /** Фразу закрыла плашка cookie или прилипшая шапка: отметка поверх них только запутает. */
 function covered(el:HTMLElement,b:Box,host:HTMLElement){
  const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;
- const top=document.elementFromPoint(x,y);if(!top||top===host||top.contains(el)||el.contains(top))return false;
+ const top=document.elementsFromPoint(x,y).find(e=>e!==host);if(!top||top===host||top.contains(el)||el.contains(top))return false;
  for(let p:Element|null=top;p&&!p.contains(el);p=p.parentElement)if(/fixed|sticky/.test(getComputedStyle(p).position))return true;
  return false;
 }
@@ -59,7 +60,7 @@ function caret(x:number,y:number){
 }
 /** Занята ли точка чужими буквами, картинкой или кнопкой: ярлычок лучше поставить на пустое место. */
 function busy(x:number,y:number,own:HTMLElement,host:HTMLElement){
- const top=document.elementFromPoint(x,y);if(!top||top===host)return false;
+ const top=document.elementsFromPoint(x,y).find(e=>e!==host);if(!top||top===host)return false;
  if(!top.contains(own)&&top.closest('img,svg,video,canvas,button,input,select,textarea,[role="button"]'))return true;
  const c=caret(x,y);if(!(c?.node instanceof Text))return false;
  const r=document.createRange();r.setStart(c.node,Math.max(0,c.at-1));r.setEnd(c.node,Math.min(c.node.length,c.at+1));
@@ -104,7 +105,11 @@ export class Marks{
   if(!this.host.isConnected){
    this.parent.append(this.host);
    // В примере на сайте отметки едут вместе с окном: следить нужно только за его размером.
-   if(this.whole){addEventListener("scroll",this.watch,{capture:true,passive:true});addEventListener("resize",this.resize)}else this.sizes.observe(this.parent);
+   if(this.whole){
+    addEventListener("scroll",this.watch,{capture:true,passive:true});addEventListener("resize",this.resize);
+    // Картинки и шрифты догружаются и сдвигают текст: отметки едут следом.
+    addEventListener("load",this.watch,true);if(document.body)this.sizes.observe(document.body);
+   }else this.sizes.observe(this.parent);
    addEventListener("pointerdown",this.away,true);addEventListener("keydown",this.key,true);
   }
   const old=new Map(this.views.map(v=>[v.key,v])),next:View[]=[],fresh:View[]=[];
@@ -120,14 +125,41 @@ export class Marks{
  }
  clear(){
   cancelAnimationFrame(this.frame);this.frame=0;this.close();for(const v of this.views)v.wrap.remove();this.views=[];this.host.remove();
-  this.sizes.disconnect();removeEventListener("scroll",this.watch,true);removeEventListener("resize",this.resize);removeEventListener("pointerdown",this.away,true);removeEventListener("keydown",this.key,true);
+  this.sizes.disconnect();removeEventListener("load",this.watch,true);removeEventListener("scroll",this.watch,true);removeEventListener("resize",this.resize);removeEventListener("pointerdown",this.away,true);removeEventListener("keydown",this.key,true);
  }
- /** Показать отметку и её карточку: из списка в окне расширения. */
+ /** Показать отметку и её карточку. */
  open(id:string,{scroll=true}:{scroll?:boolean}={}){
   const view=this.views.find(v=>v.item.id===id);if(!view)return false;
-  if(scroll)view.item.el.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});
+  if(scroll)this.near(view).scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});
   this.pinned=scroll;this.reveal(view);return true;
  }
+ /** Ближайший к словам элемент: сам блок бывает выше экрана, и его середина уедет далеко от них. */
+ private near(view:View):HTMLElement{const n=view.range?.startContainer;return (n instanceof Element?n:n?.parentElement) as HTMLElement||view.item.el}
+ /**
+  * Перейти к фразе и дождаться, пока страница остановится. Магазины догружают блоки прямо во время прокрутки,
+  * и нужное место уезжает: тогда доводим ещё раз. Возвращает, где фраза оказалась на экране.
+  */
+ async jump(id:string):Promise<Box|"lost"|null>{
+  const from=scrollY;if(!this.open(id))return null;
+  let there=false;
+  const view=()=>this.views.find(v=>v.item.id===id),where=()=>{const v=view();return v?.item.el.isConnected?(v.range&&v.range.getClientRects().length?v.range:v.item.el).getBoundingClientRect():null};
+  for(let turn=0;turn<4;turn++){
+   for(let i=0,same=0,was=NaN;i<90&&same<7;i++){await tick();const top=where()?.top??NaN;same=top===was?same+1:0;was=top}
+   const r=where();if(!r||r.width+r.height===0)return null;
+   const seen=(b:DOMRect|null)=>Boolean(b&&(b.top>=60&&b.bottom<=innerHeight-24||b.height>innerHeight-90));
+   if(seen(r)){
+    // У низа бесконечной ленты место видно лишь миг: ждём, не догрузится ли она.
+    if(!this.whole||document.documentElement.scrollHeight-scrollY-innerHeight>1600){there=true;break}
+    await new Promise(done=>setTimeout(done,1200));if(seen(where())){there=true;break}
+   }
+   const v=view()!;v.wrap.isConnected&&this.near(v).scrollIntoView({block:"center",behavior:"instant"});
+  }
+  if(!there){this.close();scrollTo({top:from,behavior:"instant"});return "lost"}
+  this.place();const v=view(),r=where();if(!v||!r)return null;if(this.opened!==v){this.pinned=true;this.reveal(v)}this.flash(v);
+  return {left:r.left,top:r.top,right:r.right,bottom:r.bottom};
+ }
+ /** Два мягких вспыхивания: глаз сразу находит место. */
+ private flash(v:View){if(!calm())for(const line of v.lines)line.animate([{boxShadow:`0 0 0 0 ${v.item.color}`},{boxShadow:`0 0 0 9px ${v.item.color}00`}],{duration:620,iterations:2,easing:"ease-out"})}
  private build(item:MarkItem,key:string):View{
   const wrap=make("div",{position:"absolute",left:0,top:0});
   const tag=make("button",{position:"absolute",display:"flex","align-items":"center",gap:"4px",height:"20px",margin:0,padding:"0 9px 1px 7px",border:0,"border-radius":"99px",background:item.color,color:INK,font:FONT,"white-space":"nowrap",cursor:"pointer","pointer-events":"auto","box-shadow":"0 0 0 1px rgb(20 20 22/.55)","z-index":2});
@@ -181,15 +213,18 @@ export class Marks{
  }
  private put(view:View,o=this.frameOf(),wide=(this.whole?this.parent.clientWidth:this.parent.offsetWidth)-6){
   const tag=view.tag,x=tag.offsetLeft,y=tag.offsetTop,w=this.card.offsetWidth,h=this.card.offsetHeight;
-  const inside=this.whole,floor=inside?(innerHeight-o.y)/o.k:this.parent.offsetHeight;
-  css(this.card,{left:Math.max(6,Math.min(x,wide-w))+"px",top:(y+27+h>floor&&y-h-8>(inside?-o.y/o.k:0)?y-h-8:y+27)+"px"});
+  const inside=this.whole,floor=inside?(innerHeight-o.y)/o.k:this.parent.offsetHeight,ceil=inside?-o.y/o.k:0,left=Math.max(6,Math.min(x,wide-w));
+  // Карточка не должна закрывать саму фразу. Длинный абзац обойти нельзя, тогда смотрим только на название.
+  const near=view.boxes.filter(b=>b.right>left&&b.left<left+w),high=Math.min(y,...near.map(b=>b.top)),low=Math.max(y+21,...near.map(b=>b.bottom)),[from,to]=low-high>130?[y,y+21]:[high,low];
+  css(this.card,{left:left+"px",top:(to+6+h<=floor||from-8-h<ceil?to+6:from-8-h)+"px"});
  }
  private reveal(view:View){
   clearTimeout(this.closing);if(this.opened===view)return;
   this.opened?.tag.setAttribute("aria-expanded","false");this.opened=view;view.tag.setAttribute("aria-expanded","true");
   const {name,why,advice,color}=view.item,title=make("strong",{display:"flex","align-items":"center",gap:"7px",font:FONT.replace("600 12px/16px","600 16px/22px"),margin:"0 0 5px"});
   title.append(hookIcon(color,17),document.createTextNode(name));
-  this.card.replaceChildren(title,make("span",{display:"block"},why),...(advice?[make("span",{display:"block",margin:"8px 0 0",color:"#a5a5ac"},advice)]:[]));
+  const note=view.item.note;
+  this.card.replaceChildren(title,...(note?[make("span",{display:"block",margin:"0 0 8px","font-weight":600},note)]:[]),make("span",{display:"block"},why),...(advice?[make("span",{display:"block",margin:"8px 0 0",color:"#a5a5ac"},advice)]:[]));
   this.card.style.display="block";this.put(view);this.onOpen?.(view.item.id);
   if(!calm())this.card.animate([{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"none"}],{duration:140,easing:"cubic-bezier(.16,1,.3,1)"});
  }

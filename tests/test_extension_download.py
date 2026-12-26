@@ -1,5 +1,6 @@
 """Сайт отдаёт готовое расширение, и оно сразу знает адрес своего сервера."""
 
+import os
 import json
 import re
 import subprocess
@@ -13,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from kruchok.analysis.conditions import GROUPS
 from kruchok.api import app
-from kruchok.domain.taxonomy import TAXONOMY
+from kruchok.domain.taxonomy import ALL
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,7 +58,8 @@ def test_extension_uses_the_same_rules_as_the_server():
         [sys.executable, "scripts/export_extension_rules.py", "--check"],
         cwd=ROOT,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
     )
     assert run.returncode == 0, run.stdout + run.stderr
 
@@ -65,7 +67,7 @@ def test_extension_uses_the_same_rules_as_the_server():
 def test_words_are_the_same_everywhere():
     """Названия и объяснения уловок и условий на сервере, на сайте и в расширении совпадают."""
     tricks = (ROOT / "shared/tricks.ts").read_text(encoding="utf-8")
-    for t in TAXONOMY:
+    for t in ALL:
         assert f'code:"{t.code}"' in tricks
         assert f'term:"{t.name}"' in tricks
         assert f'why:"{t.explanation}",advice:"{t.advice}"' in tricks

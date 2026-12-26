@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from kruchok.analysis.conditions import GROUPS  # noqa: E402
-from kruchok.domain.taxonomy import TAXONOMY  # noqa: E402
+from kruchok.domain.taxonomy import ALL  # noqa: E402
 
 TARGET = ROOT / "extension" / "src" / "rules.ts"
 WORD = r"\p{L}\p{N}_"
@@ -48,7 +48,7 @@ def to_js(pattern: str) -> str:
 
 
 def render() -> str:
-    rules = {t.code: [to_js(p) for p in t.patterns] for t in TAXONOMY}
+    rules = {t.code: [to_js(p) for p in t.patterns] for t in ALL}
     conditions = {
         f"{prefix}-{code}": to_js(pattern)
         for prefix, mode in (("V1", "purchase"), ("V2", "privacy"))
@@ -70,7 +70,7 @@ def main() -> int:
         print("Правила совпадают" if same else "Правила расширения устарели")
         return 0 if same else 1
     TARGET.write_text(text, encoding="utf-8")
-    print(TARGET.relative_to(ROOT), sum(len(t.patterns) for t in TAXONOMY), "правил")
+    print(TARGET.relative_to(ROOT), sum(len(t.patterns) for t in ALL), "правил")
     return 0
 
 

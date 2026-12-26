@@ -11,12 +11,13 @@ from kruchok.domain.taxonomy import rule_matches
 TERMS = (
     "1. Пробный период составляет 14 дней. По его окончании подписка продлевается автоматически, "
     "и с карты ежемесячно списывается 599 рублей. 2. Отменить подписку можно только по телефону горячей линии. "
-    "3. Средства за неиспользованный период не возвращаются. 4. За выставление счёта взимается комиссия 49 рублей."
+    "3. Средства за неиспользованный период не возвращаются. 4. За выставление счёта взимается комиссия 49 рублей. "
+    "5. Товар можно взять в рассрочку на год."
 )
 POLICY = (
     "Оператор вправе передавать ваши персональные данные партнёрам в рекламных целях. "
     "Срок хранения сведений не ограничен. Мы собираем номер телефона, адрес и геолокацию. "
-    "Чтобы удалить свои данные, отзовите согласие."
+    "Чтобы удалить свои данные, отзовите согласие. Нажимая кнопку, вы соглашаетесь на обработку персональных данных."
 )
 
 
@@ -26,12 +27,12 @@ def found(text, mode):
 
 def test_every_purchase_condition_is_found():
     assert found(TERMS, "purchase") == {
-        "renewal", "recurring", "extra", "trial", "trial-convert", "cancel-channel", "refund", "cancel",
+        "renewal", "recurring", "extra", "trial", "trial-convert", "cancel-channel", "refund", "cancel", "credit",
     }
 
 
 def test_every_privacy_condition_is_found():
-    assert found(POLICY, "privacy") == {"data", "purpose", "sharing", "retention", "ads", "delete"}
+    assert found(POLICY, "privacy") == {"consent", "data", "purpose", "sharing", "retention", "ads", "delete"}
 
 
 @pytest.mark.parametrize(
@@ -43,10 +44,36 @@ def test_ordinary_shop_text_is_not_a_condition(text):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "От 24 ₽ в мес", "от 1 250 ₽/мес", "от 24 Р в мес", "4 платежа по 72 ₽", "Всего 10 рублей в день",
+        "250 ₽ × 4 платежа", "72 ₽ сейчас, остальное потом", "Дешевле чашки кофе", "from $5 a month",
+        "4 interest-free payments of $12.50",
+    ],
+)
+def test_split_price_is_a_trick(text):
+    assert "K9" in rule_matches(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Подписка стоит 499 ₽ в месяц", "Рассрочка на 12 месяцев без переплаты", "Доставка от 99 ₽",
+        "Зарплата от 60 000 ₽ в месяц", "Квартиры от 35 000 ₽ в месяц", "Аренда от 1 500 ₽ в сутки",
+        "2 × 500 ₽", "от 18 лет", "Скидка от 10% в день рождения", "Цена 288 ₽, можно платить частями",
+    ],
+)
+def test_ordinary_price_is_not_a_trick(text):
+    assert rule_matches(text) == {}
+
+
+@pytest.mark.parametrize(
     "text,code",
     [
         ("Ваш аккаунт будет заблокирован через 24 часа", "K1"),
         ("Бонусы сгорят в полночь", "K6"),
+        ("4 дня до конца", "K6"),
+        ("77 ед осталось", "K7"),
         ("Поторопитесь, скидка скоро исчезнет", "K6"),
         ("Нас уже выбрали: уже 12 000 клиентов", "K7"),
         ("Все умные люди уже перешли на новый тариф", "K7"),

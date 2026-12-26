@@ -72,7 +72,8 @@
     { code: "K5", kind: "spoon", name: "\u0418\u043D\u0442\u0440\u0438\u0433\u0443\u044E\u0442", term: "\u041A\u043B\u0438\u043A\u0431\u0435\u0439\u0442", color: "#ffc93f", why: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043E\u0431\u0435\u0449\u0430\u0435\u0442 \u0447\u0442\u043E-\u0442\u043E \u0443\u0434\u0438\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u0438 \u043D\u0435 \u0433\u043E\u0432\u043E\u0440\u0438\u0442, \u043E \u0447\u0451\u043C \u0440\u0435\u0447\u044C.", advice: "\u0415\u0441\u043B\u0438 \u043D\u043E\u0432\u043E\u0441\u0442\u044C \u0432\u0430\u0436\u043D\u0430\u044F, \u0435\u0451 \u0441\u0443\u0442\u044C \u043E\u0431\u044B\u0447\u043D\u043E \u0432\u0438\u0434\u043D\u0430 \u043F\u0440\u044F\u043C\u043E \u0432 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0435." },
     { code: "K6", kind: "spinner", name: "\u0422\u043E\u0440\u043E\u043F\u044F\u0442", term: "\u0414\u0430\u0432\u044F\u0449\u0430\u044F \u0441\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C", color: "#ff9a3d", why: "\u0414\u0435\u043B\u0430\u044E\u0442 \u0432\u0438\u0434, \u0447\u0442\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438 \u043F\u043E\u0447\u0442\u0438 \u043D\u0435\u0442.", advice: "\u041F\u043E\u0438\u0449\u0438\u0442\u0435 \u0442\u043E\u0447\u043D\u0443\u044E \u0434\u0430\u0442\u0443. \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443: \u0435\u0441\u043B\u0438 \u0442\u0430\u0439\u043C\u0435\u0440 \u043D\u0430\u0447\u0430\u043B\u0441\u044F \u0437\u0430\u043D\u043E\u0432\u043E, \u0441\u0440\u043E\u043A \u043D\u0435\u043D\u0430\u0441\u0442\u043E\u044F\u0449\u0438\u0439." },
     { code: "K7", kind: "jig", name: "\u0421\u043E\u0437\u0434\u0430\u044E\u0442 \u0430\u0436\u0438\u043E\u0442\u0430\u0436", term: "\u0414\u0435\u0444\u0438\u0446\u0438\u0442 \u0438 \u0441\u043E\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0435 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u0435", color: "#52dc9a", why: "\u0413\u043E\u0432\u043E\u0440\u044F\u0442, \u0447\u0442\u043E \u0442\u043E\u0432\u0430\u0440 \u0432\u043E\u0442-\u0432\u043E\u0442 \u0440\u0430\u0441\u043A\u0443\u043F\u044F\u0442 \u0438\u043B\u0438 \u0447\u0442\u043E \u0435\u0433\u043E \u0431\u0435\u0440\u0443\u0442 \u0432\u0441\u0435.", advice: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u044D\u0442\u043E \u0447\u0438\u0441\u043B\u043E \u043D\u0435\u043B\u044C\u0437\u044F. \u041F\u043E\u0434\u0443\u043C\u0430\u0439\u0442\u0435, \u043D\u0443\u0436\u043D\u0430 \u043B\u0438 \u0432\u0430\u043C \u0432\u0435\u0449\u044C \u0441\u0430\u043C\u0430 \u043F\u043E \u0441\u0435\u0431\u0435." },
-    { code: "K8", kind: "soft", name: "\u0421\u0442\u044B\u0434\u044F\u0442", term: "\u0421\u0442\u044B\u0434\u044F\u0449\u0438\u0439 \u043E\u0442\u043A\u0430\u0437", color: "#b995ff", why: "\u041E\u0442\u043A\u0430\u0437 \u043D\u0430\u043F\u0438\u0441\u0430\u043D \u0442\u0430\u043A, \u0447\u0442\u043E\u0431\u044B \u0432\u0430\u043C \u0441\u0442\u0430\u043B\u043E \u043D\u0435\u043B\u043E\u0432\u043A\u043E.", advice: "\u041E\u0442\u043A\u0430\u0437\u0430\u0442\u044C\u0441\u044F \u043D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E." }
+    { code: "K8", kind: "soft", name: "\u0421\u0442\u044B\u0434\u044F\u0442", term: "\u0421\u0442\u044B\u0434\u044F\u0449\u0438\u0439 \u043E\u0442\u043A\u0430\u0437", color: "#b995ff", why: "\u041E\u0442\u043A\u0430\u0437 \u043D\u0430\u043F\u0438\u0441\u0430\u043D \u0442\u0430\u043A, \u0447\u0442\u043E\u0431\u044B \u0432\u0430\u043C \u0441\u0442\u0430\u043B\u043E \u043D\u0435\u043B\u043E\u0432\u043A\u043E.", advice: "\u041E\u0442\u043A\u0430\u0437\u0430\u0442\u044C\u0441\u044F \u043D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E." },
+    { code: "K9", kind: "sabiki", name: "\u0414\u0440\u043E\u0431\u044F\u0442 \u0446\u0435\u043D\u0443", term: "\u0414\u0440\u043E\u0431\u043B\u0435\u043D\u0438\u0435 \u0446\u0435\u043D\u044B", color: "#6fe3ee", why: "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442 \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439 \u043F\u043B\u0430\u0442\u0451\u0436, \u0447\u0442\u043E\u0431\u044B \u0446\u0435\u043D\u0430 \u043A\u0430\u0437\u0430\u043B\u0430\u0441\u044C \u043C\u0435\u043D\u044C\u0448\u0435.", advice: "\u0423\u043C\u043D\u043E\u0436\u044C\u0442\u0435 \u0435\u0433\u043E \u043D\u0430 \u0447\u0438\u0441\u043B\u043E \u043F\u043B\u0430\u0442\u0435\u0436\u0435\u0439 \u0438 \u0441\u0440\u0430\u0432\u043D\u0438\u0442\u0435 \u0441 \u043F\u043E\u043B\u043D\u043E\u0439 \u0446\u0435\u043D\u043E\u0439." }
   ];
 
   // src/rules.ts
@@ -125,14 +126,15 @@
     "K6": [
       "\u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C\\s*\\d+\\s*(?:\u0441\u0435\u043A\u0443\u043D\u0434[\\p{L}\\p{N}_]*|\u043C\u0438\u043D\u0443\u0442[\\p{L}\\p{N}_]*|\u0447\u0430\u0441[\\p{L}\\p{N}_]*)",
       "(?:\u0442\u043E\u043B\u044C\u043A\u043E|\u043B\u0438\u0448\u044C) \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
-      "\u0434\u043E \u043A\u043E\u043D\u0446\u0430 \u0430\u043A\u0446\u0438\u0438",
+      "\u0434\u043E (?:\u043A\u043E\u043D\u0446\u0430|\u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F) (?:\u0430\u043A\u0446\u0438\u0438|\u0440\u0430\u0441\u043F\u0440\u043E\u0434\u0430\u0436\u0438|\u0441\u043A\u0438\u0434\u043E\u043A)",
+      "(?<![\\d.,])\\d+\\s*(?:\u0434\u043D[\\p{L}\\p{N}_]*|\u0434\u0435\u043D\u044C|\u0447\u0430\u0441[\\p{L}\\p{N}_]*|\u043C\u0438\u043D[\\p{L}\\p{N}_]*)\\.?\\s+\u0434\u043E\\s+(?:\u043A\u043E\u043D\u0446\u0430|\u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F)",
       "\u0443\u0441\u043F\u0435\u0439\u0442\u0435? (?:\u043A\u0443\u043F\u0438\u0442\u044C|\u0437\u0430\u043A\u0430\u0437\u0430\u0442\u044C|\u0441\u0435\u0439\u0447\u0430\u0441)",
       "(?:\u043A\u0443\u043F\u0438\u0442\u0435|\u0437\u0430\u043A\u0430\u0436\u0438\u0442\u0435) (?:\u043F\u0440\u044F\u043C\u043E )?\u0441\u0435\u0439\u0447\u0430\u0441",
       "\u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0448\u0430\u043D\u0441",
       "\u043D\u0435 \u0443\u043F\u0443\u0441\u0442\u0438\u0442\u0435?",
       "(?:\u0442\u043E\u0440\u043E\u043F\u0438\u0442\u0435\u0441\u044C|\u043F\u043E\u0441\u043F\u0435\u0448\u0438\u0442\u0435|\u043F\u043E\u0442\u043E\u0440\u043E\u043F\u0438\u0442\u0435\u0441\u044C|\u0441\u043F\u0435\u0448\u0438\u0442\u0435)",
       "(?:\u0441\u043A\u0438\u0434\u043A|\u0431\u043E\u043D\u0443\u0441|\u0431\u0430\u043B\u043B|\u043A\u0443\u043F\u043E\u043D|\u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434|\u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438)[\\p{L}\\p{N}_]*\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}(?:\u0441\u0433\u043E\u0440(?:\u0438\u0442|\u044F\u0442|\u0430\u044E\u0442)|\u043F\u0440\u043E\u043F\u0430\u0434[\u0435\u0451]\u0442|\u0438\u0441\u0447\u0435\u0437\u043D[\\p{L}\\p{N}_]*)",
-      "(?<![\\p{L}\\p{N}_])\\d{1,2}:\\d{2}:\\d{2}(?![\\p{L}\\p{N}_])",
+      "(?<![\\p{L}\\p{N}_])(?<!\\d[-./]\\d\\d[ T])(?<!\\d[-./]\\d{4} )(?<!\\d[-./]\\d{4}, )\\d{1,2}:\\d{2}:\\d{2}(?![\\p{L}\\p{N}_])",
       "(?:offer ends|limited time|today only|act now|last chance)",
       "\\d+\\s*(?:minutes?|hours?|seconds?) left",
       "(?:offer|sale|deal|discount) (?:ends|expires)",
@@ -143,6 +145,7 @@
     ],
     "K7": [
       "\u043E\u0441\u0442\u0430\u043B(?:\u043E\u0441\u044C|\u0430\u0441\u044C)\\s*(?:\u0432\u0441\u0435\u0433\u043E\\s*)?(?:\\d+|\u043F\u043E\u0441\u043B\u0435\u0434\u043D[\\p{L}\\p{N}_]*)\\s*(?:\u0448\u0442[\\p{L}\\p{N}_]*|\u043C\u0435\u0441\u0442[\\p{L}\\p{N}_]*|\u0435\u0434\u0438\u043D\u0438\u0446[\\p{L}\\p{N}_]*|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*)",
+      "(?<![\\d.,])\\d[\\d\\s]*(?:\u0435\u0434|\u0448\u0442|\u0448\u0442\u0443\u043A[\\p{L}\\p{N}_]*|\u0435\u0434\u0438\u043D\u0438\u0446[\\p{L}\\p{N}_]*|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*|\u043C\u0435\u0441\u0442[\\p{L}\\p{N}_]*)\\.?\\s+\u043E\u0441\u0442\u0430\u043B(?:\u043E\u0441\u044C|\u0430\u0441\u044C|\u0438\u0441\u044C)",
       "\u0443\u0436\u0435\\s+\\d[\\d\\s]*\\s*(?:\u0447\u0435\u043B\u043E\u0432\u0435\u043A|\u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B[\\p{L}\\p{N}_]*|\u043A\u043B\u0438\u0435\u043D\u0442[\\p{L}\\p{N}_]*)",
       "\u0432\u0441\u0435\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0443\u0436\u0435\\s+(?:\u043F\u0435\u0440\u0435\u0448\u043B\u0438|\u0432\u044B\u0431\u0440\u0430\u043B\u0438|\u043A\u0443\u043F\u0438\u043B\u0438|\u0437\u0430\u043A\u0430\u0437\u0430\u043B\u0438|\u043F\u043E\u0434\u043F\u0438\u0441\u0430\u043B\u0438\u0441\u044C)",
       "(?:\u0431\u044B\u0441\u0442\u0440\u043E|\u043F\u043E\u0447\u0442\u0438)\\s+(?:\u0440\u0430\u0441\u043A\u0443\u043F\u0430\u044E\u0442|\u0440\u0430\u0441\u043A\u0443\u043F\u0438\u043B\u0438|\u0440\u0430\u0437\u043E\u0431\u0440\u0430\u043B\u0438|\u0440\u0430\u0437\u0431\u0438\u0440\u0430\u044E\u0442|\u0437\u0430\u043A\u0430\u043D\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044F)",
@@ -170,6 +173,16 @@
       "i(?:.d| would) rather (?:pay|spend) (?:more|full price)",
       "i (?:like|prefer) (?:paying|to pay) (?:the )?(?:full price|more)",
       "no thanks.{0,35}don.t like (?:saving|discounts|free)"
+    ],
+    "K9": [
+      "(?<![\\p{L}\\p{N}_])[\u043Eo][\u0442t]\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)?\\s*(?:\u0432|/|\u0437\u0430)\\s*\u043C\u0435\u0441[\\p{L}\\p{N}_]*",
+      "(?<![\\p{L}\\p{N}_])(?:\u0432\u0441\u0435\u0433\u043E(?:\\s+(?:\u0437\u0430|\u043F\u043E))?|\u043B\u0438\u0448\u044C|\u0442\u043E\u043B\u044C\u043A\u043E)\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s*(?:\u0432|/|\u0437\u0430|\u043A\u0430\u0436\u0434\u044B\u0439)\\s*(?:\u043C\u0435\u0441[\\p{L}\\p{N}_]*|\u043D\u0435\u0434\u0435\u043B[\\p{L}\\p{N}_]*|\u0434\u0435\u043D\u044C|\u0441\u0443\u0442\u043A\u0438)",
+      "(?<![\\p{L}\\p{N}_])\\d{1,2}\\s*(?:\u043F\u043B\u0430\u0442[\u0435\u0451]\u0436[\\p{L}\\p{N}_]*|\u0447\u0430\u0441\u0442[\\p{L}\\p{N}_]*|\u0432\u0437\u043D\u043E\u0441[\\p{L}\\p{N}_]*)\\s+\u043F\u043E\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)",
+      "(?<![\\p{L}\\p{N}_])(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s*[\xD7x\u0445]\\s*\\d{1,2}\\s*(?:\u043C\u0435\u0441[\\p{L}\\p{N}_]*|\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*|\u0447\u0430\u0441\u0442[\\p{L}\\p{N}_]*|\u043D\u0435\u0434\u0435\u043B[\\p{L}\\p{N}_]*)",
+      "(?<![\\p{L}\\p{N}_])(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s+(?:\u0441\u0435\u0439\u0447\u0430\u0441|\u0441\u0435\u0433\u043E\u0434\u043D\u044F)[\\s,]+(?:\u0430\\s+)?(?:\u043E\u0441\u0442\u0430\u043B\u044C\u043D[\\p{L}\\p{N}_]*|\u043E\u0441\u0442\u0430\u0442\u043E\u043A)\\s+(?:\u043F\u043E\u0442\u043E\u043C|\u043F\u043E\u0437\u0436\u0435)",
+      "(?:\u0434\u0435\u0448\u0435\u0432\u043B\u0435|\u043C\u0435\u043D\u044C\u0448\u0435)\\s+(?:\u0447\u0430\u0448\u043A\u0438|\u0441\u0442\u0430\u043A\u0430\u043D\u0430)\\s+\u043A\u043E\u0444\u0435|\u043C\u0435\u043D\u044C\u0448\u0435,?\\s+\u0447\u0435\u043C\\s+(?:\u0447\u0430\u0448\u043A\u0430|\u0441\u0442\u0430\u043A\u0430\u043D)\\s+\u043A\u043E\u0444\u0435|(?:\u043F\u043E\\s+\u0446\u0435\u043D\u0435|\u0437\u0430\\s+\u0446\u0435\u043D\u0443)\\s+(?:\u043E\u0434\u043D\u043E\u0439\\s+)?\u0447\u0430\u0448\u043A\u0438\\s+\u043A\u043E\u0444\u0435",
+      "(?:from|only|just|as low as)\\s+[$\u20AC\xA3]?\\s*\\d[\\d.,]*\\s*(?:usd|eur|\\$|\u20AC|\xA3)?\\s*(?:/|per\\s+|a\\s+)\\s*(?:mo(?:nth)?|week|day)(?![\\p{L}\\p{N}_])",
+      "(?<![\\p{L}\\p{N}_])\\d{1,2}\\s+(?:interest[- ]free\\s+)?(?:payments|instal?lments)\\s+of\\s+[$\u20AC\xA3]?\\s*\\d"
     ]
   };
   var CONDITIONS = {
@@ -181,6 +194,8 @@
     "V1-cancel-channel": "(?:(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447|\u043F\u0440\u0435\u043A\u0440\u0430\u0442)[\\p{L}\\p{N}_]* \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043E\u0442\u043A\u0430\u0437[\\p{L}\\p{N}_]* \u043E\u0442 \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]* .{0,30}(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447)[\\p{L}\\p{N}_]*).{0,80}(?:\u043F\u043E \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0443|\u043F\u043E\u0437\u0432\u043E\u043D|\u043F\u043E \u044D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u043E\u0439 \u043F\u043E\u0447\u0442\u0435|\u043E\u0431\u0440\u0430\u0442\u0438\u0442\u044C\u0441\u044F \u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0443|\u0432 \u043E\u0444\u0438\u0441\u0435|\u043F\u0440\u0438 \u043B\u0438\u0447\u043D\u043E\u043C|\u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D[\\p{L}\\p{N}_]* \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438[\\p{L}\\p{N}_]*|\u0437\u0430\u043A\u0430\u0437\u043D[\\p{L}\\p{N}_]* \u043F\u0438\u0441\u044C\u043C[\\p{L}\\p{N}_]*)|(?:cancel|cancellation).{0,45}(?:by phone|call us|contact support|by email)",
     "V1-refund": "\u0432\u043E\u0437\u0432\u0440\u0430\u0442[\\p{L}\\p{N}_]* (?:[\\p{L}\\p{N}_]+\\s+)?(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u0435\u0433|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*|\u043E\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442[\\p{L}\\p{N}_]*)|(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u044C\u0433\u0438|\u043E\u043F\u043B\u0430\u0442\u0430|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C|\u0441\u0443\u043C\u043C|\u043F\u043B\u0430\u0442[\u0430\u044B]).{0,60}(?:\u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430|\u0432\u0435\u0440\u043D)[\\p{L}\\p{N}_]*|(?:\u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430|\u0432\u0435\u0440\u043D)[\\p{L}\\p{N}_]*.{0,40}(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u044C\u0433\u0438|\u043E\u043F\u043B\u0430\u0442|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442|\u0441\u0443\u043C\u043C)[\\p{L}\\p{N}_]*|\u043D\u0435 \u043F\u043E\u0434\u043B\u0435\u0436[\\p{L}\\p{N}_]* \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0443|\u0431\u0435\u0437 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430|refund[\\p{L}\\p{N}_]*|return policy",
     "V1-cancel": "(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447|\u043F\u0440\u0435\u043A\u0440\u0430\u0442)[\\p{L}\\p{N}_]* \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]* .{0,30}(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447)[\\p{L}\\p{N}_]*|\u043E\u0442\u043A\u0430\u0437[\\p{L}\\p{N}_]* \u043E\u0442 \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u0440\u0430\u0441\u0442\u043E\u0440\u0436\u0435\u043D[\\p{L}\\p{N}_]*|\u0440\u0430\u0441\u0442\u043E\u0440\u0433[\\p{L}\\p{N}_]*|cancel(?:lation)? (?:your |the )?subscription|terminate (?:the )?agreement",
+    "V1-credit": "\u0440\u0430\u0441\u0441\u0440\u043E\u0447\u043A[\\p{L}\\p{N}_]*|(?<![\\p{L}\\p{N}_])\u0432\\s+\u043A\u0440\u0435\u0434\u0438\u0442(?![\\p{L}\\p{N}_])|\u043A\u0440\u0435\u0434\u0438\u0442[\\p{L}\\p{N}_]*\\s+(?:\u043E\u0442|\u043D\u0430|\u043F\u043E\u0434)\\s+\\d|\u043E\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*\\s+(?:\u0447\u0430\u0441\u0442\u044F\u043C\u0438|\u0434\u043E\u043B\u044F\u043C\u0438)|\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*\\s+(?:\u0447\u0430\u0441\u0442\u044F\u043C\u0438|\u0434\u043E\u043B\u044F\u043C\u0438)|(?:\u044F\u043D\u0434\u0435\u043A\u0441|\u0432|\u0447\u0435\u0440\u0435\u0437)\\s+\u0441\u043F\u043B\u0438\u0442(?![\\p{L}\\p{N}_])|\u0447\u0430\u0441\u0442\u044F\u043C\u0438\\s*[\xD7x\u0445]\\s*\\d|\u043B\u044C\u0433\u043E\u0442\u043D[\\p{L}\\p{N}_]*\\s+\u043F\u0435\u0440\u0438\u043E\u0434|(?<![\\p{L}\\p{N}_])instal?lments?(?![\\p{L}\\p{N}_])|buy now,? pay later",
+    "V2-consent": "(?:\u043D\u0430\u0436\u0438\u043C\u0430|\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430|\u043E\u0444\u043E\u0440\u043C\u043B\u044F|\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440|\u043E\u0441\u0442\u0430\u0432\u0430|\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F|\u0438\u0441\u043F\u043E\u043B\u044C\u0437|\u0432\u0445\u043E\u0434)[\\p{L}\\p{N}_]*.{0,110}\u0441\u043E\u0433\u043B\u0430\u0448\u0430[\\p{L}\\p{N}_]*|\u0441\u043E\u0433\u043B\u0430\u0448\u0430[\\p{L}\\p{N}_]*\\s+(?:\u043D\u0430|\u0441)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,4}(?:\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A|\u043F\u043E\u043B\u0438\u0442\u0438\u043A|\u043F\u0435\u0440\u0435\u0434\u0430\u0447|cookie|\u043A\u0443\u043A\u0438)[\\p{L}\\p{N}_]*|(?:\u0434\u0430(?:\u044E|\u0451|\u0435)[\\p{L}\\p{N}_]*|\u0432\u044B\u0440\u0430\u0436\u0430[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430[\\p{L}\\p{N}_]*)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0441\u043E\u0433\u043B\u0430\u0441\u0438[\\p{L}\\p{N}_]*|\u0441\u043E\u0433\u043B\u0430\u0441(?:\u0435\u043D|\u043D\u0430|\u043D\u044B|\u0438\u0435)\\s+(?:\u043D\u0430|\u0441)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,3}(?:\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A|\u043F\u043E\u043B\u0438\u0442\u0438\u043A|\u043F\u0435\u0440\u0435\u0434\u0430\u0447)[\\p{L}\\p{N}_]*|by (?:clicking|continuing|using|signing).{0,90}agree",
     "V2-data": "(?:\u0441\u043E\u0431\u0438\u0440\u0430|\u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430|\u0437\u0430\u043F\u0440\u0430\u0448\u0438\u0432\u0430|\u043F\u043E\u043B\u0443\u0447\u0430)[\\p{L}\\p{N}_]* .{0,80}(?:\u0434\u0430\u043D\u043D\u044B|\u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438|\u0441\u0432\u0435\u0434\u0435\u043D\u0438|\u0430\u0434\u0440\u0435\u0441|\u043D\u043E\u043C\u0435\u0440|\u0442\u0435\u043B\u0435\u0444\u043E\u043D|\u0433\u0435\u043E\u043B\u043E\u043A\u0430\u0446|\u043C\u0435\u0441\u0442\u043E\u043F\u043E\u043B\u043E\u0436\u0435\u043D)[\\p{L}\\p{N}_]*|(?:collect|process) .{0,75}(?:data|information|address)",
     "V2-purpose": "\u0446\u0435\u043B[\u044F\u044C\u0438][\\p{L}\\p{N}_]* \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0438|\u0432 (?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0446\u0435\u043B\u044F\u0445|\u0441 \u0446\u0435\u043B\u044C\u044E|\u0434\u043B\u044F (?:\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u0438\u044F|\u0443\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u044F|\u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F|\u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0438|\u0440\u0435\u043A\u043B\u0430\u043C\u044B|\u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433\u0430)|\u0447\u0442\u043E\u0431\u044B (?:\u0443\u043B\u0443\u0447\u0448|\u043F\u043E\u043A\u0430\u0437\u044B\u0432|\u043F\u0440\u0435\u0434\u043B\u0430\u0433|\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432)[\\p{L}\\p{N}_]*|(?:purpose|to provide|to improve|to operate)",
     "V2-sharing": "\u0442\u0440\u0435\u0442\u044C\u0438[\\p{L}\\p{N}_]* \u043B\u0438\u0446[\\p{L}\\p{N}_]*|(?:\u043F\u0435\u0440\u0435\u0434\u0430|\u0440\u0430\u0441\u043A\u0440\u044B\u0432\u0430|\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u043B\u044F)[\\p{L}\\p{N}_]* .{0,60}(?:\u043F\u0430\u0440\u0442\u043D[\u0435\u0451]\u0440[\\p{L}\\p{N}_]*|\u043A\u043E\u043C\u043F\u0430\u043D\u0438[\\p{L}\\p{N}_]*|\u0434\u0430\u043D\u043D\u044B[\\p{L}\\p{N}_]*)|third[- ]part(?:y|ies)|share .{0,40}(?:partners|data)",
@@ -191,21 +206,30 @@
 
   // src/shared.ts
   var BASE = "http://127.0.0.1:8000";
-  var defaults = { auto: false, highlight: true, apiBase: BASE };
+  var defaults = { auto: false, highlight: true, apiBase: BASE, skip: [] };
   function normalizeApiBase(value) {
     const u = new URL(value);
     const local = ["127.0.0.1", "localhost"].includes(u.hostname);
     if (u.protocol !== "https:" && !(local && u.protocol === "http:") || u.username || u.password || u.pathname !== "/" || u.search || u.hash) throw Error("\u0410\u0434\u0440\u0435\u0441 \u0434\u043E\u043B\u0436\u0435\u043D \u043D\u0430\u0447\u0438\u043D\u0430\u0442\u044C\u0441\u044F \u0441 https:// \u0438 \u043D\u0435 \u0441\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043F\u043E\u0441\u043B\u0435 \u0438\u043C\u0435\u043D\u0438 \u0441\u0430\u0439\u0442\u0430. \u0414\u043B\u044F \u0441\u0432\u043E\u0435\u0433\u043E \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430 \u043F\u043E\u0434\u043E\u0439\u0434\u0451\u0442 http://127.0.0.1:8000");
     return u.origin;
   }
-  var restricted = (url) => {
+  var siteOf = (url = "") => url.match(/^https?:\/\/([^/:?#]+)/)?.[1]?.replace(/^www\./, "").toLowerCase() || "";
+  var EVERYWHERE = { origins: ["http://*/*", "https://*/*"] };
+  var PRIVATE = /^(?:my-?)?(?:chats?|messages?|messenger|im|mail|webmail|inbox|outlook|accounts?|sign-?in|log-?in|auth|oauth2?|passport|password|wallet|banking)$/i;
+  var POST = /^(?:e|m|id|touch|light|octavius)\.mail\.ru$|^web\.(?:telegram\.org|whatsapp\.com)$|^discord\.com$/i;
+  function restricted(url) {
     try {
       const u = new URL(url);
-      return !["http:", "https:"].includes(u.protocol) || /(?:^|[.\/-])(?:chat|messages|messenger|mail|webmail|account|signin|sign-in|login|auth|oauth|password|wallet|banking)(?:[.\/-]|$)/iu.test(u.hostname + u.pathname);
+      if (!["http:", "https:"].includes(u.protocol)) return true;
+      const host = u.hostname.replace(/^www\./i, ""), names = host.split("."), words = (part) => {
+        const list = part.split(/[-_]/);
+        return PRIVATE.test(part) || list.length <= 2 && list.some((w) => PRIVATE.test(w));
+      };
+      return POST.test(host) || names.slice(0, names.length > 2 ? -2 : -1).some(words) || u.pathname.split("/").some((part) => words(part.replace(/\.\w{2,5}$/, "")));
     } catch {
       return true;
     }
-  };
+  }
   var PLAIN = "#e4e4e8";
   var MORE = { K1: [/потеряете вс[её]|lose everything/giu], K8: [/предпочитаю переплачивать/giu] };
   var tricks = TRICKS.map((t) => ({ code: t.code, title: t.name, reason: t.why, advice: t.advice, color: t.color, tests: [...(RULES[t.code] || []).map((p) => new RegExp(p, "giu")), ...MORE[t.code] || []] }));
@@ -217,9 +241,11 @@
     ["V1-trial-convert", "\u041F\u043E\u0441\u043B\u0435 \u043F\u0440\u043E\u0431\u043D\u043E\u0433\u043E \u043F\u0440\u0438\u0434\u0451\u0442\u0441\u044F \u043F\u043B\u0430\u0442\u0438\u0442\u044C", "\u0417\u0430\u043F\u043E\u043C\u043D\u0438\u0442\u0435 \u0441\u0443\u043C\u043C\u0443 \u0438 \u0434\u0435\u043D\u044C \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044F."],
     ["V1-cancel-channel", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u043C\u043E\u0436\u043D\u043E \u043D\u0435 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435", "\u041F\u0440\u0438\u0434\u0451\u0442\u0441\u044F \u0437\u0432\u043E\u043D\u0438\u0442\u044C \u0438\u043B\u0438 \u043F\u0438\u0441\u0430\u0442\u044C. \u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0437\u0430\u0440\u0430\u043D\u0435\u0435."],
     ["V1-refund", "\u0412\u043E\u0437\u0432\u0440\u0430\u0442 \u0434\u0435\u043D\u0435\u0433", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u0437\u0430 \u0447\u0442\u043E \u0438 \u0432 \u043A\u0430\u043A\u043E\u0439 \u0441\u0440\u043E\u043A \u0432\u0435\u0440\u043D\u0443\u0442."],
-    ["V1-cancel", "\u041E\u0442\u043C\u0435\u043D\u0430 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0438", "\u0414\u043E \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043B\u0435\u0433\u043A\u043E \u043B\u0438 \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C."]
+    ["V1-cancel", "\u041E\u0442\u043C\u0435\u043D\u0430 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0438", "\u0414\u043E \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043B\u0435\u0433\u043A\u043E \u043B\u0438 \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C."],
+    ["V1-credit", "\u0420\u0430\u0441\u0441\u0440\u043E\u0447\u043A\u0430 \u0438\u043B\u0438 \u043A\u0440\u0435\u0434\u0438\u0442", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0432\u044B\u0439\u0434\u0435\u0442 \u0432\u0441\u0435\u0433\u043E \u0438 \u0447\u0442\u043E \u0431\u0443\u0434\u0435\u0442, \u0435\u0441\u043B\u0438 \u043E\u043F\u043E\u0437\u0434\u0430\u0442\u044C \u0441 \u043F\u043B\u0430\u0442\u0435\u0436\u043E\u043C."]
   ];
   var privacy = [
+    ["V2-consent", "\u0427\u0442\u043E \u0441\u0447\u0438\u0442\u0430\u044E\u0442 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435\u043C", "\u0421\u043E\u0433\u043B\u0430\u0441\u0438\u0435\u043C \u043C\u043E\u0433\u0443\u0442 \u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0430\u0436\u0430\u0442\u0438\u0435 \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0442\u043E, \u0447\u0442\u043E \u0432\u044B \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u043D\u0430 \u0441\u0430\u0439\u0442\u0435."],
     ["V2-data", "\u041A\u0430\u043A\u0438\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0441\u043E\u0431\u0438\u0440\u0430\u044E\u0442", "\u041F\u043E\u0434\u0443\u043C\u0430\u0439\u0442\u0435, \u0437\u0430\u0447\u0435\u043C \u043E\u043D\u0438 \u044D\u0442\u043E\u043C\u0443 \u0441\u0430\u0439\u0442\u0443."],
     ["V2-purpose", "\u0417\u0430\u0447\u0435\u043C \u0441\u043E\u0431\u0438\u0440\u0430\u044E\u0442", "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043D\u0430\u0437\u0432\u0430\u043D\u044B \u043B\u0438 \u0446\u0435\u043B\u0438 \u043F\u0440\u044F\u043C\u043E."],
     ["V2-sharing", "\u041A\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434\u0430\u044E\u0442", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u043D\u0430\u0437\u0432\u0430\u043D\u044B \u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."],
@@ -229,6 +255,22 @@
   ];
   var plain = (list) => list.map(([code, title, reason]) => ({ code, title, tests: [new RegExp(CONDITIONS[code], "giu")], reason, color: PLAIN }));
   var MODES = { signals: tricks, purchase: plain(purchase), privacy: plain(privacy) };
+
+  // src/dom.ts
+  var PRIVATE_FORM = 'input[type="password"], [contenteditable="true"]';
+  function fieldOpen(fields) {
+    return Array.from(document.querySelectorAll(fields)).some((el) => {
+      const box = el.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0 || box.right <= 0 || box.left >= innerWidth) return false;
+      for (let p = el; p; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.display === "none" || Number(s.opacity) === 0 || p === el && s.visibility !== "visible") return false;
+      }
+      return true;
+    });
+  }
+  var PAYMENT_FIELD = 'input[autocomplete^="cc-" i], input[name*="cardnumber" i], input[name*="cvv" i], input[name*="cvc" i], input[name*="card_number" i]';
+  var PERSONAL_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),textarea,select,' + PRIVATE_FORM + "," + PAYMENT_FIELD;
 
   // ../shared/network.ts
   async function fetchWithTimeout(input, init = {}, timeoutMs = 45e3) {
@@ -245,8 +287,8 @@
   // src/api-client.ts
   var ApiClient = class {
     async request(path, body, raw = false) {
-      const stored = await extensionApi.storage.local.get("settings");
-      const settings = { ...defaults, ...stored.settings };
+      const stored2 = await extensionApi.storage.local.get("settings");
+      const settings = { ...defaults, ...stored2.settings };
       const base = normalizeApiBase(settings.apiBase || BASE);
       if (browserFamily() === "safari" || base !== BASE && base !== "http://localhost:8000") {
         if (!await extensionApi.permissions.contains({ origins: [permissionPattern(base)] })) throw Error("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440 \u041A\u0440\u044E\u0447\u043A\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F.");
@@ -260,9 +302,72 @@
     }
   };
 
+  // src/memory.ts
+  var MEMORY = "seen:";
+  var DAY = 864e5;
+  var KEEP = 90 * DAY;
+  var MOST = 400;
+  var pages = async () => Object.entries(await extensionApi.storage.local.get(null)).filter(([k]) => k.startsWith(MEMORY));
+  async function forget() {
+    await extensionApi.storage.local.remove((await pages()).map(([k]) => k));
+  }
+  async function tidy(now = Date.now()) {
+    const all = (await pages()).sort((a, b) => b[1].at - a[1].at), old = all.filter(([, p], i) => i >= MOST || now - p.at > KEEP).map(([k]) => k);
+    if (old.length) await extensionApi.storage.local.remove(old);
+  }
+
   // src/background.ts
   var apiClient = new ApiClient();
   var MENU = "kruchok-check";
+  var AUTO = "kruchok-auto";
+  var PERSONAL = PRIVATE_FORM + ", " + PAYMENT_FIELD;
+  var stored = async () => ({ ...defaults, ...(await extensionApi.storage.local.get("settings")).settings });
+  var inject = (id) => extensionApi.scripting.executeScript({ target: { tabId: id }, files: ["content.js"] });
+  async function register(on) {
+    const known = (await extensionApi.scripting.getRegisteredContentScripts?.({ ids: [AUTO] }).catch(() => []))?.length;
+    if (on && !known) await extensionApi.scripting.registerContentScripts?.([{ id: AUTO, matches: EVERYWHERE.origins, js: ["content.js"], runAt: "document_idle" }]).catch(() => {
+    });
+    if (!on && known) await extensionApi.scripting.unregisterContentScripts({ ids: [AUTO] }).catch(() => {
+    });
+  }
+  async function setAuto(on) {
+    if (on && !await extensionApi.permissions.contains(EVERYWHERE)) return { ok: false };
+    const settings = await stored();
+    await extensionApi.storage.local.set({ settings: { ...settings, auto: on, highlight: on || settings.highlight } });
+    await extensionApi.storage.local.remove("wantAuto");
+    await register(on);
+    for (const tab of (await extensionApi.tabs.query({})).sort((a, b) => Number(b.active) - Number(a.active))) {
+      if (tab.id === void 0) continue;
+      if (!on) await badge(tab.id, null).catch(() => {
+      });
+      else if (!tab.discarded && tab.url && !restricted(tab.url)) await inject(tab.id).catch(() => {
+      });
+    }
+    if (!on) await extensionApi.permissions.remove(EVERYWHERE).catch(() => {
+    });
+    return { ok: true };
+  }
+  extensionApi.permissions?.onAdded?.addListener(() => {
+    void (async () => {
+      if ((await extensionApi.storage.local.get("wantAuto")).wantAuto) await setAuto(true);
+    })();
+  });
+  extensionApi.permissions?.onRemoved?.addListener(() => {
+    void (async () => {
+      if ((await stored()).auto && !await extensionApi.permissions.contains(EVERYWHERE)) await setAuto(false);
+    })();
+  });
+  async function resume() {
+    if ((await stored()).auto) {
+      if (await extensionApi.permissions.contains(EVERYWHERE)) await register(true);
+      else await setAuto(false);
+    }
+  }
+  extensionApi.runtime.onStartup?.addListener(() => {
+    void resume();
+    void tidy().catch(() => {
+    });
+  });
   async function homeServer() {
     try {
       return normalizeApiBase((await (await fetch(extensionApi.runtime.getURL("server.json"))).json()).server);
@@ -276,10 +381,11 @@
         await extensionApi.contextMenus.removeAll();
         extensionApi.contextMenus.create({ id: MENU, title: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C, \u043F\u0440\u0430\u0432\u0434\u0430 \u043B\u0438 \u044D\u0442\u043E", contexts: ["selection"] });
       }
-      const stored = (await extensionApi.storage.local.get("settings")).settings, before = (await extensionApi.storage.local.get("home")).home;
-      const home = await homeServer(), settings = { ...defaults, ...stored };
-      if (!stored || settings.apiBase === (before || BASE)) settings.apiBase = home;
+      const stored2 = (await extensionApi.storage.local.get("settings")).settings, before = (await extensionApi.storage.local.get("home")).home;
+      const home = await homeServer(), settings = { ...defaults, ...stored2 };
+      if (!stored2 || settings.apiBase === (before || BASE)) settings.apiBase = home;
       await extensionApi.storage.local.set({ settings, home });
+      await resume();
     })().catch(() => {
     });
   });
@@ -290,7 +396,7 @@
     if (!pageUrl || restricted(pageUrl) || tab?.id === void 0 || !tab.url || restricted(tab.url) || info.pageUrl && restricted(info.pageUrl)) return;
     try {
       const ids = info.frameId && info.frameId !== 0 ? [0, info.frameId] : [0];
-      const guard = await extensionApi.scripting.executeScript({ target: { tabId: tab.id, frameIds: ids }, func: () => !!document.querySelector('input[type="password"], [contenteditable="true"], input[autocomplete*="cc-"]') });
+      const guard = await extensionApi.scripting.executeScript({ target: { tabId: tab.id, frameIds: ids }, func: fieldOpen, args: [PERSONAL] });
       if (guard.length !== ids.length || guard.some((r) => r.result !== false)) return;
     } catch {
       return;
@@ -325,69 +431,65 @@
     await saveTicket(ticket, { text: info.selectionText.slice(0, 2e3), origin, tabId: tab.id, expires: Date.now() + 12e4 });
     await extensionApi.tabs.create({ url: extensionApi.runtime.getURL("popup.html?panel=1&mode=fact&ticket=" + encodeURIComponent(ticket)) });
   });
-  async function badge(tabId, text) {
-    await extensionApi.action.setBadgeText({ tabId, text });
-    await extensionApi.action.setBadgeBackgroundColor({ tabId, color: "#ffffff" });
-    if (typeof extensionApi.action.setBadgeTextColor === "function") await extensionApi.action.setBadgeTextColor({ tabId, color: "#141416" });
+  async function badge(tabId, count) {
+    await extensionApi.action.setBadgeText({ tabId, text: count === null ? "" : String(count) });
+    await extensionApi.action.setBadgeBackgroundColor({ tabId, color: count ? "#ffffff" : "#55555d" });
+    if (typeof extensionApi.action.setBadgeTextColor === "function") await extensionApi.action.setBadgeTextColor({ tabId, color: count ? "#141416" : "#ffffff" });
   }
-  async function scanTab(id, mode, highlight, auto = false) {
+  function hideOwn(hide) {
+    for (const el of Array.from(document.querySelectorAll("kruchok-marks,kruchok-map"))) el.style.setProperty("visibility", hide ? "hidden" : "visible", "important");
+    const view = { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight };
+    return new Promise((done) => {
+      setTimeout(() => done(view), 400);
+      requestAnimationFrame(() => requestAnimationFrame(() => done(view)));
+    });
+  }
+  async function scanTab(id, mode, highlight, { auto, skip }) {
     const tab = await extensionApi.tabs.get(id), stop = (skipped) => ({ url: "", findings: [], mode, skipped });
     if (!tab.url || !/^https?:/.test(tab.url)) return stop("\u042D\u0442\u043E \u0441\u043B\u0443\u0436\u0435\u0431\u043D\u0430\u044F \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430, \u0435\u0451 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043B\u044E\u0431\u043E\u0439 \u0441\u0430\u0439\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
+    if (skip.includes(siteOf(tab.url))) return { ...stop("\u0412\u044B \u043F\u0440\u043E\u0441\u0438\u043B\u0438 \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C \u044D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442."), paused: true };
     if (restricted(tab.url)) return stop("\u041F\u043E\u0445\u043E\u0436\u0435 \u043D\u0430 \u043F\u043E\u0447\u0442\u0443, \u043F\u0435\u0440\u0435\u043F\u0438\u0441\u043A\u0443 \u0438\u043B\u0438 \u0432\u0445\u043E\u0434 \u0432 \u0430\u043A\u043A\u0430\u0443\u043D\u0442. \u0422\u0430\u043A\u0438\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0435 \u0447\u0438\u0442\u0430\u0435\u0442.");
     try {
-      await extensionApi.scripting.executeScript({ target: { tabId: id }, files: ["content.js"] });
+      await inject(id);
       const result = await extensionApi.tabs.sendMessage(id, { type: "SCAN_PAGE", mode, highlight, auto });
       if (result.error) throw new Error(result.error);
-      await badge(id, result.skipped || mode !== "signals" ? "" : String(result.findings.length));
+      await badge(id, result.skipped || mode !== "signals" ? null : result.findings.length);
       return result;
     } catch {
       return stop("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u0443\u0441\u0442\u0438\u043B \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043D\u0430 \u044D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443. \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0435\u0451 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
     }
   }
   extensionApi.tabs.onUpdated.addListener(async (id, change, tab) => {
-    if (change.status !== "complete") return;
-    extensionApi.action.setBadgeText({ tabId: id, text: "" }).catch(() => {
+    if (change.status === "complete" && tab.url && !restricted(tab.url) && (await stored()).auto) await inject(id).catch(() => {
     });
-    const r = await extensionApi.storage.local.get("settings");
-    const s = { ...defaults, ...r.settings };
-    if (s.auto && tab.url && !restricted(tab.url)) await scanTab(id, "signals", s.highlight, true);
   });
   extensionApi.runtime.onMessage.addListener((msg, sender, send) => {
     if (!trustedExtensionSender(sender)) return;
-    const allowed = ["START_SCAN", "JUMP", "CLEAR", "CHECK", "CAPTURE", "GET_SELECTION", "GET_LAST", "PAGE_UPDATE", "STOP_AUTO", "READ_SOURCE", "READ_SELECTED_TEXT"];
+    const allowed = ["START_SCAN", "JUMP", "SHOW_MAP", "CHECK", "CAPTURE", "GET_SELECTION", "GET_LAST", "PAGE_UPDATE", "SET_AUTO", "FORGET", "READ_SOURCE", "READ_SELECTED_TEXT"];
     if (!allowed.includes(msg?.type)) return;
     (async () => {
       if (msg.type === "PAGE_UPDATE") {
         const id = sender.tab?.id;
         if (id === void 0 || !Number.isInteger(msg.count) || msg.count < 0 || msg.count > 100) return { ok: false };
-        const { settings } = await extensionApi.storage.local.get("settings");
-        if (!settings?.auto) return { ok: false };
-        await extensionApi.action.setBadgeText({ tabId: id, text: msg.status === "unavailable" ? "" : String(msg.count) });
+        if (!(await stored()).auto) return { ok: false };
+        await badge(id, msg.status === "unavailable" ? null : msg.count);
         return { ok: true };
       }
-      if (msg.type === "STOP_AUTO") {
-        for (const tab of await extensionApi.tabs.query({})) {
-          if (tab.id !== void 0) {
-            await extensionApi.tabs.sendMessage(tab.id, { type: "STOP_AUTO" }).catch(() => {
-            });
-            await extensionApi.action.setBadgeText({ tabId: tab.id, text: "" }).catch(() => {
-            });
-          }
-        }
+      if (msg.type === "SET_AUTO") return setAuto(Boolean(msg.on));
+      if (msg.type === "FORGET") {
+        await forget();
         return { ok: true };
       }
-      if (msg.type === "START_SCAN") {
-        const { settings } = await extensionApi.storage.local.get("settings");
-        return scanTab(msg.tabId, msg.mode || "signals", Boolean(msg.highlight), Boolean(settings?.auto));
-      }
-      if (msg.type === "JUMP" || msg.type === "CLEAR" || msg.type === "GET_LAST") return extensionApi.tabs.sendMessage(msg.tabId, { type: msg.type, id: msg.id });
+      if (msg.type === "START_SCAN") return scanTab(msg.tabId, msg.mode || "signals", Boolean(msg.highlight), await stored());
+      if (msg.type === "JUMP" || msg.type === "GET_LAST" || msg.type === "SHOW_MAP") return extensionApi.tabs.sendMessage(msg.tabId, { type: msg.type, id: msg.id, view: msg.view });
       if (msg.type === "CHECK") return apiClient.request("check", msg.data);
       if (msg.type === "READ_SOURCE") return apiClient.request("source", msg.data);
       if (msg.type === "READ_SELECTED_TEXT") {
         const tab = await extensionApi.tabs.get(msg.tabId);
         if (!tab.active || !tab.url || restricted(tab.url)) throw Error("\u041D\u0430 \u044D\u0442\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0432\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0432\u0437\u044F\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F. \u0421\u043A\u043E\u043F\u0438\u0440\u0443\u0439\u0442\u0435 \u0435\u0433\u043E \u0438 \u0432\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0441\u0430\u043C\u0438.");
+        const [guard] = await extensionApi.scripting.executeScript({ target: { tabId: tab.id }, func: fieldOpen, args: [PERSONAL] });
+        if (guard?.result !== false) throw Error("\u0417\u0434\u0435\u0441\u044C \u0432\u0432\u043E\u0434\u044F\u0442 \u043F\u0430\u0440\u043E\u043B\u044C, \u043A\u0430\u0440\u0442\u0443 \u0438\u043B\u0438 \u043B\u0438\u0447\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442. \u0421 \u0442\u0430\u043A\u0438\u0445 \u0441\u0442\u0440\u0430\u043D\u0438\u0446 \u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0431\u0435\u0440\u0451\u0442.");
         const rows = await extensionApi.scripting.executeScript({ target: { tabId: tab.id }, func: () => {
-          if (document.querySelector('input[type="password"], [contenteditable="true"], input[autocomplete*="cc-"]')) return null;
           const text = window.getSelection()?.toString().trim() || "";
           if (!text || /(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ -]?){13,19}|(?:пароль|password|cvv)\s*[:=])/i.test(text)) return null;
           return { text: text.slice(0, 2e3), origin: { url: location.origin + location.pathname, title: document.title.slice(0, 300), author: document.querySelector('meta[name="author"]')?.content?.slice(0, 160) || "", date: document.querySelector('meta[property="article:published_time"]')?.content?.slice(0, 50) || "" } };
@@ -398,16 +500,18 @@
       if (msg.type === "CAPTURE") {
         const tab = await extensionApi.tabs.get(msg.tabId);
         if (!tab.active || !tab.url || restricted(tab.url) || typeof extensionApi.tabs.captureVisibleTab !== "function") throw new Error("\u042D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0441\u043D\u044F\u0442\u044C \u043D\u0435\u043B\u044C\u0437\u044F. \u0421\u0434\u0435\u043B\u0430\u0439\u0442\u0435 \u0441\u043D\u0438\u043C\u043E\u043A \u044D\u043A\u0440\u0430\u043D\u0430 \u0441\u0430\u043C\u0438 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0433\u043E \u043D\u0430 \u0441\u0430\u0439\u0442\u0435.");
-        const probe = await extensionApi.scripting.executeScript({ target: { tabId: tab.id }, func: () => !!document.querySelector('input[type="password"],[contenteditable="true"],input[autocomplete*="cc-number"]') });
+        const probe = await extensionApi.scripting.executeScript({ target: { tabId: tab.id }, func: fieldOpen, args: [PERSONAL] });
         if (probe.length !== 1 || probe[0].result !== false) throw new Error("\u0417\u0434\u0435\u0441\u044C \u0432\u0432\u043E\u0434\u044F\u0442 \u043F\u0430\u0440\u043E\u043B\u044C, \u043A\u0430\u0440\u0442\u0443 \u0438\u043B\u0438 \u043B\u0438\u0447\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442. \u0422\u0430\u043A\u0438\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0435 \u0441\u043D\u0438\u043C\u0430\u0435\u0442.");
         const before = await extensionApi.tabs.query({ active: true, windowId: tab.windowId });
         if (before[0]?.id !== tab.id || before[0]?.url !== tab.url) throw new Error("\u0412\u043A\u043B\u0430\u0434\u043A\u0430 \u0441\u043C\u0435\u043D\u0438\u043B\u0430\u0441\u044C. \u0412\u0435\u0440\u043D\u0438\u0442\u0435\u0441\u044C \u043D\u0430 \u043D\u0435\u0451 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.");
-        const d = await extensionApi.tabs.captureVisibleTab(tab.windowId, { format: "png" });
+        const own = (hide) => extensionApi.scripting.executeScript({ target: { tabId: tab.id }, func: hideOwn, args: [hide] }), view = (await own(true))[0]?.result;
+        const d = await extensionApi.tabs.captureVisibleTab(tab.windowId, { format: "png" }).finally(() => void own(false).catch(() => {
+        }));
         const after = await extensionApi.tabs.query({ active: true, windowId: tab.windowId });
         if (after[0]?.id !== tab.id || after[0]?.url !== tab.url) throw new Error("\u0412\u043A\u043B\u0430\u0434\u043A\u0430 \u0441\u043C\u0435\u043D\u0438\u043B\u0430\u0441\u044C. \u0412\u0435\u0440\u043D\u0438\u0442\u0435\u0441\u044C \u043D\u0430 \u043D\u0435\u0451 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.");
         const blob = await (await fetch(d)).blob();
         if (blob.size > 8 * 1024 * 1024) throw new Error("\u0421\u043D\u0438\u043C\u043E\u043A \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0431\u043E\u043B\u044C\u0448\u043E\u0439. \u0423\u043C\u0435\u043D\u044C\u0448\u0438\u0442\u0435 \u043E\u043A\u043D\u043E \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.");
-        return { scan: await apiClient.request("analyze", blob, true), image: d };
+        return { image: d, view };
       }
       if (msg.type === "GET_SELECTION") return consumeTicket(msg.ticket);
     })().then(send, (e) => send({ error: e instanceof Error ? e.message : "\u041D\u0435 \u043F\u043E\u043B\u0443\u0447\u0438\u043B\u043E\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." }));

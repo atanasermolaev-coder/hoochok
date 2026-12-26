@@ -8,7 +8,7 @@ from kruchok.config import MODELS
 from kruchok.adapters.model_registry import integrity_status
 from kruchok.domain.entities import TechniqueScore
 from kruchok.domain.ports import ModelUnavailable
-from kruchok.domain.taxonomy import TAXONOMY, rule_matches
+from kruchok.domain.taxonomy import ALL, TAXONOMY, rule_matches
 
 TOKEN = re.compile(r"(?u)\b\w\w+\b")
 
@@ -129,10 +129,12 @@ def classify(text, *, strict=False):
                     ) from exc
                 loaded = None
     output = []
-    for i, t in enumerate(TAXONOMY):
+    for i, t in enumerate(ALL):
         rule = t.code in rules
-        ml = float(scores[i])
-        threshold = loaded[0]["thresholds"][i] if loaded else 1.0
+        # После K8 идут уловки, которых модель не видела: о них судят только правила.
+        known = i < len(TAXONOMY)
+        ml = float(scores[i]) if known else 0.0
+        threshold = loaded[0]["thresholds"][i] if loaded and known else 1.0
         # ML inference adds weak candidates only; rules give auditable evidence.
         score = (
             max(ml, 0.84 + min(0.10, 0.04 * (len(rules.get(t.code, [])) - 1)))
@@ -182,7 +184,7 @@ def classify(text, *, strict=False):
                 "model_score": round(ml, 4),
                 "evidence": spans,
                 "origin": "rule+model"
-                if rule and loaded
+                if rule and loaded and known
                 else "rule"
                 if rule
                 else "model",

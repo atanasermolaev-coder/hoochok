@@ -13,8 +13,8 @@
     }
     return "unknown";
   }
-  function permissionPattern(base) {
-    const u = new URL(base);
+  function permissionPattern(base2) {
+    const u = new URL(base2);
     return browserFamily() === "chromium" ? u.origin + "/*" : u.protocol + "//" + u.hostname + "/*";
   }
 
@@ -29,10 +29,10 @@
     for (const x of inside) if (x) node.append(x);
     return node;
   }
-  function press(label3, cls, action) {
-    const b = el("button", cls, label3);
+  function press(label2, cls, action) {
+    const b = el("button", cls, label2);
     b.type = "button";
-    b.onclick = action;
+    b.onclick = () => action(b);
     return b;
   }
   function status(text, error = false) {
@@ -41,8 +41,8 @@
     s.textContent = text;
     s.classList.toggle("error", error);
   }
-  function outside(url, label3) {
-    const a = el("a", "", label3);
+  function outside(url, label2) {
+    const a = el("a", "", label2);
     try {
       const u = new URL(url);
       if (["https:", "http:"].includes(u.protocol) && !u.username && !u.password) {
@@ -59,23 +59,33 @@
     if (r?.error) throw Error(r.error);
     return r;
   }
-  async function busy(id, work) {
-    const b = button(id);
-    b.disabled = true;
+  async function busy(b, work) {
+    const node = typeof b === "string" ? button(b) : b;
+    node.disabled = true;
     status("");
     try {
       await work();
     } catch (e) {
       status(e instanceof Error ? e.message : "\u041D\u0435 \u043F\u043E\u043B\u0443\u0447\u0438\u043B\u043E\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.", true);
     } finally {
-      b.disabled = false;
+      node.disabled = false;
     }
   }
+  var saver = (cls, label2, work) => press(label2, cls, (b) => void busy(b, work).then(() => {
+    if ($("status").hidden) {
+      b.textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E";
+      b.disabled = true;
+    }
+  }));
   var dec = (n, digits = 2) => n.toFixed(digits).replace(".", ",");
   function label(name, color) {
     const t = el("span", "tag", name);
     t.style.setProperty("--c", color);
     return t;
+  }
+  function openPage(url, phrase = "") {
+    const words2 = phrase.replace(/\s+/g, " ").replace(/^[…\s]+|[…\s]+$/g, "").slice(0, 120), part = words2 && !/\d\d:\d\d/.test(words2) ? "#:~:text=" + encodeURIComponent(words2).replace(/-/g, "%2D") : "";
+    void extensionApi.tabs.create({ url: url.replace(/#.*$/, "") + part });
   }
 
   // ../shared/tricks.ts
@@ -87,16 +97,20 @@
     { code: "K5", kind: "spoon", name: "\u0418\u043D\u0442\u0440\u0438\u0433\u0443\u044E\u0442", term: "\u041A\u043B\u0438\u043A\u0431\u0435\u0439\u0442", color: "#ffc93f", why: "\u0417\u0430\u0433\u043E\u043B\u043E\u0432\u043E\u043A \u043E\u0431\u0435\u0449\u0430\u0435\u0442 \u0447\u0442\u043E-\u0442\u043E \u0443\u0434\u0438\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u0438 \u043D\u0435 \u0433\u043E\u0432\u043E\u0440\u0438\u0442, \u043E \u0447\u0451\u043C \u0440\u0435\u0447\u044C.", advice: "\u0415\u0441\u043B\u0438 \u043D\u043E\u0432\u043E\u0441\u0442\u044C \u0432\u0430\u0436\u043D\u0430\u044F, \u0435\u0451 \u0441\u0443\u0442\u044C \u043E\u0431\u044B\u0447\u043D\u043E \u0432\u0438\u0434\u043D\u0430 \u043F\u0440\u044F\u043C\u043E \u0432 \u0437\u0430\u0433\u043E\u043B\u043E\u0432\u043A\u0435." },
     { code: "K6", kind: "spinner", name: "\u0422\u043E\u0440\u043E\u043F\u044F\u0442", term: "\u0414\u0430\u0432\u044F\u0449\u0430\u044F \u0441\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C", color: "#ff9a3d", why: "\u0414\u0435\u043B\u0430\u044E\u0442 \u0432\u0438\u0434, \u0447\u0442\u043E \u0432\u0440\u0435\u043C\u0435\u043D\u0438 \u043F\u043E\u0447\u0442\u0438 \u043D\u0435\u0442.", advice: "\u041F\u043E\u0438\u0449\u0438\u0442\u0435 \u0442\u043E\u0447\u043D\u0443\u044E \u0434\u0430\u0442\u0443. \u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443: \u0435\u0441\u043B\u0438 \u0442\u0430\u0439\u043C\u0435\u0440 \u043D\u0430\u0447\u0430\u043B\u0441\u044F \u0437\u0430\u043D\u043E\u0432\u043E, \u0441\u0440\u043E\u043A \u043D\u0435\u043D\u0430\u0441\u0442\u043E\u044F\u0449\u0438\u0439." },
     { code: "K7", kind: "jig", name: "\u0421\u043E\u0437\u0434\u0430\u044E\u0442 \u0430\u0436\u0438\u043E\u0442\u0430\u0436", term: "\u0414\u0435\u0444\u0438\u0446\u0438\u0442 \u0438 \u0441\u043E\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0435 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u0435", color: "#52dc9a", why: "\u0413\u043E\u0432\u043E\u0440\u044F\u0442, \u0447\u0442\u043E \u0442\u043E\u0432\u0430\u0440 \u0432\u043E\u0442-\u0432\u043E\u0442 \u0440\u0430\u0441\u043A\u0443\u043F\u044F\u0442 \u0438\u043B\u0438 \u0447\u0442\u043E \u0435\u0433\u043E \u0431\u0435\u0440\u0443\u0442 \u0432\u0441\u0435.", advice: "\u041F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C \u044D\u0442\u043E \u0447\u0438\u0441\u043B\u043E \u043D\u0435\u043B\u044C\u0437\u044F. \u041F\u043E\u0434\u0443\u043C\u0430\u0439\u0442\u0435, \u043D\u0443\u0436\u043D\u0430 \u043B\u0438 \u0432\u0430\u043C \u0432\u0435\u0449\u044C \u0441\u0430\u043C\u0430 \u043F\u043E \u0441\u0435\u0431\u0435." },
-    { code: "K8", kind: "soft", name: "\u0421\u0442\u044B\u0434\u044F\u0442", term: "\u0421\u0442\u044B\u0434\u044F\u0449\u0438\u0439 \u043E\u0442\u043A\u0430\u0437", color: "#b995ff", why: "\u041E\u0442\u043A\u0430\u0437 \u043D\u0430\u043F\u0438\u0441\u0430\u043D \u0442\u0430\u043A, \u0447\u0442\u043E\u0431\u044B \u0432\u0430\u043C \u0441\u0442\u0430\u043B\u043E \u043D\u0435\u043B\u043E\u0432\u043A\u043E.", advice: "\u041E\u0442\u043A\u0430\u0437\u0430\u0442\u044C\u0441\u044F \u043D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E." }
+    { code: "K8", kind: "soft", name: "\u0421\u0442\u044B\u0434\u044F\u0442", term: "\u0421\u0442\u044B\u0434\u044F\u0449\u0438\u0439 \u043E\u0442\u043A\u0430\u0437", color: "#b995ff", why: "\u041E\u0442\u043A\u0430\u0437 \u043D\u0430\u043F\u0438\u0441\u0430\u043D \u0442\u0430\u043A, \u0447\u0442\u043E\u0431\u044B \u0432\u0430\u043C \u0441\u0442\u0430\u043B\u043E \u043D\u0435\u043B\u043E\u0432\u043A\u043E.", advice: "\u041E\u0442\u043A\u0430\u0437\u0430\u0442\u044C\u0441\u044F \u043D\u043E\u0440\u043C\u0430\u043B\u044C\u043D\u043E. \u041D\u0430\u0436\u0438\u043C\u0430\u0439\u0442\u0435 \u0441\u043F\u043E\u043A\u043E\u0439\u043D\u043E." },
+    { code: "K9", kind: "sabiki", name: "\u0414\u0440\u043E\u0431\u044F\u0442 \u0446\u0435\u043D\u0443", term: "\u0414\u0440\u043E\u0431\u043B\u0435\u043D\u0438\u0435 \u0446\u0435\u043D\u044B", color: "#6fe3ee", why: "\u041F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u044E\u0442 \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439 \u043F\u043B\u0430\u0442\u0451\u0436, \u0447\u0442\u043E\u0431\u044B \u0446\u0435\u043D\u0430 \u043A\u0430\u0437\u0430\u043B\u0430\u0441\u044C \u043C\u0435\u043D\u044C\u0448\u0435.", advice: "\u0423\u043C\u043D\u043E\u0436\u044C\u0442\u0435 \u0435\u0433\u043E \u043D\u0430 \u0447\u0438\u0441\u043B\u043E \u043F\u043B\u0430\u0442\u0435\u0436\u0435\u0439 \u0438 \u0441\u0440\u0430\u0432\u043D\u0438\u0442\u0435 \u0441 \u043F\u043E\u043B\u043D\u043E\u0439 \u0446\u0435\u043D\u043E\u0439." }
   ];
   var LAYOUT_TRICKS = [
     { code: "V1-preselected", kind: "hook", name: "\u041E\u0442\u043C\u0435\u0442\u0438\u043B\u0438 \u0437\u0430 \u0432\u0430\u0441", term: "\u041F\u043B\u0430\u0442\u043D\u0430\u044F \u043E\u043F\u0446\u0438\u044F \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u0430 \u0437\u0430\u0440\u0430\u043D\u0435\u0435", color: "#e4e4e8", why: "\u041F\u043B\u0430\u0442\u043D\u0430\u044F \u0443\u0441\u043B\u0443\u0433\u0430 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u0430 \u0434\u043E \u0442\u043E\u0433\u043E, \u043A\u0430\u043A \u0432\u044B \u0435\u0451 \u0432\u044B\u0431\u0440\u0430\u043B\u0438.", advice: "\u0421\u043D\u0438\u043C\u0438\u0442\u0435 \u0433\u0430\u043B\u043E\u0447\u043A\u0443, \u0435\u0441\u043B\u0438 \u0443\u0441\u043B\u0443\u0433\u0430 \u043D\u0435 \u043D\u0443\u0436\u043D\u0430, \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u0442\u043E\u0433\u043E\u0432\u0443\u044E \u0441\u0443\u043C\u043C\u0443." },
     { code: "D2-asymmetry", kind: "hook", name: "\u041F\u0440\u044F\u0447\u0443\u0442 \u043E\u0442\u043A\u0430\u0437", term: "\u041C\u0435\u043D\u0435\u0435 \u0437\u0430\u043C\u0435\u0442\u043D\u044B\u0439 \u043E\u0442\u043A\u0430\u0437", color: "#e4e4e8", why: "\u041A\u043D\u043E\u043F\u043A\u0430 \u043E\u0442\u043A\u0430\u0437\u0430 \u043D\u0430\u043C\u043D\u043E\u0433\u043E \u043C\u0435\u043D\u044C\u0448\u0435 \u043A\u043D\u043E\u043F\u043A\u0438 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u044F.", advice: "\u041F\u043E\u0438\u0449\u0438\u0442\u0435 \u043C\u0435\u043B\u043A\u0443\u044E \u043A\u043D\u043E\u043F\u043A\u0443 \u0438\u043B\u0438 \u0441\u0441\u044B\u043B\u043A\u0443 \u0440\u044F\u0434\u043E\u043C \u0441 \u0431\u043E\u043B\u044C\u0448\u043E\u0439." }
   ];
   var trickOf = (code) => TRICKS.find((t) => t.code === code) || LAYOUT_TRICKS.find((t) => t.code === code);
-  function plural(n, one, few, many) {
+  var certain = (t) => t.confidence === "\u0432\u044B\u0440\u0430\u0436\u0435\u043D\u043D\u044B\u0439 \u0441\u0438\u0433\u043D\u0430\u043B";
+  var certainty = (t) => certain(t) ? "\u041A\u0440\u044E\u0447\u043E\u043A \u0432 \u044D\u0442\u043E\u043C \u0443\u0432\u0435\u0440\u0435\u043D." : "\u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0435 \u0443\u0432\u0435\u0440\u0435\u043D, \u0440\u0435\u0448\u0430\u0439\u0442\u0435 \u0441\u0430\u043C\u0438.";
+  var pct = (n) => n > 0 && n < 0.01 ? "\u043C\u0435\u043D\u044C\u0448\u0435 1%" : Math.round(n * 100) + "%";
+  function plural(n, one2, few, many) {
     const a = n % 10, b = n % 100;
-    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+    return a === 1 && b !== 11 ? one2 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
   }
 
   // src/rules.ts
@@ -149,14 +163,15 @@
     "K6": [
       "\u043E\u0441\u0442\u0430\u043B\u043E\u0441\u044C\\s*\\d+\\s*(?:\u0441\u0435\u043A\u0443\u043D\u0434[\\p{L}\\p{N}_]*|\u043C\u0438\u043D\u0443\u0442[\\p{L}\\p{N}_]*|\u0447\u0430\u0441[\\p{L}\\p{N}_]*)",
       "(?:\u0442\u043E\u043B\u044C\u043A\u043E|\u043B\u0438\u0448\u044C) \u0441\u0435\u0433\u043E\u0434\u043D\u044F",
-      "\u0434\u043E \u043A\u043E\u043D\u0446\u0430 \u0430\u043A\u0446\u0438\u0438",
+      "\u0434\u043E (?:\u043A\u043E\u043D\u0446\u0430|\u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F) (?:\u0430\u043A\u0446\u0438\u0438|\u0440\u0430\u0441\u043F\u0440\u043E\u0434\u0430\u0436\u0438|\u0441\u043A\u0438\u0434\u043E\u043A)",
+      "(?<![\\d.,])\\d+\\s*(?:\u0434\u043D[\\p{L}\\p{N}_]*|\u0434\u0435\u043D\u044C|\u0447\u0430\u0441[\\p{L}\\p{N}_]*|\u043C\u0438\u043D[\\p{L}\\p{N}_]*)\\.?\\s+\u0434\u043E\\s+(?:\u043A\u043E\u043D\u0446\u0430|\u043E\u043A\u043E\u043D\u0447\u0430\u043D\u0438\u044F|\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u0438\u044F)",
       "\u0443\u0441\u043F\u0435\u0439\u0442\u0435? (?:\u043A\u0443\u043F\u0438\u0442\u044C|\u0437\u0430\u043A\u0430\u0437\u0430\u0442\u044C|\u0441\u0435\u0439\u0447\u0430\u0441)",
       "(?:\u043A\u0443\u043F\u0438\u0442\u0435|\u0437\u0430\u043A\u0430\u0436\u0438\u0442\u0435) (?:\u043F\u0440\u044F\u043C\u043E )?\u0441\u0435\u0439\u0447\u0430\u0441",
       "\u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0438\u0439 \u0448\u0430\u043D\u0441",
       "\u043D\u0435 \u0443\u043F\u0443\u0441\u0442\u0438\u0442\u0435?",
       "(?:\u0442\u043E\u0440\u043E\u043F\u0438\u0442\u0435\u0441\u044C|\u043F\u043E\u0441\u043F\u0435\u0448\u0438\u0442\u0435|\u043F\u043E\u0442\u043E\u0440\u043E\u043F\u0438\u0442\u0435\u0441\u044C|\u0441\u043F\u0435\u0448\u0438\u0442\u0435)",
       "(?:\u0441\u043A\u0438\u0434\u043A|\u0431\u043E\u043D\u0443\u0441|\u0431\u0430\u043B\u043B|\u043A\u0443\u043F\u043E\u043D|\u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434|\u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438)[\\p{L}\\p{N}_]*\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}(?:\u0441\u0433\u043E\u0440(?:\u0438\u0442|\u044F\u0442|\u0430\u044E\u0442)|\u043F\u0440\u043E\u043F\u0430\u0434[\u0435\u0451]\u0442|\u0438\u0441\u0447\u0435\u0437\u043D[\\p{L}\\p{N}_]*)",
-      "(?<![\\p{L}\\p{N}_])\\d{1,2}:\\d{2}:\\d{2}(?![\\p{L}\\p{N}_])",
+      "(?<![\\p{L}\\p{N}_])(?<!\\d[-./]\\d\\d[ T])(?<!\\d[-./]\\d{4} )(?<!\\d[-./]\\d{4}, )\\d{1,2}:\\d{2}:\\d{2}(?![\\p{L}\\p{N}_])",
       "(?:offer ends|limited time|today only|act now|last chance)",
       "\\d+\\s*(?:minutes?|hours?|seconds?) left",
       "(?:offer|sale|deal|discount) (?:ends|expires)",
@@ -167,6 +182,7 @@
     ],
     "K7": [
       "\u043E\u0441\u0442\u0430\u043B(?:\u043E\u0441\u044C|\u0430\u0441\u044C)\\s*(?:\u0432\u0441\u0435\u0433\u043E\\s*)?(?:\\d+|\u043F\u043E\u0441\u043B\u0435\u0434\u043D[\\p{L}\\p{N}_]*)\\s*(?:\u0448\u0442[\\p{L}\\p{N}_]*|\u043C\u0435\u0441\u0442[\\p{L}\\p{N}_]*|\u0435\u0434\u0438\u043D\u0438\u0446[\\p{L}\\p{N}_]*|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*)",
+      "(?<![\\d.,])\\d[\\d\\s]*(?:\u0435\u0434|\u0448\u0442|\u0448\u0442\u0443\u043A[\\p{L}\\p{N}_]*|\u0435\u0434\u0438\u043D\u0438\u0446[\\p{L}\\p{N}_]*|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*|\u043C\u0435\u0441\u0442[\\p{L}\\p{N}_]*)\\.?\\s+\u043E\u0441\u0442\u0430\u043B(?:\u043E\u0441\u044C|\u0430\u0441\u044C|\u0438\u0441\u044C)",
       "\u0443\u0436\u0435\\s+\\d[\\d\\s]*\\s*(?:\u0447\u0435\u043B\u043E\u0432\u0435\u043A|\u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B[\\p{L}\\p{N}_]*|\u043A\u043B\u0438\u0435\u043D\u0442[\\p{L}\\p{N}_]*)",
       "\u0432\u0441\u0435\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0443\u0436\u0435\\s+(?:\u043F\u0435\u0440\u0435\u0448\u043B\u0438|\u0432\u044B\u0431\u0440\u0430\u043B\u0438|\u043A\u0443\u043F\u0438\u043B\u0438|\u0437\u0430\u043A\u0430\u0437\u0430\u043B\u0438|\u043F\u043E\u0434\u043F\u0438\u0441\u0430\u043B\u0438\u0441\u044C)",
       "(?:\u0431\u044B\u0441\u0442\u0440\u043E|\u043F\u043E\u0447\u0442\u0438)\\s+(?:\u0440\u0430\u0441\u043A\u0443\u043F\u0430\u044E\u0442|\u0440\u0430\u0441\u043A\u0443\u043F\u0438\u043B\u0438|\u0440\u0430\u0437\u043E\u0431\u0440\u0430\u043B\u0438|\u0440\u0430\u0437\u0431\u0438\u0440\u0430\u044E\u0442|\u0437\u0430\u043A\u0430\u043D\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044F)",
@@ -194,6 +210,16 @@
       "i(?:.d| would) rather (?:pay|spend) (?:more|full price)",
       "i (?:like|prefer) (?:paying|to pay) (?:the )?(?:full price|more)",
       "no thanks.{0,35}don.t like (?:saving|discounts|free)"
+    ],
+    "K9": [
+      "(?<![\\p{L}\\p{N}_])[\u043Eo][\u0442t]\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)?\\s*(?:\u0432|/|\u0437\u0430)\\s*\u043C\u0435\u0441[\\p{L}\\p{N}_]*",
+      "(?<![\\p{L}\\p{N}_])(?:\u0432\u0441\u0435\u0433\u043E(?:\\s+(?:\u0437\u0430|\u043F\u043E))?|\u043B\u0438\u0448\u044C|\u0442\u043E\u043B\u044C\u043A\u043E)\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s*(?:\u0432|/|\u0437\u0430|\u043A\u0430\u0436\u0434\u044B\u0439)\\s*(?:\u043C\u0435\u0441[\\p{L}\\p{N}_]*|\u043D\u0435\u0434\u0435\u043B[\\p{L}\\p{N}_]*|\u0434\u0435\u043D\u044C|\u0441\u0443\u0442\u043A\u0438)",
+      "(?<![\\p{L}\\p{N}_])\\d{1,2}\\s*(?:\u043F\u043B\u0430\u0442[\u0435\u0451]\u0436[\\p{L}\\p{N}_]*|\u0447\u0430\u0441\u0442[\\p{L}\\p{N}_]*|\u0432\u0437\u043D\u043E\u0441[\\p{L}\\p{N}_]*)\\s+\u043F\u043E\\s+(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)",
+      "(?<![\\p{L}\\p{N}_])(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s*[\xD7x\u0445]\\s*\\d{1,2}\\s*(?:\u043C\u0435\u0441[\\p{L}\\p{N}_]*|\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*|\u0447\u0430\u0441\u0442[\\p{L}\\p{N}_]*|\u043D\u0435\u0434\u0435\u043B[\\p{L}\\p{N}_]*)",
+      "(?<![\\p{L}\\p{N}_])(?:\\d{1,4}|\\d[\\s.]\\d{3})(?:[.,]\\d{1,2})?\\s*(?:\u20BD|\u0440\u0443\u0431(?:\\.|\u043B[\\p{L}\\p{N}_]*)?|[\u0440p]\\.?|\u20B8|\u0442\u0435\u043D\u0433\u0435|\u058F|\u0434\u0440\u0430\u043C[\\p{L}\\p{N}_]*|\\$|\u20AC)\\s+(?:\u0441\u0435\u0439\u0447\u0430\u0441|\u0441\u0435\u0433\u043E\u0434\u043D\u044F)[\\s,]+(?:\u0430\\s+)?(?:\u043E\u0441\u0442\u0430\u043B\u044C\u043D[\\p{L}\\p{N}_]*|\u043E\u0441\u0442\u0430\u0442\u043E\u043A)\\s+(?:\u043F\u043E\u0442\u043E\u043C|\u043F\u043E\u0437\u0436\u0435)",
+      "(?:\u0434\u0435\u0448\u0435\u0432\u043B\u0435|\u043C\u0435\u043D\u044C\u0448\u0435)\\s+(?:\u0447\u0430\u0448\u043A\u0438|\u0441\u0442\u0430\u043A\u0430\u043D\u0430)\\s+\u043A\u043E\u0444\u0435|\u043C\u0435\u043D\u044C\u0448\u0435,?\\s+\u0447\u0435\u043C\\s+(?:\u0447\u0430\u0448\u043A\u0430|\u0441\u0442\u0430\u043A\u0430\u043D)\\s+\u043A\u043E\u0444\u0435|(?:\u043F\u043E\\s+\u0446\u0435\u043D\u0435|\u0437\u0430\\s+\u0446\u0435\u043D\u0443)\\s+(?:\u043E\u0434\u043D\u043E\u0439\\s+)?\u0447\u0430\u0448\u043A\u0438\\s+\u043A\u043E\u0444\u0435",
+      "(?:from|only|just|as low as)\\s+[$\u20AC\xA3]?\\s*\\d[\\d.,]*\\s*(?:usd|eur|\\$|\u20AC|\xA3)?\\s*(?:/|per\\s+|a\\s+)\\s*(?:mo(?:nth)?|week|day)(?![\\p{L}\\p{N}_])",
+      "(?<![\\p{L}\\p{N}_])\\d{1,2}\\s+(?:interest[- ]free\\s+)?(?:payments|instal?lments)\\s+of\\s+[$\u20AC\xA3]?\\s*\\d"
     ]
   };
   var CONDITIONS = {
@@ -205,6 +231,8 @@
     "V1-cancel-channel": "(?:(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447|\u043F\u0440\u0435\u043A\u0440\u0430\u0442)[\\p{L}\\p{N}_]* \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043E\u0442\u043A\u0430\u0437[\\p{L}\\p{N}_]* \u043E\u0442 \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]* .{0,30}(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447)[\\p{L}\\p{N}_]*).{0,80}(?:\u043F\u043E \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0443|\u043F\u043E\u0437\u0432\u043E\u043D|\u043F\u043E \u044D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u043E\u0439 \u043F\u043E\u0447\u0442\u0435|\u043E\u0431\u0440\u0430\u0442\u0438\u0442\u044C\u0441\u044F \u0432 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u043A\u0443|\u0432 \u043E\u0444\u0438\u0441\u0435|\u043F\u0440\u0438 \u043B\u0438\u0447\u043D\u043E\u043C|\u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D[\\p{L}\\p{N}_]* \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438[\\p{L}\\p{N}_]*|\u0437\u0430\u043A\u0430\u0437\u043D[\\p{L}\\p{N}_]* \u043F\u0438\u0441\u044C\u043C[\\p{L}\\p{N}_]*)|(?:cancel|cancellation).{0,45}(?:by phone|call us|contact support|by email)",
     "V1-refund": "\u0432\u043E\u0437\u0432\u0440\u0430\u0442[\\p{L}\\p{N}_]* (?:[\\p{L}\\p{N}_]+\\s+)?(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u0435\u0433|\u0442\u043E\u0432\u0430\u0440[\\p{L}\\p{N}_]*|\u043E\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442[\\p{L}\\p{N}_]*)|(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u044C\u0433\u0438|\u043E\u043F\u043B\u0430\u0442\u0430|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C|\u0441\u0443\u043C\u043C|\u043F\u043B\u0430\u0442[\u0430\u044B]).{0,60}(?:\u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430|\u0432\u0435\u0440\u043D)[\\p{L}\\p{N}_]*|(?:\u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430|\u0432\u0435\u0440\u043D)[\\p{L}\\p{N}_]*.{0,40}(?:\u0441\u0440\u0435\u0434\u0441\u0442\u0432|\u0434\u0435\u043D\u044C\u0433\u0438|\u043E\u043F\u043B\u0430\u0442|\u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442|\u0441\u0443\u043C\u043C)[\\p{L}\\p{N}_]*|\u043D\u0435 \u043F\u043E\u0434\u043B\u0435\u0436[\\p{L}\\p{N}_]* \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0443|\u0431\u0435\u0437 \u0432\u043E\u0437\u0432\u0440\u0430\u0442\u0430|refund[\\p{L}\\p{N}_]*|return policy",
     "V1-cancel": "(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447|\u043F\u0440\u0435\u043A\u0440\u0430\u0442)[\\p{L}\\p{N}_]* \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]* .{0,30}(?:\u043E\u0442\u043C\u0435\u043D|\u043E\u0442\u043A\u043B\u044E\u0447)[\\p{L}\\p{N}_]*|\u043E\u0442\u043A\u0430\u0437[\\p{L}\\p{N}_]* \u043E\u0442 \u043F\u043E\u0434\u043F\u0438\u0441[\\p{L}\\p{N}_]*|\u0440\u0430\u0441\u0442\u043E\u0440\u0436\u0435\u043D[\\p{L}\\p{N}_]*|\u0440\u0430\u0441\u0442\u043E\u0440\u0433[\\p{L}\\p{N}_]*|cancel(?:lation)? (?:your |the )?subscription|terminate (?:the )?agreement",
+    "V1-credit": "\u0440\u0430\u0441\u0441\u0440\u043E\u0447\u043A[\\p{L}\\p{N}_]*|(?<![\\p{L}\\p{N}_])\u0432\\s+\u043A\u0440\u0435\u0434\u0438\u0442(?![\\p{L}\\p{N}_])|\u043A\u0440\u0435\u0434\u0438\u0442[\\p{L}\\p{N}_]*\\s+(?:\u043E\u0442|\u043D\u0430|\u043F\u043E\u0434)\\s+\\d|\u043E\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*\\s+(?:\u0447\u0430\u0441\u0442\u044F\u043C\u0438|\u0434\u043E\u043B\u044F\u043C\u0438)|\u043F\u043B\u0430\u0442[\\p{L}\\p{N}_]*\\s+(?:\u0447\u0430\u0441\u0442\u044F\u043C\u0438|\u0434\u043E\u043B\u044F\u043C\u0438)|(?:\u044F\u043D\u0434\u0435\u043A\u0441|\u0432|\u0447\u0435\u0440\u0435\u0437)\\s+\u0441\u043F\u043B\u0438\u0442(?![\\p{L}\\p{N}_])|\u0447\u0430\u0441\u0442\u044F\u043C\u0438\\s*[\xD7x\u0445]\\s*\\d|\u043B\u044C\u0433\u043E\u0442\u043D[\\p{L}\\p{N}_]*\\s+\u043F\u0435\u0440\u0438\u043E\u0434|(?<![\\p{L}\\p{N}_])instal?lments?(?![\\p{L}\\p{N}_])|buy now,? pay later",
+    "V2-consent": "(?:\u043D\u0430\u0436\u0438\u043C\u0430|\u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0430|\u043E\u0444\u043E\u0440\u043C\u043B\u044F|\u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440|\u043E\u0441\u0442\u0430\u0432\u0430|\u043E\u0442\u043F\u0440\u0430\u0432\u043B\u044F|\u0438\u0441\u043F\u043E\u043B\u044C\u0437|\u0432\u0445\u043E\u0434)[\\p{L}\\p{N}_]*.{0,110}\u0441\u043E\u0433\u043B\u0430\u0448\u0430[\\p{L}\\p{N}_]*|\u0441\u043E\u0433\u043B\u0430\u0448\u0430[\\p{L}\\p{N}_]*\\s+(?:\u043D\u0430|\u0441)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,4}(?:\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A|\u043F\u043E\u043B\u0438\u0442\u0438\u043A|\u043F\u0435\u0440\u0435\u0434\u0430\u0447|cookie|\u043A\u0443\u043A\u0438)[\\p{L}\\p{N}_]*|(?:\u0434\u0430(?:\u044E|\u0451|\u0435)[\\p{L}\\p{N}_]*|\u0432\u044B\u0440\u0430\u0436\u0430[\\p{L}\\p{N}_]*|\u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0430[\\p{L}\\p{N}_]*)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0441\u043E\u0433\u043B\u0430\u0441\u0438[\\p{L}\\p{N}_]*|\u0441\u043E\u0433\u043B\u0430\u0441(?:\u0435\u043D|\u043D\u0430|\u043D\u044B|\u0438\u0435)\\s+(?:\u043D\u0430|\u0441)\\s+(?:[\\p{L}\\p{N}_]+\\s+){0,3}(?:\u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A|\u043F\u043E\u043B\u0438\u0442\u0438\u043A|\u043F\u0435\u0440\u0435\u0434\u0430\u0447)[\\p{L}\\p{N}_]*|by (?:clicking|continuing|using|signing).{0,90}agree",
     "V2-data": "(?:\u0441\u043E\u0431\u0438\u0440\u0430|\u043E\u0431\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430|\u0437\u0430\u043F\u0440\u0430\u0448\u0438\u0432\u0430|\u043F\u043E\u043B\u0443\u0447\u0430)[\\p{L}\\p{N}_]* .{0,80}(?:\u0434\u0430\u043D\u043D\u044B|\u0438\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438|\u0441\u0432\u0435\u0434\u0435\u043D\u0438|\u0430\u0434\u0440\u0435\u0441|\u043D\u043E\u043C\u0435\u0440|\u0442\u0435\u043B\u0435\u0444\u043E\u043D|\u0433\u0435\u043E\u043B\u043E\u043A\u0430\u0446|\u043C\u0435\u0441\u0442\u043E\u043F\u043E\u043B\u043E\u0436\u0435\u043D)[\\p{L}\\p{N}_]*|(?:collect|process) .{0,75}(?:data|information|address)",
     "V2-purpose": "\u0446\u0435\u043B[\u044F\u044C\u0438][\\p{L}\\p{N}_]* \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0438|\u0432 (?:[\\p{L}\\p{N}_]+\\s+){0,2}\u0446\u0435\u043B\u044F\u0445|\u0441 \u0446\u0435\u043B\u044C\u044E|\u0434\u043B\u044F (?:\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u0438\u044F|\u0443\u043B\u0443\u0447\u0448\u0435\u043D\u0438\u044F|\u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F|\u0430\u043D\u0430\u043B\u0438\u0442\u0438\u043A\u0438|\u0440\u0435\u043A\u043B\u0430\u043C\u044B|\u043C\u0430\u0440\u043A\u0435\u0442\u0438\u043D\u0433\u0430)|\u0447\u0442\u043E\u0431\u044B (?:\u0443\u043B\u0443\u0447\u0448|\u043F\u043E\u043A\u0430\u0437\u044B\u0432|\u043F\u0440\u0435\u0434\u043B\u0430\u0433|\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432)[\\p{L}\\p{N}_]*|(?:purpose|to provide|to improve|to operate)",
     "V2-sharing": "\u0442\u0440\u0435\u0442\u044C\u0438[\\p{L}\\p{N}_]* \u043B\u0438\u0446[\\p{L}\\p{N}_]*|(?:\u043F\u0435\u0440\u0435\u0434\u0430|\u0440\u0430\u0441\u043A\u0440\u044B\u0432\u0430|\u043F\u0440\u0435\u0434\u043E\u0441\u0442\u0430\u0432\u043B\u044F)[\\p{L}\\p{N}_]* .{0,60}(?:\u043F\u0430\u0440\u0442\u043D[\u0435\u0451]\u0440[\\p{L}\\p{N}_]*|\u043A\u043E\u043C\u043F\u0430\u043D\u0438[\\p{L}\\p{N}_]*|\u0434\u0430\u043D\u043D\u044B[\\p{L}\\p{N}_]*)|third[- ]part(?:y|ies)|share .{0,40}(?:partners|data)",
@@ -215,13 +243,15 @@
 
   // src/shared.ts
   var BASE = "http://127.0.0.1:8000";
-  var defaults = { auto: false, highlight: true, apiBase: BASE };
+  var defaults = { auto: false, highlight: true, apiBase: BASE, skip: [] };
   function normalizeApiBase(value) {
     const u = new URL(value);
     const local = ["127.0.0.1", "localhost"].includes(u.hostname);
     if (u.protocol !== "https:" && !(local && u.protocol === "http:") || u.username || u.password || u.pathname !== "/" || u.search || u.hash) throw Error("\u0410\u0434\u0440\u0435\u0441 \u0434\u043E\u043B\u0436\u0435\u043D \u043D\u0430\u0447\u0438\u043D\u0430\u0442\u044C\u0441\u044F \u0441 https:// \u0438 \u043D\u0435 \u0441\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043F\u043E\u0441\u043B\u0435 \u0438\u043C\u0435\u043D\u0438 \u0441\u0430\u0439\u0442\u0430. \u0414\u043B\u044F \u0441\u0432\u043E\u0435\u0433\u043E \u043A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440\u0430 \u043F\u043E\u0434\u043E\u0439\u0434\u0451\u0442 http://127.0.0.1:8000");
     return u.origin;
   }
+  var siteOf = (url = "") => url.match(/^https?:\/\/([^/:?#]+)/)?.[1]?.replace(/^www\./, "").toLowerCase() || "";
+  var EVERYWHERE = { origins: ["http://*/*", "https://*/*"] };
   var PLAIN = "#e4e4e8";
   var MORE = { K1: [/потеряете вс[её]|lose everything/giu], K8: [/предпочитаю переплачивать/giu] };
   var tricks = TRICKS.map((t) => ({ code: t.code, title: t.name, reason: t.why, advice: t.advice, color: t.color, tests: [...(RULES[t.code] || []).map((p) => new RegExp(p, "giu")), ...MORE[t.code] || []] }));
@@ -233,9 +263,11 @@
     ["V1-trial-convert", "\u041F\u043E\u0441\u043B\u0435 \u043F\u0440\u043E\u0431\u043D\u043E\u0433\u043E \u043F\u0440\u0438\u0434\u0451\u0442\u0441\u044F \u043F\u043B\u0430\u0442\u0438\u0442\u044C", "\u0417\u0430\u043F\u043E\u043C\u043D\u0438\u0442\u0435 \u0441\u0443\u043C\u043C\u0443 \u0438 \u0434\u0435\u043D\u044C \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u0441\u043F\u0438\u0441\u0430\u043D\u0438\u044F."],
     ["V1-cancel-channel", "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u043C\u043E\u0436\u043D\u043E \u043D\u0435 \u043D\u0430 \u0441\u0430\u0439\u0442\u0435", "\u041F\u0440\u0438\u0434\u0451\u0442\u0441\u044F \u0437\u0432\u043E\u043D\u0438\u0442\u044C \u0438\u043B\u0438 \u043F\u0438\u0441\u0430\u0442\u044C. \u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0435 \u043A\u043E\u043D\u0442\u0430\u043A\u0442\u044B \u0437\u0430\u0440\u0430\u043D\u0435\u0435."],
     ["V1-refund", "\u0412\u043E\u0437\u0432\u0440\u0430\u0442 \u0434\u0435\u043D\u0435\u0433", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u0437\u0430 \u0447\u0442\u043E \u0438 \u0432 \u043A\u0430\u043A\u043E\u0439 \u0441\u0440\u043E\u043A \u0432\u0435\u0440\u043D\u0443\u0442."],
-    ["V1-cancel", "\u041E\u0442\u043C\u0435\u043D\u0430 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0438", "\u0414\u043E \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043B\u0435\u0433\u043A\u043E \u043B\u0438 \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C."]
+    ["V1-cancel", "\u041E\u0442\u043C\u0435\u043D\u0430 \u043F\u043E\u0434\u043F\u0438\u0441\u043A\u0438", "\u0414\u043E \u043E\u043F\u043B\u0430\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043B\u0435\u0433\u043A\u043E \u043B\u0438 \u043E\u0442\u043C\u0435\u043D\u0438\u0442\u044C."],
+    ["V1-credit", "\u0420\u0430\u0441\u0441\u0440\u043E\u0447\u043A\u0430 \u0438\u043B\u0438 \u043A\u0440\u0435\u0434\u0438\u0442", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0432\u044B\u0439\u0434\u0435\u0442 \u0432\u0441\u0435\u0433\u043E \u0438 \u0447\u0442\u043E \u0431\u0443\u0434\u0435\u0442, \u0435\u0441\u043B\u0438 \u043E\u043F\u043E\u0437\u0434\u0430\u0442\u044C \u0441 \u043F\u043B\u0430\u0442\u0435\u0436\u043E\u043C."]
   ];
   var privacy = [
+    ["V2-consent", "\u0427\u0442\u043E \u0441\u0447\u0438\u0442\u0430\u044E\u0442 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435\u043C", "\u0421\u043E\u0433\u043B\u0430\u0441\u0438\u0435\u043C \u043C\u043E\u0433\u0443\u0442 \u0441\u0447\u0438\u0442\u0430\u0442\u044C \u043D\u0430\u0436\u0430\u0442\u0438\u0435 \u043A\u043D\u043E\u043F\u043A\u0438 \u0438\u043B\u0438 \u0442\u043E, \u0447\u0442\u043E \u0432\u044B \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u043D\u0430 \u0441\u0430\u0439\u0442\u0435."],
     ["V2-data", "\u041A\u0430\u043A\u0438\u0435 \u0434\u0430\u043D\u043D\u044B\u0435 \u0441\u043E\u0431\u0438\u0440\u0430\u044E\u0442", "\u041F\u043E\u0434\u0443\u043C\u0430\u0439\u0442\u0435, \u0437\u0430\u0447\u0435\u043C \u043E\u043D\u0438 \u044D\u0442\u043E\u043C\u0443 \u0441\u0430\u0439\u0442\u0443."],
     ["V2-purpose", "\u0417\u0430\u0447\u0435\u043C \u0441\u043E\u0431\u0438\u0440\u0430\u044E\u0442", "\u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435, \u043D\u0430\u0437\u0432\u0430\u043D\u044B \u043B\u0438 \u0446\u0435\u043B\u0438 \u043F\u0440\u044F\u043C\u043E."],
     ["V2-sharing", "\u041A\u043E\u043C\u0443 \u043F\u0435\u0440\u0435\u0434\u0430\u044E\u0442", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435, \u043D\u0430\u0437\u0432\u0430\u043D\u044B \u043B\u0438 \u043A\u043E\u043C\u043F\u0430\u043D\u0438\u0438."],
@@ -243,16 +275,13 @@
     ["V2-ads", "\u0420\u0435\u043A\u043B\u0430\u043C\u0430 \u043F\u043E \u0432\u0430\u0448\u0438\u043C \u0434\u0430\u043D\u043D\u044B\u043C", "\u041F\u043E\u0438\u0449\u0438\u0442\u0435, \u043A\u0430\u043A \u043E\u0442 \u043D\u0435\u0451 \u043E\u0442\u043A\u0430\u0437\u0430\u0442\u044C\u0441\u044F."],
     ["V2-delete", "\u041A\u0430\u043A \u0443\u0434\u0430\u043B\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435", "\u0417\u0430\u043F\u043E\u043C\u043D\u0438\u0442\u0435, \u043A\u0443\u0434\u0430 \u043F\u0438\u0441\u0430\u0442\u044C."]
   ];
-  var plain = (list2) => list2.map(([code, title, reason]) => ({ code, title, tests: [new RegExp(CONDITIONS[code], "giu")], reason, color: PLAIN }));
+  var plain = (list3) => list3.map(([code, title, reason]) => ({ code, title, tests: [new RegExp(CONDITIONS[code], "giu")], reason, color: PLAIN }));
   var MODES = { signals: tricks, purchase: plain(purchase), privacy: plain(privacy) };
 
   // ../shared/history-contract.ts
-  function record(value) {
-    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-  }
-  function nonempty(value) {
-    return typeof value === "string" ? value : "";
-  }
+  var record = (value) => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  var words = (value) => typeof value === "string" ? value : "";
+  var list = (value) => Array.isArray(value) ? value : [];
   function safeUrl(value) {
     try {
       if (typeof value !== "string") return;
@@ -263,78 +292,251 @@
       return;
     }
   }
-  function validTimestamp(value) {
-    return typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : void 0;
+  function pageUrl(value) {
+    const url = safeUrl(value);
+    if (!url) return;
+    const u = new URL(url);
+    u.hash = "";
+    for (const key of [...u.searchParams.keys()]) if (/^(?:utm_\w+|yclid|ysclid|gclid|fbclid|_openstat)$/i.test(key)) u.searchParams.delete(key);
+    return u.href;
   }
-  function makeEntry(mode2, title, result) {
-    const r = record(result);
-    const now = (/* @__PURE__ */ new Date()).toISOString();
-    const checkedAt = validTimestamp(r.completedAt) || validTimestamp(r.checkedAt) || now;
-    const sources = Array.isArray(r.sources) ? r.sources : [];
-    const findings = Array.isArray(r.findings) ? r.findings : [];
-    const evidence = Array.isArray(r.evidence) ? r.evidence : [];
-    const urls = [r.url, record(r.origin).url, ...sources.map((s) => record(s).url), ...findings.map((s) => record(s).href), ...evidence.map((e) => record(e).url)];
-    const links = [...new Set(urls.map(safeUrl).filter((url) => Boolean(url)))].slice(0, 100);
-    const { heatmap, image, screenshot, ...rest } = r;
-    const outcome2 = nonempty(r.verdict) || nonempty(r.summary) || (typeof r.awmi === "number" ? `AWMI ${r.awmi.toFixed(3)}` : `\u041D\u0430\u0439\u0434\u0435\u043D\u043E: ${findings.length}`);
-    return { id: crypto.randomUUID(), date: checkedAt, checkedAt, savedAt: now, mode: nonempty(r.mode) || mode2, title: title.slice(0, 250), subject: nonempty(r.claim) || title.slice(0, 2e3), outcome: outcome2, links, result: rest };
+  var time = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : void 0;
+  function kindOf(e) {
+    const r = record(e.result), mode2 = words(r.mode) || e.mode;
+    if (Array.isArray(r.blocks)) return "shot";
+    if (Array.isArray(r.findings)) return "page";
+    if (Array.isArray(r.categories)) return /privacy|Конфиденциальность|Личные данные/.test(mode2) ? "privacy" : "conditions";
+    if (/^(?:advertising|compare)$/.test(mode2)) return mode2;
+    return Array.isArray(r.sources) ? "verify" : "text";
+  }
+  function makeEntry(mode2, title, result, { input: input2, page: page2 } = {}) {
+    const r = record(result), now2 = (/* @__PURE__ */ new Date()).toISOString(), checkedAt = time(r.completedAt) || time(r.checkedAt) || now2, findings = list(r.findings);
+    const urls = [r.url, record(r.origin).url, ...list(r.sources).map((s) => record(s).url), ...findings.map((s) => record(s).href), ...list(r.evidence).map((e) => record(e).url)];
+    const { heatmap, image, screenshot, ...rest } = r, at = pageUrl(page2);
+    return {
+      id: crypto.randomUUID(),
+      date: checkedAt,
+      checkedAt,
+      savedAt: now2,
+      mode: words(r.mode) || mode2,
+      title: title.slice(0, 250),
+      subject: words(r.claim) || title.slice(0, 2e3),
+      outcome: words(r.verdict) || words(r.summary) || (typeof r.awmi === "number" ? `AWMI ${r.awmi.toFixed(3)}` : `\u041D\u0430\u0439\u0434\u0435\u043D\u043E: ${findings.length}`),
+      links: [...new Set(urls.map(safeUrl).filter((url) => Boolean(url)))].slice(0, 100),
+      result: rest,
+      ...input2 ? { input: input2.slice(0, 2e4) } : {},
+      ...at ? { page: at } : {}
+    };
   }
   function migrateEntry(value) {
     const item = record(value);
     if (typeof item.id !== "string" || typeof item.title !== "string") return;
-    const ts = validTimestamp(item.checkedAt) || validTimestamp(record(item.result).completedAt) || validTimestamp(item.date) || (/* @__PURE__ */ new Date()).toISOString();
-    const derived = makeEntry(nonempty(item.mode) || "\u0418\u0441\u0442\u043E\u0440\u0438\u044F", item.title, item.result);
+    const at = time(item.checkedAt) || time(record(item.result).completedAt) || time(item.date) || (/* @__PURE__ */ new Date()).toISOString();
+    const derived = makeEntry(words(item.mode) || "\u0418\u0441\u0442\u043E\u0440\u0438\u044F", item.title, item.result, { input: words(item.input), page: words(item.page) });
     return {
       ...derived,
       id: item.id,
-      date: ts,
-      checkedAt: ts,
-      savedAt: validTimestamp(item.savedAt) || validTimestamp(item.date) || ts,
-      subject: nonempty(item.subject) || derived.subject,
-      outcome: nonempty(item.outcome) || derived.outcome,
-      links: Array.isArray(item.links) ? item.links.map(safeUrl).filter((u) => Boolean(u)) : derived.links
+      date: at,
+      checkedAt: at,
+      savedAt: time(item.savedAt) || time(item.date) || at,
+      subject: words(item.subject) || derived.subject,
+      outcome: words(item.outcome) || derived.outcome,
+      links: Array.isArray(item.links) ? item.links.map(safeUrl).filter((u) => Boolean(u)) : derived.links,
+      ...item.picture === true ? { picture: true } : {}
     };
   }
+  function dayOf(date, now2 = /* @__PURE__ */ new Date()) {
+    const d = new Date(date), start2 = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), ago = Math.round((start2(now2) - start2(d)) / 864e5);
+    return ago === 0 ? "\u0421\u0435\u0433\u043E\u0434\u043D\u044F" : ago === 1 ? "\u0412\u0447\u0435\u0440\u0430" : d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...d.getFullYear() === now2.getFullYear() ? {} : { year: "numeric" } }).replace(" \u0433.", "");
+  }
+  var clock = (date) => new Date(date).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+
+  // ../shared/pictures.ts
+  var STORE = "pictures";
+  var base = () => new Promise((ok, no) => {
+    const r = indexedDB.open("kruchok", 1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore(STORE);
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  async function run(mode2, work) {
+    const db = await base();
+    try {
+      return await new Promise((ok, no) => {
+        const t = db.transaction(STORE, mode2), r = work(t.objectStore(STORE));
+        t.oncomplete = () => ok(r.result);
+        t.onabort = t.onerror = () => no(t.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+  async function light(shot) {
+    const image = await createImageBitmap(shot), k = Math.min(1, Math.sqrt(26e5 / (image.width * image.height))), canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.width * k);
+    canvas.height = Math.round(image.height * k);
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const out = await new Promise((ok) => canvas.toBlob(ok, "image/webp", 0.88));
+    return out && out.size < shot.size ? out : shot;
+  }
+  async function putPicture(id, shot, map) {
+    const data = { shot: await light(shot), map };
+    await run("readwrite", (s) => s.put(data, id));
+  }
+  var getPicture = (id) => run("readonly", (s) => s.get(id));
+  var tidyPictures = (ids) => run("readwrite", (s) => {
+    const all = s.getAllKeys();
+    all.onsuccess = () => {
+      for (const key of all.result) if (!ids.includes(String(key))) s.delete(key);
+    };
+    return all;
+  });
 
   // src/history.ts
   var KEY = "kruchokHistory";
   var LocalHistory = class {
     async list() {
-      const result = await extensionApi.storage.local.get(KEY);
-      return Array.isArray(result[KEY]) ? result[KEY].map(migrateEntry).filter((x) => Boolean(x)) : [];
+      const saved = (await extensionApi.storage.local.get(KEY))[KEY];
+      return Array.isArray(saved) ? saved.map(migrateEntry).filter((x) => Boolean(x)) : [];
     }
-    async add(mode2, title, result) {
-      const item = makeEntry(mode2, title, result);
-      await extensionApi.storage.local.set({ [KEY]: [item, ...await this.list()].slice(0, 50) });
-      return item;
+    async add(item) {
+      await this.write([item, ...await this.list()].slice(0, 50));
     }
     async remove(id) {
-      await extensionApi.storage.local.set({ [KEY]: (await this.list()).filter((e) => e.id !== id) });
+      await this.write((await this.list()).filter((e) => e.id !== id));
     }
     async clear() {
-      await extensionApi.storage.local.remove(KEY);
+      await this.write([]);
+    }
+    async write(entries) {
+      await extensionApi.storage.local.set({ [KEY]: entries });
+      void tidyPictures(entries.map((e) => e.id)).catch(() => {
+      });
     }
   };
   var store = new LocalHistory();
-  var list = () => store.list();
-  var add = (mode2, title, result) => store.add(mode2, title, result);
+  var list2 = () => store.list();
+  async function add(mode2, title, result, { shot, map, ...extra } = {}) {
+    const item = makeEntry(mode2, title, result, extra);
+    if (shot && map) item.picture = await fetch(shot).then((r) => r.blob()).then((b) => putPicture(item.id, b, map)).then(() => true, () => false);
+    await store.add(item);
+  }
   var remove = (id) => store.remove(id);
   var clear = () => store.clear();
 
+  // src/views/settings.ts
+  var settings = { ...defaults };
+  var allowed = true;
+  var current = () => settings;
+  var save = async (next) => {
+    settings = { ...settings, ...next };
+    await extensionApi.storage.local.set({ settings });
+  };
+  async function skip(site, on) {
+    if (!site) return;
+    await save({ skip: [...settings.skip.filter((s) => s !== site), ...on ? [site] : []].sort() });
+    paused();
+  }
+  function paused() {
+    $("skipped").hidden = !settings.skip.length;
+    $("skipped-list").replaceChildren(...settings.skip.map((site) => el("div", "line", el("span", "", site), press("\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C \u0441\u043D\u043E\u0432\u0430", "link", () => void skip(site, false)))));
+  }
+  var check = async () => {
+    try {
+      allowed = await extensionApi.permissions.contains({ origins: [permissionPattern(settings.apiBase)] });
+    } catch {
+      allowed = true;
+    }
+  };
+  async function allowServer() {
+    if (allowed) return;
+    allowed = await extensionApi.permissions.request({ origins: [permissionPattern(settings.apiBase)] });
+    if (!allowed) throw Error("\u0411\u0435\u0437 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u0441\u0435\u0440\u0432\u0435\u0440\u0443 \u041A\u0440\u044E\u0447\u043A\u0430 \u044D\u0442\u043E \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F.");
+  }
+  async function setupSettings() {
+    const stored = (await extensionApi.storage.local.get("settings")).settings;
+    settings = { ...defaults, ...stored };
+    await check();
+    const auto = input("auto"), marks = input("marks"), address = input("api-base"), site = $("open-web");
+    const refresh2 = () => {
+      auto.checked = settings.auto;
+      $("auto-note").hidden = settings.auto;
+      marks.checked = settings.highlight;
+      address.value = settings.apiBase;
+      site.href = settings.apiBase + "/";
+      paused();
+    };
+    const turn = async (on) => {
+      const r = await ask({ type: "SET_AUTO", on });
+      settings = { ...settings, auto: on && r.ok, highlight: on || settings.highlight };
+      refresh2();
+    };
+    const wanted = Boolean((await extensionApi.storage.local.get("wantAuto")).wantAuto), everywhere = await extensionApi.permissions.contains(EVERYWHERE).catch(() => false);
+    if (wanted && !everywhere) void extensionApi.storage.local.remove("wantAuto");
+    if (settings.auto ? !everywhere : wanted && everywhere) await turn(everywhere).catch(() => {
+    });
+    refresh2();
+    auto.onchange = () => {
+      if (!auto.checked) {
+        void turn(false).catch(() => {
+        });
+        return;
+      }
+      void extensionApi.storage.local.set({ wantAuto: true });
+      extensionApi.permissions.request(EVERYWHERE).then(async (ok) => {
+        if (ok) return turn(true);
+        auto.checked = false;
+        await extensionApi.storage.local.remove("wantAuto");
+        status("\u0411\u0435\u0437 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u0441\u0430\u0439\u0442\u0430\u043C \u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C \u0438\u0445 \u0441\u0430\u043C. \u041E\u0442\u043A\u0440\u044B\u0442\u0443\u044E \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u043E\u043D \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442, \u043A\u043E\u0433\u0434\u0430 \u0432\u044B \u043D\u0430\u0436\u043C\u0451\u0442\u0435 \u043D\u0430 \u0437\u043D\u0430\u0447\u043E\u043A.", true);
+      }).catch(() => {
+        auto.checked = false;
+        status("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0434\u0430\u043B \u0441\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0439 \u0438 \u0434\u0430\u0439\u0442\u0435 \u041A\u0440\u044E\u0447\u043A\u0443 \u0434\u043E\u0441\u0442\u0443\u043F \u043A\u043E \u0432\u0441\u0435\u043C \u0441\u0430\u0439\u0442\u0430\u043C.", true);
+      });
+    };
+    button("forget").onclick = () => void busy("forget", async () => {
+      await ask({ type: "FORGET" });
+      button("forget").textContent = "\u0417\u0430\u0431\u044B\u043B";
+    });
+    button("save-settings").onclick = () => {
+      let base2;
+      try {
+        base2 = normalizeApiBase(address.value.trim() || defaults.apiBase);
+      } catch (e) {
+        status(e.message, true);
+        return;
+      }
+      void busy("save-settings", async () => {
+        if (!await extensionApi.permissions.request({ origins: [permissionPattern(base2)] })) throw Error("\u0411\u0435\u0437 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u044D\u0442\u043E\u043C\u0443 \u0430\u0434\u0440\u0435\u0441\u0443 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u0441 \u043D\u0438\u043C \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442.");
+        await save({ apiBase: base2 });
+        allowed = true;
+        refresh2();
+        status("\u0410\u0434\u0440\u0435\u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D.");
+      });
+    };
+  }
+
   // src/views/page.ts
   var NAMES = { signals: "\u0423\u043B\u043E\u0432\u043A\u0438", purchase: "\u041F\u043E\u0434\u043F\u0438\u0441\u043A\u0430 \u0438 \u043E\u043F\u043B\u0430\u0442\u0430", privacy: "\u041B\u0438\u0447\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435" };
-  var LURES = { devil: [160, 212], popper: [120, 250], wobbler: [150, 242], balance: [250, 150], spoon: [136, 324], spinner: [140, 272], jig: [106, 156], soft: [136, 230], hook: [172, 204] };
+  var LURES = { devil: [160, 212], popper: [120, 250], wobbler: [150, 242], balance: [250, 150], spoon: [136, 324], spinner: [140, 272], jig: [106, 156], soft: [136, 230], sabiki: [120, 276], hook: [172, 204] };
   var tab;
   var mode = "signals";
   var page;
+  var hung = "";
+  var later = 0;
   function hang(found) {
     const box = $("catch"), kinds = /* @__PURE__ */ new Map();
     for (const f of found) {
       const kind = trickOf(f.code)?.kind;
       if (kind) kinds.set(kind, (kinds.get(kind) || 0) + (f.count || 1));
     }
-    const list2 = kinds.size ? [...kinds] : [["hook", 1]], k = Math.min(0.4, (list2.length > 1 ? 212 : 120) / list2.reduce((n, [kind]) => n + LURES[kind][0] + 4, 0)), most = Math.max(...list2.map(([, n]) => n));
-    box.replaceChildren(...list2.map(([kind, n], i) => {
+    const list3 = kinds.size ? [...kinds] : [["hook", 1]], key = list3.join();
+    if (key === hung) return;
+    hung = key;
+    const room = Math.min(212, document.body.clientWidth - 194), k = Math.min(0.4, (list3.length > 1 ? room : 120) / list3.reduce((n, [kind]) => n + LURES[kind][0] + 4, 0)), most = Math.max(...list3.map(([, n]) => n));
+    box.replaceChildren(...list3.map(([kind, n], i) => {
       const [w, h] = LURES[kind], img = el("img");
       img.src = `lures/${kind}.webp`;
       img.alt = "";
@@ -346,267 +548,324 @@
       return rig;
     }));
   }
-  var titles = (list2, found) => list2.map((r) => r[1]).filter((t) => !found.some((f) => f.title === t)).map((t) => t.toLowerCase()).join(", ");
+  function quote(f, pick, hint) {
+    const at = f.phrase ? f.quote.indexOf(f.phrase) : -1, words2 = at < 0 || f.phrase.length > f.quote.length - 3 ? el("span", "", f.quote) : el("span", "part", f.quote.slice(0, at), el("b", "", f.phrase), f.quote.slice(at + f.phrase.length));
+    const b = press("", "quote", () => pick(f));
+    b.title = hint;
+    b.append(words2);
+    if ((f.count || 1) > 1) b.append(el("i", "", "\xD7" + f.count));
+    return el("div", "", b, f.note ? el("p", "note", f.note) : null, f.link ? el("p", "note", outside(f.link, "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442")) : null);
+  }
+  function groups(found, pick, hint) {
+    const map = /* @__PURE__ */ new Map();
+    for (const f of found) map.set(f.title, [...map.get(f.title) || [], f]);
+    return [...map].map(([name, rows]) => el("section", "group", label(name, rows[0].color), el("p", "why", rows[0].reason), ...rows.map((f) => quote(f, pick, hint))));
+  }
+  var count = (n, ...forms) => `${n} ${plural(n, ...forms)}`;
+  function headline(m, n) {
+    if (m === "purchase") return n ? [count(n, "\u0443\u0441\u043B\u043E\u0432\u0438\u0435", "\u0443\u0441\u043B\u043E\u0432\u0438\u044F", "\u0443\u0441\u043B\u043E\u0432\u0438\u0439"), "\u043E\u0431 \u043E\u043F\u043B\u0430\u0442\u0435"] : ["\u041E\u0431 \u043E\u043F\u043B\u0430\u0442\u0435 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442", ""];
+    if (m === "privacy") return n ? [count(n, "\u043F\u0443\u043D\u043A\u0442", "\u043F\u0443\u043D\u043A\u0442\u0430", "\u043F\u0443\u043D\u043A\u0442\u043E\u0432"), "\u043E \u0432\u0430\u0448\u0438\u0445 \u0434\u0430\u043D\u043D\u044B\u0445"] : ["\u041E \u0434\u0430\u043D\u043D\u044B\u0445 \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442", ""];
+    return [n ? count(n, "\u0443\u043B\u043E\u0432\u043A\u0430", "\u0443\u043B\u043E\u0432\u043A\u0438", "\u0443\u043B\u043E\u0432\u043E\u043A") : "\u0423\u043B\u043E\u0432\u043E\u043A \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C", ""];
+  }
+  var EMPTY = {
+    signals: "\u041A\u0440\u044E\u0447\u043E\u043A \u0437\u043D\u0430\u0435\u0442 \u043D\u0435 \u0432\u0441\u0435 \u043F\u0440\u0438\u0451\u043C\u044B \u0438 \u043C\u043E\u0433 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C.",
+    purchase: "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0442\u0430\u0440\u0438\u0444\u044B, \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438\u043B\u0438 \u0434\u043E\u0433\u043E\u0432\u043E\u0440 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+    privacy: "\u041E\u0431\u044B\u0447\u043D\u043E \u043F\u043E\u043B\u0438\u0442\u0438\u043A\u0430 \u043B\u0435\u0436\u0438\u0442 \u0432 \u0441\u0430\u043C\u043E\u043C \u043D\u0438\u0437\u0443 \u0441\u0430\u0439\u0442\u0430. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0435\u0451 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437."
+  };
   function show(r) {
     page = r;
-    const n = r.findings.length, list2 = $("findings"), summary = $("summary"), site = tab?.url?.match(/^https?:\/\/([^/]+)/)?.[1]?.replace(/^www\./, "") || "";
-    list2.replaceChildren();
-    $("page-bar").hidden = !n;
-    button("save-page").textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C";
+    const n = r.findings.length, list3 = $("findings"), site = siteOf(tab?.url), [title, about2] = headline(mode, n);
     hang(mode === "signals" ? r.findings : []);
-    const head = (title, ...rest) => summary.replaceChildren(el("h1", "", title), ...site && !r.skipped ? [el("p", "site", site)] : [], ...rest.map((x) => typeof x === "string" ? el("p", "", x) : x));
-    if (r.skipped) head("\u042D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C", r.skipped);
-    else if (mode === "signals") n ? head(`${plural(n, "\u041D\u0430\u0448\u043B\u0430\u0441\u044C", "\u041D\u0430\u0448\u043B\u0438\u0441\u044C", "\u041D\u0430\u0448\u043B\u043E\u0441\u044C")} ${n} ${plural(n, "\u0443\u043B\u043E\u0432\u043A\u0430", "\u0443\u043B\u043E\u0432\u043A\u0438", "\u0443\u043B\u043E\u0432\u043E\u043A")}`) : head("\u0423\u043B\u043E\u0432\u043E\u043A \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C", "\u041D\u043E \u0441\u0430\u0439\u0442\u0443 \u044D\u0442\u043E \u043D\u0435 \u0433\u0430\u0440\u0430\u043D\u0442\u0438\u044F: \u041A\u0440\u044E\u0447\u043E\u043A \u043C\u043E\u0433 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C.");
-    else if (mode === "purchase") n ? head(`${plural(n, "\u041D\u0430\u0448\u043B\u043E\u0441\u044C", "\u041D\u0430\u0448\u043B\u0438\u0441\u044C", "\u041D\u0430\u0448\u043B\u043E\u0441\u044C")} ${n} ${plural(n, "\u0443\u0441\u043B\u043E\u0432\u0438\u0435", "\u0443\u0441\u043B\u043E\u0432\u0438\u044F", "\u0443\u0441\u043B\u043E\u0432\u0438\u0439")}`) : head("\u0423\u0441\u043B\u043E\u0432\u0438\u0439 \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C", "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0442\u0430\u0440\u0438\u0444\u044B, \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438\u043B\u0438 \u0442\u0435\u043A\u0441\u0442 \u0434\u043E\u0433\u043E\u0432\u043E\u0440\u0430 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
-    else n ? head(`${plural(n, "\u041D\u0430\u0448\u0451\u043B\u0441\u044F", "\u041D\u0430\u0448\u043B\u0438\u0441\u044C", "\u041D\u0430\u0448\u043B\u043E\u0441\u044C")} ${n} ${plural(n, "\u043F\u0443\u043D\u043A\u0442", "\u043F\u0443\u043D\u043A\u0442\u0430", "\u043F\u0443\u043D\u043A\u0442\u043E\u0432")} \u043E \u0432\u0430\u0448\u0438\u0445 \u0434\u0430\u043D\u043D\u044B\u0445`) : head("\u041E \u0434\u0430\u043D\u043D\u044B\u0445 \u0437\u0434\u0435\u0441\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435\u0442", r.policyLinks?.length ? "\u041D\u043E \u043D\u0430\u0448\u043B\u0430\u0441\u044C \u0441\u0441\u044B\u043B\u043A\u0430 \u043D\u0430 \u043F\u043E\u043B\u0438\u0442\u0438\u043A\u0443 \u043A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0435\u0451 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437." : "\u041F\u043E\u0438\u0449\u0438\u0442\u0435 \u0432\u043D\u0438\u0437\u0443 \u0441\u0430\u0439\u0442\u0430 \u043F\u043E\u043B\u0438\u0442\u0438\u043A\u0443 \u043A\u043E\u043D\u0444\u0438\u0434\u0435\u043D\u0446\u0438\u0430\u043B\u044C\u043D\u043E\u0441\u0442\u0438 \u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0435\u0451.");
-    for (const l of r.policyLinks || []) list2.append(el("p", "", outside(l.url, l.title)));
-    const groups = /* @__PURE__ */ new Map();
-    for (const f of r.findings) groups.set(f.title, [...groups.get(f.title) || [], f]);
-    for (const [title, rows] of groups) list2.append(el(
-      "section",
-      "group",
-      label(title, rows[0].color),
-      el("p", "why", rows[0].reason),
-      ...rows.map((f) => {
-        const b = press(f.quote, "quote", () => void jump(f.id));
-        b.title = "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435";
-        if ((f.count || 1) > 1) b.append(el("b", "", "\xD7" + f.count));
-        return b;
-      })
-    ));
-    if (!r.skipped && n && mode !== "signals") {
-      const absent = titles(mode === "purchase" ? purchase : privacy, r.findings);
-      if (absent) list2.append(el("p", "small muted", "\u041D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C: " + absent + ". \u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E, \u044D\u0442\u043E \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435."));
+    const head = (...inside) => $("summary").replaceChildren(...inside.filter((x) => Boolean(x)));
+    if (r.paused) head(el("h1", "", "\u042D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u043F\u0440\u043E\u043F\u0443\u0441\u043A\u0430\u0435\u043C"), el("p", "", `\u0412\u044B \u043F\u0440\u043E\u0441\u0438\u043B\u0438 \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C ${site}.`), press("\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C \u0441\u043D\u043E\u0432\u0430", "primary", () => void skip(site, false).then(() => scan())));
+    else if (r.skipped) head(el("h1", "", "\u042D\u0442\u0443 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C"), el("p", "", r.skipped));
+    else head(el("h1", "", title), site ? el("p", "site", [about2, "\u043D\u0430 " + site].filter(Boolean).join(" ")) : null, n ? null : el("p", "", EMPTY[mode]));
+    $("modes").hidden = Boolean(r.skipped);
+    for (const x of document.querySelectorAll("#modes input")) {
+      x.checked = x.value === mode;
+      x.nextElementSibling.textContent = r.counts?.[x.value] ? String(r.counts[x.value]) : "";
     }
-    for (const w of r.warnings || []) list2.append(el("p", "small muted", w));
-    $("modes").replaceChildren(...Object.keys(NAMES).filter((m) => m !== mode).map((m) => press(NAMES[m], "secondary", () => void scan(m))));
+    const absent = mode === "signals" || new Set(r.findings.map((f) => f.title)).size < 3 ? "" : (mode === "purchase" ? purchase : privacy).map((x) => x[1]).filter((t) => !r.findings.some((f) => f.title === t)).map((t) => t.toLowerCase()).join(", ");
+    list3.replaceChildren(
+      ...groups(r.findings, (f) => void jump(f), "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435"),
+      ...absent && !r.skipped ? [el("p", "small muted", "\u041D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C: " + absent + ". \u0412\u043E\u0437\u043C\u043E\u0436\u043D\u043E, \u044D\u0442\u043E \u043D\u0430 \u0434\u0440\u0443\u0433\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435.")] : [],
+      ...(r.warnings || []).map((w) => el("p", "small muted", w)),
+      ...n ? [saver("link", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u044E", () => add(NAMES[mode], tab?.title || r.url, r, { page: tab?.url || r.url }))] : []
+    );
+    const pause = $("skip");
+    pause.hidden = !site || Boolean(r.skipped) || !current().auto;
+    pause.textContent = "\u041D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C " + site;
+  }
+  var topic = (t = tab) => {
+    const s = `${t?.title || ""} ${t?.url || ""}`;
+    return /политик\S*\s+(?:конфиденц|обработк|приватн|в\s+отнош)|персональн\S*\s+данн|privacy/i.test(s) ? "privacy" : /оферт|пользовательск\S*\s+соглашен|договор|тариф|подписк|oferta|terms|pricing/i.test(s) ? "purchase" : "signals";
+  };
+  async function begin() {
+    await scan("signals");
+    const about2 = topic();
+    if (about2 !== "signals" && page && !page.findings.length && page.counts?.[about2]) await scan(about2);
   }
   async function scan(next = mode, highlight = input("marks").checked) {
     mode = next;
     status("");
+    clearTimeout(later);
     if (tab?.id === void 0) {
       show({ url: "", findings: [], mode, skipped: "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0430\u0439\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437." });
       return;
     }
+    const id = tab.id;
+    let r;
     try {
-      show(await ask({ type: "START_SCAN", tabId: tab.id, mode, highlight }));
+      r = await ask({ type: "START_SCAN", tabId: id, mode, highlight });
     } catch (e) {
-      show({ url: "", findings: [], mode, skipped: e instanceof Error ? e.message : "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." });
+      r = { url: "", findings: [], mode, skipped: e instanceof Error ? e.message : "\u041E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438 \u043F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." };
     }
+    if (tab?.id !== id) return;
+    show(r);
+    if (r.findings.some((f) => f.code === "K6")) later = window.setTimeout(() => void refresh(), 4500);
   }
-  async function jump(id) {
+  async function refresh() {
     if (tab?.id === void 0) return;
+    const r = await ask({ type: "GET_LAST", tabId: tab.id }).catch(() => void 0);
+    if (r && !r.skipped && r.mode === mode && JSON.stringify(r.findings) !== JSON.stringify(page?.findings)) show({ ...r, counts: { ...page?.counts, ...r.counts } });
+  }
+  async function jump(f) {
+    if (tab?.id === void 0) return;
+    const go = (id) => ask({ type: "JUMP", tabId: tab.id, id });
     try {
       if (!input("marks").checked) {
         input("marks").checked = true;
+        await save({ highlight: true });
         await scan(mode, true);
       }
-      const r = await ask({ type: "JUMP", tabId: tab.id, id });
+      const now2 = () => page?.findings.find((x) => x.code === f.code && x.quote === f.quote);
+      let r = await go(now2()?.id || f.id);
+      if (!r?.ok && !r?.lost) {
+        await scan(mode, true);
+        const again = now2();
+        if (again) r = await go(again.id);
+      }
+      if (r?.lost) {
+        status("\u0421\u044E\u0434\u0430 \u043D\u0435 \u0434\u043E\u043B\u0438\u0441\u0442\u0430\u0442\u044C: \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0432\u0441\u0451 \u0432\u0440\u0435\u043C\u044F \u0434\u043E\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044F." + (f.link ? " \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442 \u0438\u0437 \u0441\u043F\u0438\u0441\u043A\u0430." : ""));
+        $("status").scrollIntoView({ block: "nearest" });
+        return;
+      }
       if (!r?.ok) {
-        await scan(mode, true);
-        status("\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u0430\u0441\u044C, \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u043B\u0438 \u0435\u0451 \u0435\u0449\u0451 \u0440\u0430\u0437.");
+        if (f.link) void extensionApi.tabs.create({ url: f.link, openerTabId: tab.id });
+        else status("\u042D\u0442\u043E\u0433\u043E \u043C\u0435\u0441\u0442\u0430 \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 \u0443\u0436\u0435 \u043D\u0435\u0442.");
+        return;
       }
+      if (r.box && r.width && !document.body.classList.contains("side") && r.box.right > r.width - 430 && r.box.top < 620) close();
     } catch {
-      status("\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0437\u0430\u043A\u0440\u044B\u0442\u0430 \u0438\u043B\u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u043B\u0430\u0441\u044C. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043E\u043A\u043D\u043E \u041A\u0440\u044E\u0447\u043A\u0430 \u0435\u0449\u0451 \u0440\u0430\u0437.", true);
+      status("\u0421\u0442\u0440\u0430\u043D\u0438\u0446\u0430 \u0437\u0430\u043A\u0440\u044B\u043B\u0430\u0441\u044C \u0438\u043B\u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u043B\u0430\u0441\u044C. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u043E\u043A\u043D\u043E \u041A\u0440\u044E\u0447\u043A\u0430 \u0435\u0449\u0451 \u0440\u0430\u0437.", true);
     }
   }
-  function setupPage(current2, highlight, start2) {
-    tab = current2;
-    input("marks").checked = highlight;
+  function watch(next) {
+    tab = next;
+    void begin();
+  }
+  function setupPage(now2, start2) {
+    tab = now2;
     input("marks").onchange = () => {
-      if (input("marks").checked) void scan(mode, true);
-      else if (tab?.id !== void 0) void ask({ type: "CLEAR", tabId: tab.id }).catch(() => {
-      });
+      const on = input("marks").checked;
+      void save({ highlight: on }).then(() => scan(mode, on));
     };
-    button("save-page").onclick = () => void busy("save-page", async () => {
-      if (page?.findings.length) {
-        await add(NAMES[mode], tab?.title?.slice(0, 120) || page.url, page);
-        button("save-page").textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E";
-      }
-    });
-    if (start2) void scan("signals", highlight);
+    for (const x of document.querySelectorAll("#modes input")) x.onchange = () => void scan(x.value);
+    $("skip").onclick = () => void skip(siteOf(tab?.url), true).then(() => scan());
+    if (start2) void begin();
   }
 
   // ../shared/attention.ts
-  var LEVELS = [0.22, 0.45, 0.7];
-  var LINE = [13, 92, 116];
-  var TINT = [64, 190, 214];
-  function field(map, w, h) {
-    const small = document.createElement("canvas"), k = Math.min(1, 150 / map.naturalWidth);
-    small.width = Math.max(8, Math.round(map.naturalWidth * k));
-    small.height = Math.max(8, Math.round(map.naturalHeight * k));
-    const s = small.getContext("2d", { willReadFrequently: true });
-    s.imageSmoothingQuality = "high";
-    s.filter = "blur(4px)";
-    s.drawImage(map, 0, 0, small.width, small.height);
-    const data = s.getImageData(0, 0, small.width, small.height).data, sw = small.width, sh = small.height, z = new Float32Array(sw * sh);
-    for (let i = 0; i < z.length; i++) z[i] = Math.min(1, (data[i * 4 + 3] / 175) ** (1 / 0.65));
-    const at = (x, y) => z[Math.max(0, Math.min(sh - 1, y)) * sw + Math.max(0, Math.min(sw - 1, x))], soft = (t) => t * t * (3 - 2 * t);
-    return (x, y) => {
-      const u = (x + 0.5) / w * sw - 0.5, v = (y + 0.5) / h * sh - 0.5, i = Math.floor(u), j = Math.floor(v), a = soft(u - i), b = soft(v - j);
-      return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+  var ON_LIGHT = [[0, 255, 240, 170, 0], [0.12, 255, 236, 140, 0.1], [0.34, 255, 212, 70, 0.6], [0.56, 255, 156, 40, 0.76], [0.78, 240, 82, 26, 0.86], [1, 196, 10, 36, 0.9]];
+  var ON_DARK = [[0, 255, 200, 60, 0], [0.12, 255, 200, 60, 0.05], [0.34, 255, 186, 50, 0.27], [0.56, 255, 140, 40, 0.52], [0.78, 255, 92, 40, 0.8], [1, 255, 62, 56, 0.98]];
+  var HEAT_SCALE = "linear-gradient(90deg,#fff3c4,#ffdf83 28%,#ffb163 52%,#f36c43 76%,#ca2239)";
+  var mix = (a, b, t) => a + (b - a) * t;
+  var smooth = (t) => {
+    const x = Math.max(0, Math.min(1, t));
+    return x * x * (3 - 2 * x);
+  };
+  function ramp(stops) {
+    const out = new Float32Array(256 * 4);
+    for (let i = 0; i < 256; i++) {
+      const z = i / 255, n = Math.max(1, stops.findIndex((s) => s[0] >= z)), a = stops[n - 1], b = stops[n], t = (z - a[0]) / (b[0] - a[0]), power = mix(a[4], b[4], t);
+      for (let c = 0; c < 3; c++) out[i * 4 + c] = mix(a[c + 1], b[c + 1], t) / 255;
+      out[i * 4 + 3] = power;
+    }
+    return out;
+  }
+  function grid(image, wide, high, cells, blur, read) {
+    const w = Math.max(8, Math.min(cells, wide)), h = Math.max(8, Math.round(high * w / wide)), c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.filter = `blur(${blur}px)`;
+    ctx.drawImage(image, 0, 0, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data, v = new Float32Array(w * h);
+    for (let i = 0; i < v.length; i++) v[i] = read(px, i * 4);
+    return { w, h, v };
+  }
+  function smoother({ w, h, v }, width, height) {
+    const line = new Float32Array(w), row2 = new Float32Array(width), left = new Uint16Array(width), right = new Uint16Array(width), part = new Float32Array(width), inside = (i, n) => Math.max(0, Math.min(n - 1, i));
+    for (let x = 0; x < width; x++) {
+      const p = (x + 0.5) / width * w - 0.5, i = Math.floor(p);
+      left[x] = inside(i, w);
+      right[x] = inside(i + 1, w);
+      part[x] = smooth(p - i);
+    }
+    return (y) => {
+      const q = (y + 0.5) / height * h - 0.5, j = Math.floor(q), b = smooth(q - j), up = inside(j, h) * w, down = inside(j + 1, h) * w;
+      for (let i = 0; i < w; i++) line[i] = mix(v[up + i], v[down + i], b);
+      for (let x = 0; x < width; x++) row2[x] = mix(line[left[x]], line[right[x]], part[x]);
+      return row2;
     };
   }
-  function attentionMap(map, width, height) {
-    const w = Math.min(1100, width), h = Math.round(height * w / width), out = document.createElement("canvas");
+  function byShare(g) {
+    const bins = new Float64Array(1024);
+    let top = 0, all = 0;
+    for (const x of g.v) top = Math.max(top, x);
+    if (!top) return g;
+    for (const x of g.v) {
+      bins[Math.min(1023, Math.floor(x / top * 1023))] += x;
+      all += x;
+    }
+    for (let i = 1; i < 1024; i++) bins[i] += bins[i - 1];
+    return { ...g, v: g.v.map((x) => bins[Math.min(1023, Math.floor(x / top * 1023))] / all) };
+  }
+  function heatPicture(shot, map, limit = 2400) {
+    const w = Math.min(limit, shot.naturalWidth), h = Math.round(shot.naturalHeight * w / shot.naturalWidth), out = document.createElement("canvas");
     out.width = w;
     out.height = h;
-    const ctx = out.getContext("2d"), image = ctx.createImageData(w, h), px = image.data, read = field(map, w, h), z = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) z[y * w + x] = read(x, y);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x, v = z[i], slope = Math.hypot(z[i + (x < w - 1 ? 1 : 0)] - v, z[i + (y < h - 1 ? w : 0)] - v) + 1e-5;
-      let band = 0, line = 0;
-      for (const l of LEVELS) {
-        if (v >= l) band++;
-        const d = Math.abs(v - l) / slope;
-        if (d < 1.3) line = Math.max(line, Math.min(1, 1.6 - d));
+    const ctx = out.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(shot, 0, 0, w, h);
+    const picture = ctx.getImageData(0, 0, w, h), px = picture.data, gray = (p, i) => (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) / 255;
+    const heat = smoother(byShare(grid(map, map.naturalWidth, map.naturalHeight, 160, 2.5, (p, i) => (p[i + 3] / 175) ** (1 / 0.65))), w, h), around = smoother(grid(out, w, h, 120, 2, gray), w, h);
+    const light2 = ramp(ON_LIGHT), dark = ramp(ON_DARK);
+    for (let y = 0, i = 0; y < h; y++) {
+      const hot = heat(y), near = around(y);
+      for (let x = 0; x < w; x++, i += 4) {
+        const base2 = gray(px, i), n = Math.round(hot[x] * 255) * 4, day = smooth((near[x] - 0.28) / 0.3), a = light2[n + 3], b = dark[n + 3];
+        for (let c = 0; c < 3; c++) px[i + c] = 255 * (day * base2 * (1 - a + a * light2[n + c]) + (1 - day) * (1 - (1 - base2) * (1 - b * dark[n + c])));
       }
-      const tone = band / LEVELS.length * 0.34, a = line * 0.6 + tone * (1 - line * 0.6), o = i * 4;
-      for (let c = 0; c < 3; c++) px[o + c] = (LINE[c] * line * 0.6 + TINT[c] * tone * (1 - line * 0.6)) / (a || 1);
-      px[o + 3] = a * 255;
     }
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(picture, 0, 0);
     return out;
   }
 
-  // src/views/shot.ts
-  var colorOf = (b) => trickOf(b.techniques[0]?.code)?.color || "#e4e4e8";
-  function marked(text, list2) {
-    const out = el("span"), cues = list2.flatMap((t) => t.evidence.map((e) => ({ ...e, color: trickOf(t.code)?.color || "" }))).sort((a, b) => a.start - b.start);
-    let at = 0;
-    for (const c of cues) {
-      if (c.start < at || c.end > text.length || c.end <= c.start) continue;
-      const m = el("mark", "", text.slice(c.start, c.end));
-      m.style.setProperty("--c", c.color);
-      out.append(text.slice(at, c.start), m);
-      at = c.end;
-    }
-    out.append(text.slice(at));
-    return out;
-  }
-  var ScanView = class {
-    constructor(root, scan2, image, save2) {
-      this.root = root;
-      this.scan = scan2;
-      this.image = image;
-      this.save = save2;
-    }
-    render() {
-      const { root, scan: scan2 } = this, found = scan2.blocks.filter((b) => b.techniques.length).sort((a, b) => b.contribution - a.contribution), rest = scan2.blocks.filter((b) => !b.techniques.length), n = found.length;
-      const picture = el("img");
-      picture.src = this.image;
-      picture.alt = "\u0421\u043D\u0438\u043C\u043E\u043A \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B";
-      const frame = el("div", "shot-wrap", picture), rows = /* @__PURE__ */ new Map(), frames = /* @__PURE__ */ new Map();
-      const choose = (id) => {
-        for (const [key, b] of frames) b.setAttribute("aria-pressed", String(key === id));
-        for (const [key, row] of rows) row.classList.toggle("open", key === id && !row.classList.contains("open"));
-      };
-      found.forEach((b, i) => {
-        const [x, y, r, d] = b.bbox, mark = press("", "frame scan-marker", () => {
-          choose(b.id);
-          rows.get(b.id)?.scrollIntoView({ block: "nearest" });
-        });
-        mark.setAttribute("aria-label", `${i + 1}. ${b.text.slice(0, 100)}`);
-        mark.setAttribute("aria-pressed", "false");
-        mark.style.cssText = `--c:${colorOf(b)};left:${x / scan2.width * 100}%;top:${y / scan2.height * 100}%;width:${(r - x) / scan2.width * 100}%;height:${(d - y) / scan2.height * 100}%`;
-        mark.append(el("b", "", String(i + 1)));
-        frame.append(mark);
-        frames.set(b.id, mark);
-        const names = b.techniques.map((t) => trickOf(t.code)?.name || t.name).join(", "), number = el("b", "number", String(i + 1));
-        number.style.setProperty("--c", colorOf(b));
-        const line = press("", "row-button", () => choose(b.id));
-        line.append(number, el("span", "", marked(b.text.slice(0, 220), b.techniques), el("small", "", names)));
-        rows.set(b.id, el("section", "found", line, el("div", "more", ...b.techniques.map((t) => {
-          const known = trickOf(t.code);
-          return el("p", "", (known?.why || t.explanation) + " " + (known?.advice || t.advice));
-        }))));
-      });
-      const eyes = el("input");
-      eyes.type = "checkbox";
-      let map;
-      eyes.onchange = () => {
-        if (!eyes.checked) {
-          map?.remove();
-          return;
-        }
-        if (map) {
-          frame.append(map);
-          return;
-        }
-        const source2 = new Image();
-        source2.onload = () => {
-          map = attentionMap(source2, scan2.width, scan2.height);
-          map.className = "eyes";
-          if (eyes.checked) frame.append(map);
-        };
-        source2.src = scan2.heatmap;
-      };
-      const saved = press("\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C", "secondary", () => {
-        const { heatmap, ...result } = scan2;
-        void this.save(result).then(() => {
-          saved.textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E";
-        }).catch((e) => status(String(e), true));
-      });
-      root.replaceChildren(
-        el("h1", "", n ? `${n} ${plural(n, "\u0443\u043B\u043E\u0432\u043A\u0430", "\u0443\u043B\u043E\u0432\u043A\u0438", "\u0443\u043B\u043E\u0432\u043E\u043A")} \u043D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435` : "\u0423\u043B\u043E\u0432\u043E\u043A \u043D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435 \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C"),
-        n ? el("p", "small muted", `\u0418\u043D\u0434\u0435\u043A\u0441 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u044F ${dec(scan2.awmi)} \u0438\u0437 1. \u0427\u0435\u043C \u043E\u043D \u0432\u044B\u0448\u0435, \u0442\u0435\u043C \u0441\u0438\u043B\u044C\u043D\u0435\u0435 \u0443\u043B\u043E\u0432\u043A\u0438 \u0431\u0440\u043E\u0441\u0430\u044E\u0442\u0441\u044F \u0432 \u0433\u043B\u0430\u0437\u0430.`) : el("p", "", "\u041D\u043E \u0441\u0430\u0439\u0442\u0443 \u044D\u0442\u043E \u043D\u0435 \u0433\u0430\u0440\u0430\u043D\u0442\u0438\u044F: \u041A\u0440\u044E\u0447\u043E\u043A \u043C\u043E\u0433 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C."),
-        frame,
-        el("label", "switch", eyes, el("span", "", "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C, \u043A\u0443\u0434\u0430 \u0443\u043F\u0430\u0434\u0451\u0442 \u0432\u0437\u0433\u043B\u044F\u0434")),
-        ...rows.values(),
-        ...rest.length ? [el("details", "", el("summary", "", `\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u043E\u0439 \u0442\u0435\u043A\u0441\u0442 \u043D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435 (${rest.length})`), ...rest.map((b) => el("p", "small", b.text)))] : [],
-        el("div", "bar", saved, press("\u0421\u043D\u044F\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437", "secondary", () => button("capture").click()))
-      );
-    }
-  };
-  function setupShot(tabId2, allowServer2) {
-    button("capture").onclick = () => void busy("capture", async () => {
-      await allowServer2();
-      if (tabId2 === void 0) throw Error("\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0430\u0439\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
-      const go = button("capture"), was = go.textContent;
-      go.textContent = "\u0427\u0438\u0442\u0430\u044E \u0441\u043D\u0438\u043C\u043E\u043A\u2026";
-      $("shot-result").replaceChildren();
-      $("shot-intro").hidden = false;
-      try {
-        const r = await ask({ type: "CAPTURE", tabId: tabId2 });
-        new ScanView($("shot-result"), r.scan, r.image, async (result) => {
-          await add("\u0421\u043D\u0438\u043C\u043E\u043A \u044D\u043A\u0440\u0430\u043D\u0430", "\u0421\u043D\u0438\u043C\u043E\u043A \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B", result);
-        }).render();
-        $("shot-intro").hidden = true;
-      } finally {
-        go.textContent = was;
+  // ../shared/report.ts
+  var FACE = '"Geologica Variable",Geologica,"Segoe UI",Arial,sans-serif';
+  var WIDE = 1400;
+  var PAD = 60;
+  var INK = "#f3f2ef";
+  var SUB = "#a5a5ac";
+  var DARK = "#141416";
+  var font = (weight, size) => `${weight} ${size}px ${FACE}`;
+  function wrap(c, text, width, most) {
+    const out = [];
+    let line = "";
+    for (const word of text.split(/\s+/)) {
+      const next = line ? line + " " + word : word;
+      if (!line || c.measureText(next).width <= width) {
+        line = next;
+        continue;
       }
+      if (out.length === most - 1) {
+        out.push(line + "\u2026");
+        return out;
+      }
+      out.push(line);
+      line = word;
+    }
+    return [...out, line];
+  }
+  async function reportPicture(shot, scan2, where = "") {
+    await Promise.all([document.fonts.load(font(500, 48), "\u041A\u0443"), document.fonts.load(font(400, 28), "\u041A\u0443")]).catch(() => {
     });
+    const found = scan2.blocks.filter((b) => b.techniques.length).sort((a, b) => b.contribution - a.contribution), n = found.length;
+    const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), inner = WIDE - PAD * 2;
+    const k = Math.min(inner / scan2.width, 1500 / scan2.height), w = Math.round(scan2.width * k), h = Math.round(scan2.height * k), left = PAD + Math.round((inner - w) / 2), top = PAD + 150;
+    c.font = font(400, 30);
+    const rows = found.slice(0, 12).map((b) => ({ b, text: wrap(c, b.text.replace(/\s+/g, " ").slice(0, 300), inner - 70, 3) }));
+    canvas.width = WIDE;
+    canvas.height = top + h + 56 + rows.reduce((sum, r) => sum + r.text.length * 42 + 58, 0) + (n > 12 ? 50 : 0) + 96;
+    c.fillStyle = DARK;
+    c.fillRect(0, 0, WIDE, canvas.height);
+    c.textBaseline = "alphabetic";
+    c.fillStyle = INK;
+    c.font = font(500, 52);
+    c.fillText((n ? `${n} ${plural(n, "\u0443\u043B\u043E\u0432\u043A\u0430", "\u0443\u043B\u043E\u0432\u043A\u0438", "\u0443\u043B\u043E\u0432\u043E\u043A")}` : "\u0423\u043B\u043E\u0432\u043E\u043A \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C") + (where ? " " + where : ""), PAD, PAD + 50, inner);
+    c.fillStyle = SUB;
+    c.font = font(400, 28);
+    c.fillText(n ? `\u0417\u0430\u0431\u0438\u0440\u0430\u044E\u0442 ${pct(found.reduce((sum, b) => sum + b.attention, 0))} \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F. \u0418\u043D\u0434\u0435\u043A\u0441 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u044F ${scan2.awmi.toFixed(2).replace(".", ",")} \u0438\u0437 1.` : "\u041A\u0440\u044E\u0447\u043E\u043A \u0437\u043D\u0430\u0435\u0442 \u043D\u0435 \u0432\u0441\u0435 \u043F\u0440\u0438\u0451\u043C\u044B \u0438 \u043C\u043E\u0433 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C.", PAD, PAD + 100, inner);
+    c.save();
+    c.beginPath();
+    c.roundRect(left, top, w, h, 16);
+    c.clip();
+    c.drawImage(shot, left, top, w, h);
+    c.restore();
+    const number = (x, y2, i, color) => {
+      c.fillStyle = DARK;
+      c.beginPath();
+      c.arc(x, y2, 21, 0, 7);
+      c.fill();
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y2, 19, 0, 7);
+      c.fill();
+      c.fillStyle = DARK;
+      c.font = font(600, 21);
+      c.textAlign = "center";
+      c.fillText(String(i + 1), x, y2 + 7.5);
+      c.textAlign = "left";
+    };
+    const colorOf2 = (code) => trickOf(code || "")?.color || "#e4e4e8";
+    found.forEach((b) => {
+      const [x, y2, r, d] = b.bbox, box = [left + x * k - 7, top + y2 * k - 7, (r - x) * k + 14, (d - y2) * k + 14];
+      c.lineWidth = 8;
+      c.strokeStyle = "rgb(20 20 22/.55)";
+      c.beginPath();
+      c.roundRect(...box, 9);
+      c.stroke();
+      c.lineWidth = 5;
+      c.strokeStyle = colorOf2(b.techniques[0].code);
+      c.beginPath();
+      c.roundRect(...box, 9);
+      c.stroke();
+    });
+    found.forEach((b, i) => number(Math.max(left + 22, left + b.bbox[0] * k - 8), Math.max(top + 22, top + b.bbox[1] * k - 8), i, colorOf2(b.techniques[0].code)));
+    let y = top + h + 76;
+    rows.forEach(({ b, text }, i) => {
+      number(PAD + 20, y - 10, i, colorOf2(b.techniques[0].code));
+      c.fillStyle = INK;
+      c.font = font(400, 30);
+      for (const line of text) {
+        c.fillText(line, PAD + 64, y);
+        y += 42;
+      }
+      c.fillStyle = SUB;
+      c.font = font(400, 25);
+      c.fillText(b.techniques.map((t) => trickOf(t.code)?.name || t.name).join(", "), PAD + 64, y - 4);
+      y += 58;
+    });
+    c.fillStyle = SUB;
+    c.font = font(400, 25);
+    if (n > 12) {
+      c.fillText(`\u0418 \u0435\u0449\u0451 ${n - 12}`, PAD + 64, y);
+      y += 50;
+    }
+    c.fillText(`\u041F\u0440\u043E\u0432\u0435\u0440\u0435\u043D\u043E \u041A\u0440\u044E\u0447\u043A\u043E\u043C ${new Date(scan2.completedAt || Date.now()).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" \u0433.", "")}. \u041E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043E\u0434\u043D\u043E\u043C\u0443 \u0441\u043D\u0438\u043C\u043A\u0443, \u043F\u0440\u0430\u0432\u0434\u0438\u0432\u043E\u0441\u0442\u044C \u0441\u043B\u043E\u0432 \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u043B\u0430\u0441\u044C.`, PAD, canvas.height - PAD, inner);
+    return new Promise((ok, no) => canvas.toBlob((b) => b ? ok(b) : no(Error("\u041A\u0430\u0440\u0442\u0438\u043D\u043A\u0430 \u043D\u0435 \u043F\u043E\u043B\u0443\u0447\u0438\u043B\u0430\u0441\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")), "image/png"));
   }
-
-  // ../shared/facts.ts
-  var VERDICTS = { supported: "\u0420\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u044D\u0442\u043E \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043B\u0438", contradicted: "\u0420\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u044D\u0442\u043E \u043E\u043F\u0440\u043E\u0432\u0435\u0440\u0433\u043B\u0438", partially_supported: "\u041F\u0440\u0430\u0432\u0434\u0430, \u043D\u043E \u043D\u0435 \u0432\u0441\u044F", unverified: "\u0413\u043E\u0442\u043E\u0432\u043E\u0433\u043E \u043E\u0442\u0432\u0435\u0442\u0430 \u043D\u0435\u0442" };
-  var FACT_MODES = { verify: "\u041F\u0440\u0430\u0432\u0434\u0430 \u043B\u0438 \u044D\u0442\u043E", search: "\u0427\u0442\u043E \u043E\u0431 \u044D\u0442\u043E\u043C \u043F\u0438\u0448\u0443\u0442", compare: "\u0414\u0432\u0430 \u0442\u0435\u043A\u0441\u0442\u0430", advertising: "\u041E\u0431\u0435\u0449\u0430\u043D\u0438\u0435 \u0438\u0437 \u0440\u0435\u043A\u043B\u0430\u043C\u044B" };
-  function factTitle(r) {
-    if (r.mode === "compare") return "\u0427\u0435\u043C \u043E\u0442\u043B\u0438\u0447\u0430\u044E\u0442\u0441\u044F \u0442\u0435\u043A\u0441\u0442\u044B";
-    if (r.mode === "advertising") return "\u0427\u0442\u043E \u0441\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0443 \u043F\u0440\u043E\u0434\u0430\u0432\u0446\u0430";
-    if (r.verdict !== "unverified") return VERDICTS[r.verdict] || r.verdict;
-    if (!r.sources.length) return "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C";
-    return r.sources.some((s) => s.review) ? "\u041F\u043E\u0445\u043E\u0436\u0435\u0435 \u0443\u0436\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u043B\u0438" : "\u0412\u043E\u0442 \u0447\u0442\u043E \u043E\u0431 \u044D\u0442\u043E\u043C \u0438\u0437\u0432\u0435\u0441\u0442\u043D\u043E";
+  function saveFile(data, name) {
+    const a = document.createElement("a"), url = URL.createObjectURL(data);
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
   }
-  var said = (s) => ({ title: s.russian?.title || s.title || s.url, text: s.russian?.text || s.snippet, claim: s.russian?.text || s.review?.claim || "", rating: s.russian?.rating || s.review?.rating || "", quotes: s.russian ? [] : (s.fragments || []).filter((q) => q !== s.snippet) });
-  var TONGUE = { en: "\u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u0441 \u0430\u043D\u0433\u043B\u0438\u0439\u0441\u043A\u043E\u0433\u043E", es: "\u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u0441 \u0438\u0441\u043F\u0430\u043D\u0441\u043A\u043E\u0433\u043E" };
-  function translated(r) {
-    const list2 = Object.values(r.phrases || {});
-    return list2.length ? `\u0417\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C \u0438\u0441\u043A\u0430\u043B\u0438 \u0442\u0430\u043A: ${list2.map((x) => `\xAB${x}\xBB`).join(", ")}. \u041F\u0435\u0440\u0435\u0432\u0435\u043B\u0430 \u043D\u0435\u0439\u0440\u043E\u0441\u0435\u0442\u044C, \u043E\u043D\u0430 \u043C\u043E\u0436\u0435\u0442 \u043E\u0448\u0438\u0431\u0438\u0442\u044C\u0441\u044F.` : "";
-  }
-  function byline(s) {
-    const at = s.date && /^\d{4}-\d\d-\d\d/.test(s.date) ? (/* @__PURE__ */ new Date(s.date.slice(0, 10) + "T12:00")).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" \u0433.", "") : s.date;
-    return [s.author || (s.provider === "Google Fact Check Tools" ? "" : s.provider), s.language ? TONGUE[s.language] : "", at].filter(Boolean).join(", ");
-  }
-  function silent(r) {
-    const names = r.provider_errors.map((x) => x === "Google Fact Check Tools" ? "Google Fact Check" : x);
-    return names.length ? `\u041D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B\u0438: ${names.join(", ")}. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443.` : "";
-  }
-  var PROMISES = [
-    ["\u0427\u0438\u0441\u043B\u043E\u0432\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0427\u0438\u0441\u043B\u0430", "\xAB\u043D\u0430 50% \u044D\u0444\u0444\u0435\u043A\u0442\u0438\u0432\u043D\u0435\u0435\xBB"],
-    ["\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F", "\xAB\u043B\u0443\u0447\u0448\u0435 \u0434\u0440\u0443\u0433\u0438\u0445\xBB"],
-    ["\u0410\u0431\u0441\u043E\u043B\u044E\u0442\u043D\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0413\u0430\u0440\u0430\u043D\u0442\u0438\u0438", "\xAB\u0432\u0441\u0435\u0433\u0434\u0430\xBB, \xAB\u0433\u0430\u0440\u0430\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\xBB"]
-  ];
+  var fileDate = (date) => (date ? new Date(date) : /* @__PURE__ */ new Date()).toLocaleDateString("sv-SE");
 
   // ../shared/network.ts
   async function fetchWithTimeout(input2, init = {}, timeoutMs = 45e3) {
@@ -625,11 +884,11 @@
     async request(path, body, raw = false) {
       const stored = await extensionApi.storage.local.get("settings");
       const settings2 = { ...defaults, ...stored.settings };
-      const base = normalizeApiBase(settings2.apiBase || BASE);
-      if (browserFamily() === "safari" || base !== BASE && base !== "http://localhost:8000") {
-        if (!await extensionApi.permissions.contains({ origins: [permissionPattern(base)] })) throw Error("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440 \u041A\u0440\u044E\u0447\u043A\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F.");
+      const base2 = normalizeApiBase(settings2.apiBase || BASE);
+      if (browserFamily() === "safari" || base2 !== BASE && base2 !== "http://localhost:8000") {
+        if (!await extensionApi.permissions.contains({ origins: [permissionPattern(base2)] })) throw Error("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043F\u0443\u0441\u043A\u0430\u0435\u0442 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u043D\u0430 \u0441\u0435\u0440\u0432\u0435\u0440 \u041A\u0440\u044E\u0447\u043A\u0430. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F.");
       }
-      const response = await fetchWithTimeout(base + "/api/v1/" + path, { method: "POST", headers: { "Content-Type": raw ? "image/png" : "application/json" }, body: raw ? body : JSON.stringify(body) }, path === "check" ? 95e3 : 45e3).catch(() => {
+      const response = await fetchWithTimeout(base2 + "/api/v1/" + path, { method: "POST", headers: { "Content-Type": raw ? "image/png" : "application/json" }, body: raw ? body : JSON.stringify(body) }, path === "check" ? 95e3 : 45e3).catch(() => {
         throw Error("\u0421\u0435\u0440\u0432\u0435\u0440 \u041A\u0440\u044E\u0447\u043A\u0430 \u043D\u0435 \u043E\u0442\u0432\u0435\u0447\u0430\u0435\u0442. \u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 \u0441\u0430\u043C\u043E\u0439 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442 \u0438 \u0431\u0435\u0437 \u043D\u0435\u0433\u043E.");
       });
       const data = await response.json().catch(() => ({ detail: "\u0421\u0435\u0440\u0432\u0435\u0440 \u043E\u0442\u0432\u0435\u0442\u0438\u043B \u043D\u0435\u043F\u043E\u043D\u044F\u0442\u043D\u043E. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437." }));
@@ -638,208 +897,359 @@
     }
   };
 
+  // src/views/shot.ts
+  var colorOf = (b) => trickOf(b.techniques[0]?.code)?.color || "#e4e4e8";
+  var namesOf = (b) => b.techniques.map((t) => trickOf(t.code)?.name || t.name).join(", ");
+  var load = (src) => new Promise((ok, no) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => no(Error("\u041A\u0430\u0440\u0442\u0438\u043D\u043A\u0430 \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u043B\u0430\u0441\u044C. \u0421\u043D\u0438\u043C\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0435\u0449\u0451 \u0440\u0430\u0437."));
+    i.src = src;
+  });
+  function marked(text, list3) {
+    const out = el("span"), cues = list3.flatMap((t) => t.evidence.map((e) => ({ ...e, color: trickOf(t.code)?.color || "" }))).sort((a, b) => a.start - b.start);
+    let at = 0;
+    for (const c of cues) {
+      if (c.start < at || c.end > text.length || c.end <= c.start) continue;
+      const m = el("mark", "", text.slice(c.start, c.end));
+      m.style.setProperty("--c", c.color);
+      out.append(text.slice(at, c.start), m);
+      at = c.end;
+    }
+    out.append(text.slice(at));
+    return out;
+  }
+  function tools(map, full) {
+    const bar = el("i", "heat-scale"), slide = el("input");
+    bar.style.background = HEAT_SCALE;
+    slide.type = "range";
+    slide.min = "0";
+    slide.max = "100";
+    slide.value = "100";
+    slide.setAttribute("aria-label", "\u041D\u0430\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0432\u0438\u0434\u043D\u0430 \u043A\u0430\u0440\u0442\u0430");
+    const fill = () => {
+      map.style.opacity = String(Number(slide.value) / 100);
+      slide.style.setProperty("--v", slide.value + "%");
+    };
+    slide.oninput = fill;
+    fill();
+    return el("div", "shot-tools", el("span", "scale", el("span", "", "\u041F\u043E\u0441\u043C\u043E\u0442\u0440\u044F\u0442 \u043F\u043E\u0437\u0436\u0435"), bar, el("span", "", "\u0441\u0440\u0430\u0437\u0443")), el("label", "range", el("span", "", "\u041A\u0430\u0440\u0442\u0430"), slide), full);
+  }
+  var ScanView = class {
+    constructor(root, shot, more = {}) {
+      this.root = root;
+      this.shot = shot;
+      this.more = more;
+    }
+    async render() {
+      const { root } = this, { scan: scan2, image, view } = this.shot, { actions = [], site = "", tabId: tabId2 } = this.more, found = scan2.blocks.filter((b) => b.techniques.length).sort((a, b) => b.contribution - a.contribution), rest = scan2.blocks.filter((b) => !b.techniques.length).sort((a, b) => b.attention - a.attention), n = found.length;
+      const [picture, heat] = await Promise.all([load(image), load(scan2.heatmap)]), map = heatPicture(picture, heat);
+      picture.alt = "\u0421\u043D\u0438\u043C\u043E\u043A \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B";
+      map.className = "eyes";
+      map.setAttribute("role", "img");
+      map.setAttribute("aria-label", "\u041A\u0430\u0440\u0442\u0430 \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F: \u0447\u0435\u043C \u043A\u0440\u0430\u0441\u043D\u0435\u0435 \u043C\u0435\u0441\u0442\u043E, \u0442\u0435\u043C \u0440\u0430\u043D\u044C\u0448\u0435 \u0442\u0443\u0434\u0430 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u044F\u0442");
+      const frame = el("div", "shot-wrap", picture, map), rows = /* @__PURE__ */ new Map(), frames = /* @__PURE__ */ new Map();
+      frame.style.setProperty("--ratio", String(scan2.width / scan2.height));
+      const choose = (id) => {
+        for (const [key, b] of frames) b.setAttribute("aria-pressed", String(key === id));
+        for (const [key, row2] of rows) row2.classList.toggle("open", key === id && !row2.classList.contains("open"));
+      };
+      found.forEach((b, i) => {
+        const [x, y, r, d] = b.bbox, mark = press("", "frame scan-marker", () => {
+          choose(b.id);
+          rows.get(b.id)?.scrollIntoView({ block: "nearest" });
+        });
+        mark.setAttribute("aria-label", `${i + 1}. ${b.text.slice(0, 100)}`);
+        mark.setAttribute("aria-pressed", "false");
+        mark.style.cssText = `--c:${colorOf(b)};left:${x / scan2.width * 100}%;top:${y / scan2.height * 100}%;width:${(r - x) / scan2.width * 100}%;height:${(d - y) / scan2.height * 100}%`;
+        mark.append(el("b", "", String(i + 1)));
+        frame.append(mark);
+        frames.set(b.id, mark);
+        const number = el("b", "number", String(i + 1));
+        number.style.setProperty("--c", colorOf(b));
+        const line = press("", "row-button", () => choose(b.id));
+        line.append(number, el("span", "", marked(b.text.slice(0, 220), b.techniques), el("small", "", `${namesOf(b)}, ${pct(b.attention)} \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F`)));
+        rows.set(b.id, el("section", "found", line, el("div", "more", ...b.techniques.map((t) => {
+          const known = trickOf(t.code);
+          return el("p", "", `${known?.why || t.explanation} ${known?.advice || t.advice} ${certainty(t)}`);
+        }))));
+      });
+      const full = view && tabId2 !== void 0 ? press("\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435", "primary", (b) => void busy(b, async () => {
+        const shown = { ...view, image: map.toDataURL("image/jpeg", 0.88), hooks: found.map((b2) => ({ name: `${namesOf(b2)}, ${pct(b2.attention)} \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F`, color: colorOf(b2), box: [b2.bbox[0] / scan2.width, b2.bbox[1] / scan2.height, b2.bbox[2] / scan2.width, b2.bbox[3] / scan2.height] })) };
+        await ask({ type: "SHOW_MAP", tabId: tabId2, view: shown });
+        if (!document.body.classList.contains("side")) close();
+      })) : null;
+      const download = press("\u0421\u043A\u0430\u0447\u0430\u0442\u044C", "secondary", (b) => void busy(b, async () => saveFile(await reportPicture(picture, scan2, site && "\u043D\u0430 " + site), `kruchok-${fileDate(scan2.completedAt)}.png`)));
+      root.replaceChildren(
+        el("div", "shot-head", el("h1", "", n ? `${n} ${plural(n, "\u0443\u043B\u043E\u0432\u043A\u0430", "\u0443\u043B\u043E\u0432\u043A\u0438", "\u0443\u043B\u043E\u0432\u043E\u043A")} \u043D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435` : "\u041D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435 \u0443\u043B\u043E\u0432\u043E\u043A \u043D\u0435\u0442"), ...actions, download),
+        frame,
+        tools(map, full),
+        n ? el("p", "", `\u0423\u043B\u043E\u0432\u043A\u0438 \u0437\u0430\u0431\u0438\u0440\u0430\u044E\u0442 ${pct(found.reduce((sum, b) => sum + b.attention, 0))} \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F. \u0418\u043D\u0434\u0435\u043A\u0441 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u044F ${dec(scan2.awmi)} \u0438\u0437 1.` + (n > 3 ? " \u041F\u0435\u0440\u0432\u044B\u0435 \u0442\u0440\u0438 \u0434\u0435\u0439\u0441\u0442\u0432\u0443\u044E\u0442 \u0441\u0438\u043B\u044C\u043D\u0435\u0435 \u0432\u0441\u0435\u0433\u043E." : "")) : el("p", "", "\u041A\u0440\u044E\u0447\u043E\u043A \u0437\u043D\u0430\u0435\u0442 \u043D\u0435 \u0432\u0441\u0435 \u043F\u0440\u0438\u0451\u043C\u044B \u0438 \u043C\u043E\u0433 \u0447\u0442\u043E-\u0442\u043E \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C."),
+        ...n ? [el("div", "finds", ...rows.values())] : [],
+        ...rest.length ? [el("details", "", el("summary", "", `\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u043E\u0439 \u0442\u0435\u043A\u0441\u0442 \u043D\u0430 \u0441\u043D\u0438\u043C\u043A\u0435 (${rest.length})`), el("p", "small muted", "\u0421\u043F\u0440\u0430\u0432\u0430 \u0434\u043E\u043B\u044F \u0432\u043D\u0438\u043C\u0430\u043D\u0438\u044F."), ...rest.map((b) => el("p", "small line", el("span", "", b.text), el("span", "", pct(b.attention)))))] : [],
+        el("p", "small muted", "\u042D\u0442\u043E \u043E\u0446\u0435\u043D\u043A\u0430 \u043F\u043E \u043E\u0434\u043D\u043E\u043C\u0443 \u0441\u043D\u0438\u043C\u043A\u0443. \u041F\u0440\u0430\u0432\u0434\u0430 \u043B\u0438 \u0442\u043E, \u0447\u0442\u043E \u043D\u0430 \u043D\u0451\u043C \u043D\u0430\u043F\u0438\u0441\u0430\u043D\u043E, \u041A\u0440\u044E\u0447\u043E\u043A \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u043B.")
+      );
+    }
+  };
+  function setupShot(tabId2, allowServer2, tabNow) {
+    const take = () => busy("capture", async () => {
+      await allowServer2();
+      const tab2 = await tabNow(), id = tab2?.id ?? tabId2;
+      if (id === void 0) throw Error("\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0430\u0439\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
+      const wait = $("shot-wait"), intro = $("shot-intro");
+      try {
+        const { image, view } = await ask({ type: "CAPTURE", tabId: id });
+        const hook = el("img"), picture = el("img");
+        hook.src = "lures/hook.webp";
+        hook.width = 62;
+        hook.height = 74;
+        hook.alt = "";
+        picture.src = image;
+        picture.alt = "";
+        $("shot-result").replaceChildren();
+        intro.hidden = true;
+        wait.hidden = false;
+        wait.replaceChildren(el("span", "rig", el("i"), hook, picture), el("p", "", "\u0427\u0438\u0442\u0430\u044E \u043D\u0430\u0434\u043F\u0438\u0441\u0438\u2026"));
+        const scan2 = await new ApiClient().request("analyze", await (await fetch(image)).blob(), true), r = { scan: scan2, image, view }, { heatmap, ...plain2 } = scan2;
+        await new ScanView($("shot-result"), r, { tabId: id, site: siteOf(tab2?.url), actions: [
+          press("\u0421\u043D\u044F\u0442\u044C \u0435\u0449\u0451 \u0440\u0430\u0437", "secondary", () => void take()),
+          saver("secondary", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C", () => add("\u0421\u043D\u0438\u043C\u043E\u043A \u044D\u043A\u0440\u0430\u043D\u0430", tab2?.title || "\u0421\u043D\u0438\u043C\u043E\u043A \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B", plain2, { page: tab2?.url, shot: r.image, map: heatmap }))
+        ] }).render();
+      } catch (e) {
+        intro.hidden = false;
+        throw e;
+      } finally {
+        wait.hidden = true;
+        wait.replaceChildren();
+      }
+    });
+    button("capture").onclick = () => void take();
+  }
+
+  // ../shared/facts.ts
+  var VERDICTS = { supported: "\u0420\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u044D\u0442\u043E \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043B\u0438", contradicted: "\u0420\u0435\u0434\u0430\u043A\u0446\u0438\u0438 \u044D\u0442\u043E \u043E\u043F\u0440\u043E\u0432\u0435\u0440\u0433\u043B\u0438", partially_supported: "\u041F\u0440\u0430\u0432\u0434\u0430, \u043D\u043E \u043D\u0435 \u0432\u0441\u044F", unverified: "\u0413\u043E\u0442\u043E\u0432\u043E\u0433\u043E \u043E\u0442\u0432\u0435\u0442\u0430 \u043D\u0435\u0442" };
+  var FACT_MODES = { verify: "\u041F\u0440\u0430\u0432\u0434\u0430 \u043B\u0438 \u044D\u0442\u043E", search: "\u0427\u0442\u043E \u043E\u0431 \u044D\u0442\u043E\u043C \u043F\u0438\u0448\u0443\u0442", compare: "\u0414\u0432\u0430 \u0442\u0435\u043A\u0441\u0442\u0430", advertising: "\u041E\u0431\u0435\u0449\u0430\u043D\u0438\u0435 \u0438\u0437 \u0440\u0435\u043A\u043B\u0430\u043C\u044B" };
+  function factTitle(r) {
+    if (r.mode === "compare") return "\u0427\u0435\u043C \u043E\u0442\u043B\u0438\u0447\u0430\u044E\u0442\u0441\u044F \u0442\u0435\u043A\u0441\u0442\u044B";
+    if (r.mode === "advertising") return "\u0427\u0442\u043E \u0441\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0443 \u043F\u0440\u043E\u0434\u0430\u0432\u0446\u0430";
+    if (r.verdict !== "unverified") return VERDICTS[r.verdict] || r.verdict;
+    if (!r.sources.length) return "\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C";
+    return r.sources.some((s) => s.review) ? "\u041F\u043E\u0445\u043E\u0436\u0435\u0435 \u0443\u0436\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u043B\u0438" : "\u0412\u043E\u0442 \u0447\u0442\u043E \u043E\u0431 \u044D\u0442\u043E\u043C \u0438\u0437\u0432\u0435\u0441\u0442\u043D\u043E";
+  }
+  var said = (s) => ({ title: s.russian?.title || s.title || s.url, text: s.russian?.text || s.snippet, claim: s.russian?.text || s.review?.claim || "", rating: s.russian?.rating || s.review?.rating || "", quotes: s.russian ? [] : (s.fragments || []).filter((q) => q !== s.snippet) });
+  var TONGUE = { en: "\u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u0441 \u0430\u043D\u0433\u043B\u0438\u0439\u0441\u043A\u043E\u0433\u043E", es: "\u043F\u0435\u0440\u0435\u0432\u043E\u0434 \u0441 \u0438\u0441\u043F\u0430\u043D\u0441\u043A\u043E\u0433\u043E" };
+  function translated(r) {
+    const list3 = Object.values(r.phrases || {});
+    return list3.length ? `\u0417\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C \u0438\u0441\u043A\u0430\u043B\u0438 \u0442\u0430\u043A: ${list3.map((x) => `\xAB${x}\xBB`).join(", ")}. \u041F\u0435\u0440\u0435\u0432\u0435\u043B\u0430 \u043D\u0435\u0439\u0440\u043E\u0441\u0435\u0442\u044C, \u043E\u043D\u0430 \u043C\u043E\u0436\u0435\u0442 \u043E\u0448\u0438\u0431\u0438\u0442\u044C\u0441\u044F.` : "";
+  }
+  function byline(s) {
+    const at = s.date && /^\d{4}-\d\d-\d\d/.test(s.date) ? (/* @__PURE__ */ new Date(s.date.slice(0, 10) + "T12:00")).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" \u0433.", "") : s.date;
+    return [s.author || (s.provider === "Google Fact Check Tools" ? "" : s.provider), s.language ? TONGUE[s.language] : "", at].filter(Boolean).join(", ");
+  }
+  function silent(r) {
+    const names = r.provider_errors.map((x) => x === "Google Fact Check Tools" ? "Google Fact Check" : x);
+    return names.length ? `\u041D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B\u0438: ${names.join(", ")}. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443.` : "";
+  }
+  var PROMISES = [
+    ["\u0427\u0438\u0441\u043B\u043E\u0432\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0427\u0438\u0441\u043B\u0430", "\xAB\u043D\u0430 50% \u044D\u0444\u0444\u0435\u043A\u0442\u0438\u0432\u043D\u0435\u0435\xBB"],
+    ["\u0421\u0440\u0430\u0432\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u044F", "\xAB\u043B\u0443\u0447\u0448\u0435 \u0434\u0440\u0443\u0433\u0438\u0445\xBB"],
+    ["\u0410\u0431\u0441\u043E\u043B\u044E\u0442\u043D\u043E\u0435 \u043E\u0431\u0435\u0449\u0430\u043D\u0438\u0435", "\u0413\u0430\u0440\u0430\u043D\u0442\u0438\u0438", "\xAB\u0432\u0441\u0435\u0433\u0434\u0430\xBB, \xAB\u0433\u0430\u0440\u0430\u043D\u0442\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u043E\xBB"]
+  ];
+
   // src/views/fact.ts
-  var fact;
   var origin = {};
   var tabId;
   function setClaim(text, from = {}) {
     area("claim").value = text;
     origin = from;
+    $("fact-result").replaceChildren();
   }
   function source(s) {
-    const about = byline(s), t = said(s);
+    const about2 = byline(s), t = said(s);
     return el(
       "section",
       "item",
       el("p", "title", outside(s.url, t.title)),
-      about ? el("p", "small muted", about) : null,
+      about2 ? el("p", "small muted", about2) : null,
       s.review ? el("p", "quote-text", t.claim) : t.text ? el("p", "", t.text) : null,
       s.review ? el("p", "small", `${s.review.publisher || "\u0420\u0435\u0434\u0430\u043A\u0446\u0438\u044F"}: ${t.rating}. ${s.review.match === "exact" ? "\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u043B\u0438 \u0440\u043E\u0432\u043D\u043E \u044D\u0442\u043E \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435." : "\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u043B\u0438 \u043F\u043E\u0445\u043E\u0436\u0435\u0435 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435."}`) : null,
       ...t.quotes.map((q) => el("p", "quote-text", q))
     );
   }
-  function render(r) {
-    fact = r;
-    const box = $("fact-result"), ads = r.advertising_review || [];
-    button("save-fact").hidden = !r.sources.length && !ads.length;
-    button("save-fact").textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C";
-    box.replaceChildren(el("h2", "", factTitle(r)), el("p", "", r.explanation));
-    for (const kind of new Set(ads.map((a) => a.kind))) {
-      const same = ads.filter((a) => a.kind === kind), name = PROMISES.find((p) => p[0] === kind)?.[1];
-      box.append(el("section", "item", name ? el("p", "title", name) : null, name ? el("p", "quote-text", [...new Set(same.map((a) => a.quote))].join(", ")) : null, el("p", "", `${same[0].question} ${same[0].requirements}`)));
-    }
-    const quiet = silent(r);
-    if (quiet) box.append(el("p", "small error", quiet));
-    if (r.translation_error) box.append(el("p", "small error", "\u0417\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C \u043F\u043E\u0438\u0441\u043A\u0430\u0442\u044C \u043D\u0435 \u0432\u044B\u0448\u043B\u043E. " + r.translation_error));
-    const how = translated(r);
-    if (how) box.append(el("p", "small muted", how));
-    r.sources.forEach((s) => box.append(source(s)));
+  function answer(r) {
+    const ads = r.advertising_review || [], quiet = silent(r), how = translated(r);
+    return [
+      el("h2", "", factTitle(r)),
+      el("p", "", r.explanation),
+      ...[...new Set(ads.map((a) => a.kind))].map((kind) => {
+        const same = ads.filter((a) => a.kind === kind), name = PROMISES.find((p) => p[0] === kind)?.[1];
+        return el("section", "item", name ? el("p", "title", name) : null, name ? el("p", "quote-text", [...new Set(same.map((a) => a.quote))].join(", ")) : null, el("p", "", `${same[0].question} ${same[0].requirements}`));
+      }),
+      ...quiet ? [el("p", "small error", quiet)] : [],
+      ...r.translation_error ? [el("p", "small error", "\u0417\u0430 \u0440\u0443\u0431\u0435\u0436\u043E\u043C \u043F\u043E\u0438\u0441\u043A\u0430\u0442\u044C \u043D\u0435 \u0432\u044B\u0448\u043B\u043E. " + r.translation_error)] : [],
+      ...how ? [el("p", "small muted", how)] : [],
+      ...r.sources.map(source)
+    ];
   }
   function setupFact(tab2, allowServer2) {
     tabId = tab2;
+    const box = $("fact-result");
     button("read-selection").onclick = () => void busy("read-selection", async () => {
       if (tabId === void 0) throw Error("\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0430\u0439\u0442 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.");
       const r = await ask({ type: "READ_SELECTED_TEXT", tabId });
       setClaim(r.text, r.origin);
-      fact = void 0;
-      button("save-fact").hidden = true;
-      $("fact-result").replaceChildren();
     });
-    const run = (id, mode2, wait) => {
+    const run2 = (id, mode2, wait) => {
       const go = button(id), name = go.textContent;
       go.onclick = () => void busy(id, async () => {
         await allowServer2();
         const claim = area("claim").value.trim();
         if (!claim) throw Error("\u0412\u043F\u0438\u0448\u0438\u0442\u0435 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u0435, \u043A\u043E\u0442\u043E\u0440\u043E\u0435 \u043D\u0443\u0436\u043D\u043E \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C.");
-        fact = void 0;
-        button("save-fact").hidden = true;
-        $("fact-result").replaceChildren();
+        box.replaceChildren();
         const abroad = mode2 === "verify" && $("abroad").checked;
         go.textContent = abroad ? "\u0418\u0449\u0443 \u0438 \u043F\u0435\u0440\u0435\u0432\u043E\u0436\u0443\u2026" : wait;
         const data = { claim, mode: mode2, allow_search: mode2 === "verify", allow_source_read: false, abroad, sources: [], origin };
         try {
-          render(abroad ? await new ApiClient().request("check", data) : await ask({ type: "CHECK", data }));
+          const r = abroad ? await new ApiClient().request("check", data) : await ask({ type: "CHECK", data });
+          box.replaceChildren(...answer(r));
+          if (r.sources.length || r.advertising_review?.length) box.append(saver("secondary", "\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C", () => add(FACT_MODES[r.mode] || r.mode, claim, r, { input: claim })));
         } finally {
           go.textContent = name;
         }
       });
     };
-    run("check", "verify", "\u0418\u0449\u0443\u2026");
-    run("check-ad", "advertising", "\u0420\u0430\u0437\u0431\u0438\u0440\u0430\u044E\u2026");
+    run2("check", "verify", "\u0418\u0449\u0443\u2026");
+    run2("check-ad", "advertising", "\u0420\u0430\u0437\u0431\u0438\u0440\u0430\u044E\u2026");
     area("claim").onkeydown = (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         button("check").click();
       }
     };
-    button("save-fact").onclick = () => void busy("save-fact", async () => {
-      if (fact) {
-        await add(FACT_MODES[fact.mode] || fact.mode, fact.claim || area("claim").value, fact);
-        button("save-fact").textContent = "\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E";
-      }
-    });
   }
 
   // src/views/history.ts
-  function outcome(result) {
-    const r = result || {}, names = (list2) => [...new Set(list2)].join(", ").toLowerCase();
-    if (r.findings) return `\u041D\u0430\u0448\u043B\u043E\u0441\u044C: ${names(r.findings.map((f) => f.title))}.`;
-    if (typeof r.awmi === "number") {
-      const list2 = (r.blocks || []).flatMap((b) => b.techniques.map((t) => trickOf(t.code)?.name || t.name));
-      return (list2.length ? `\u041D\u0430\u0448\u043B\u043E\u0441\u044C: ${names(list2)}. ` : "\u0423\u043B\u043E\u0432\u043E\u043A \u043D\u0435 \u043D\u0430\u0448\u043B\u043E\u0441\u044C. ") + `\u0418\u043D\u0434\u0435\u043A\u0441 \u0434\u0430\u0432\u043B\u0435\u043D\u0438\u044F ${dec(r.awmi)} \u0438\u0437 1.`;
-    }
-    if (r.mode === "verify" && r.verdict) return (VERDICTS[r.verdict] || r.verdict) + ".";
-    return r.sources ? `${r.sources.length} ${plural(r.sources.length, "\u0441\u0442\u0430\u0442\u044C\u044F", "\u0441\u0442\u0430\u0442\u044C\u0438", "\u0441\u0442\u0430\u0442\u0435\u0439")}.` : "";
+  var pageOf = (e) => e.page || e.result.url || "";
+  function about(e) {
+    const kind = kindOf(e), site = siteOf(pageOf(e)), r = e.result;
+    const end = kind === "shot" ? headline("signals", r.blocks.filter((b) => b.techniques.length).length)[0] : kind === "page" ? headline(r.mode, r.findings.length).filter(Boolean).join(" ") : kind === "verify" ? factTitle(r) : "";
+    return [kind === "shot" ? "\u0421\u043D\u0438\u043C\u043E\u043A" : kind === "page" ? "" : FACT_MODES[r.mode] || e.mode, site, clock(e.date), end.toLowerCase()].filter(Boolean).join(", ");
+  }
+  function thumb(id) {
+    const box = el("span", "thumb");
+    void getPicture(id).then((p) => {
+      if (!p) return;
+      const img = el("img");
+      img.alt = "";
+      img.onload = () => URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(p.shot);
+      box.append(img);
+    }).catch(() => {
+    });
+    return box;
+  }
+  function row(e) {
+    const open2 = press("", "entry", () => void one(e)), names = [...new Set((e.result.blocks || []).flatMap((b) => b.techniques).map((t) => trickOf(t.code)?.name || t.name))];
+    open2.append(...e.picture ? [thumb(e.id)] : [], el("span", "", el("strong", "", e.title || names.join(", ")), el("small", "", about(e))));
+    const off = press("\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "link", () => void remove(e.id).then(renderHistory));
+    off.setAttribute("aria-label", "\u0423\u0434\u0430\u043B\u0438\u0442\u044C: " + e.title);
+    return el("div", "entry-row", open2, off);
   }
   async function renderHistory() {
-    const rows = await list(), box = $("history-list");
-    button("clear-history").hidden = !rows.length;
-    if (!rows.length) {
-      box.replaceChildren(el("p", "", "\u041F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0447\u0442\u043E-\u043D\u0438\u0431\u0443\u0434\u044C \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C\xBB."));
-      return;
+    const rows = await list2(), box = $("history-list"), days = /* @__PURE__ */ new Map();
+    for (const e of rows) {
+      const day = dayOf(e.date);
+      days.set(day, [...days.get(day) || [], e]);
     }
-    box.replaceChildren(...rows.map((r) => el(
-      "section",
-      "item",
-      el("p", "title", r.title),
-      el("p", "small muted", `${r.mode}, ${new Date(r.date).toLocaleString("ru-RU", { dateStyle: "long", timeStyle: "short" })}`),
-      el("p", "", outcome(r.result)),
-      ...r.links.map((u) => el("p", "small", outside(u, u.replace(/^https?:\/\//, "").slice(0, 60)))),
-      press("\u0423\u0434\u0430\u043B\u0438\u0442\u044C", "link", () => void remove(r.id).then(renderHistory))
-    )));
+    $("history-one").replaceChildren();
+    $("history-all").hidden = false;
+    button("clear-history").hidden = !rows.length;
+    box.replaceChildren(...rows.length ? [...days].map(([day, list3]) => el("section", "", el("h2", "", day), ...list3.map(row))) : [el("p", "", "\u041F\u043E\u043A\u0430 \u043F\u0443\u0441\u0442\u043E. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443 \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \xAB\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0432 \u0438\u0441\u0442\u043E\u0440\u0438\u044E\xBB.")]);
+  }
+  async function one(e) {
+    const box = $("history-one"), kind = kindOf(e), url = pageOf(e), back = press("\u0412\u0441\u044F \u0438\u0441\u0442\u043E\u0440\u0438\u044F", "link back", () => void renderHistory());
+    const go = url ? press("\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443", "primary", () => openPage(url)) : null, facts = el("p", "site", about(e)), put = (...x) => {
+      $("history-all").hidden = true;
+      box.replaceChildren(...x.filter((n) => Boolean(n)));
+      scrollTo(0, 0);
+    };
+    if (kind === "shot") {
+      const kept = e.picture ? await getPicture(e.id).catch(() => void 0) : void 0, scan2 = e.result, found = scan2.blocks.filter((b) => b.techniques.length);
+      if (!kept) {
+        put(back, el("h1", "", e.title), facts, go, el("p", "muted", "\u0421\u043D\u0438\u043C\u043A\u0430 \u0443 \u044D\u0442\u043E\u0439 \u0437\u0430\u043F\u0438\u0441\u0438 \u043D\u0435\u0442, \u043E\u0441\u0442\u0430\u043B\u0438\u0441\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u043D\u0430\u0434\u043F\u0438\u0441\u0438."), ...found.map((b) => el("section", "item", el("p", "", b.text), el("p", "small muted", b.techniques.map((t) => trickOf(t.code)?.name || t.name).join(", ")))));
+        return;
+      }
+      const root = el("div"), link = URL.createObjectURL(kept.shot);
+      put(back, root);
+      await new ScanView(root, { scan: { ...scan2, heatmap: kept.map }, image: link }, { site: siteOf(url), actions: go ? [go] : [] }).render();
+      URL.revokeObjectURL(link);
+    } else if (kind === "page") put(back, el("h1", "", e.title), facts, go, ...groups(e.result.findings, (f) => openPage(url, f.phrase || f.quote), "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u044D\u0442\u043E \u043C\u0435\u0441\u0442\u043E \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435"));
+    else put(back, el("h1", "", e.input || e.subject), facts, ...answer(e.result));
   }
   function setupHistory() {
     button("clear-history").onclick = () => void busy("clear-history", async () => {
-      if (confirm("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0432\u0441\u044E \u0438\u0441\u0442\u043E\u0440\u0438\u044E?")) {
+      if (confirm("\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0432\u0441\u044E \u0438\u0441\u0442\u043E\u0440\u0438\u044E \u0432\u043C\u0435\u0441\u0442\u0435 \u0441\u043E \u0441\u043D\u0438\u043C\u043A\u0430\u043C\u0438?")) {
         await clear();
         await renderHistory();
       }
     });
   }
 
-  // src/views/settings.ts
-  var EVERYWHERE = { origins: ["http://*/*", "https://*/*"] };
-  var settings = { ...defaults };
-  var allowed = true;
-  var current = () => settings;
-  var save = async (next) => {
-    settings = { ...settings, ...next };
-    await extensionApi.storage.local.set({ settings });
-  };
-  var check = async () => {
-    try {
-      allowed = await extensionApi.permissions.contains({ origins: [permissionPattern(settings.apiBase)] });
-    } catch {
-      allowed = true;
-    }
-  };
-  async function allowServer() {
-    if (allowed) return;
-    allowed = await extensionApi.permissions.request({ origins: [permissionPattern(settings.apiBase)] });
-    if (!allowed) throw Error("\u0411\u0435\u0437 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u0441\u0435\u0440\u0432\u0435\u0440\u0443 \u041A\u0440\u044E\u0447\u043A\u0430 \u044D\u0442\u043E \u043D\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438 \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F.");
-  }
-  async function setupSettings() {
-    const stored = (await extensionApi.storage.local.get("settings")).settings;
-    settings = { ...defaults, ...stored };
-    await check();
-    const auto = input("auto"), highlight = input("highlight"), address = input("api-base"), site = $("open-web");
-    const refresh = () => {
-      auto.checked = settings.auto;
-      highlight.checked = settings.highlight;
-      address.value = settings.apiBase;
-      site.href = settings.apiBase + "/";
-    };
-    refresh();
-    highlight.onchange = () => void save({ highlight: highlight.checked });
-    auto.onchange = () => {
-      if (auto.checked) void extensionApi.permissions.request(EVERYWHERE).then(async (ok) => {
-        auto.checked = ok;
-        await save({ auto: ok });
-        status(ok ? "" : "\u0411\u0435\u0437 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u044F \u0447\u0438\u0442\u0430\u0442\u044C \u0441\u0430\u0439\u0442\u044B \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0442\u044C \u0438\u0445 \u0437\u0430\u0440\u0430\u043D\u0435\u0435 \u043D\u0435 \u043F\u043E\u043B\u0443\u0447\u0438\u0442\u0441\u044F.", !ok);
-      }).catch(() => {
-        auto.checked = false;
-        status("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u0434\u0430\u043B \u0437\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043D\u0438\u0435. \u0412\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \u0434\u043E\u0441\u0442\u0443\u043F \u043A\u043E \u0432\u0441\u0435\u043C \u0441\u0430\u0439\u0442\u0430\u043C \u0432 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0439.", true);
-      });
-      else void (async () => {
-        await save({ auto: false });
-        await ask({ type: "STOP_AUTO" }).catch(() => {
-        });
-        await extensionApi.permissions.remove(EVERYWHERE).catch(() => {
-        });
-      })();
-    };
-    button("save-settings").onclick = () => {
-      let base;
-      try {
-        base = normalizeApiBase(address.value.trim() || defaults.apiBase);
-      } catch (e) {
-        status(e.message, true);
-        return;
-      }
-      void busy("save-settings", async () => {
-        if (!await extensionApi.permissions.request({ origins: [permissionPattern(base)] })) throw Error("\u0411\u0435\u0437 \u0434\u043E\u0441\u0442\u0443\u043F\u0430 \u043A \u044D\u0442\u043E\u043C\u0443 \u0430\u0434\u0440\u0435\u0441\u0443 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043D\u0438\u0435 \u0441 \u043D\u0438\u043C \u0440\u0430\u0431\u043E\u0442\u0430\u0442\u044C \u043D\u0435 \u0441\u043C\u043E\u0436\u0435\u0442.");
-        await save({ apiBase: base });
-        allowed = true;
-        refresh();
-        status("\u0410\u0434\u0440\u0435\u0441 \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D.");
-      });
-    };
-  }
-
   // src/popup.ts
+  var query = new URLSearchParams(location.search);
+  var place = query.get("panel") || "";
+  var now = async () => (await extensionApi.tabs.query({ active: true, currentWindow: true }))[0];
   function open(name) {
-    for (const b of document.querySelectorAll("[data-tab]")) if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
-    else b.removeAttribute("aria-current");
+    const line = $("here");
+    let on = null;
+    for (const b of document.querySelectorAll("[data-tab]")) if (b.dataset.tab === name) {
+      b.setAttribute("aria-current", "page");
+      if (b.closest("nav")) on = b;
+    } else b.removeAttribute("aria-current");
     for (const s of document.querySelectorAll("main>section")) s.hidden = s.id !== name;
+    line.style.left = (on?.offsetLeft || 0) + "px";
+    line.style.width = (on?.offsetWidth || 0) + "px";
+    document.body.dataset.tab = name;
+    scrollTo(0, 0);
     status("");
     if (name === "history") void renderHistory();
   }
+  function sideButton(tab2) {
+    const api = extensionApi, b = button("aside"), side = typeof api.sidePanel?.open === "function" ? () => api.sidePanel.open({ windowId: tab2.windowId }) : api.sidebarAction ? () => api.sidebarAction.open() : null;
+    b.hidden = Boolean(place) || !side || tab2?.windowId === void 0;
+    if (side) b.onclick = () => {
+      void side().then(() => close(), () => status("\u0411\u0440\u0430\u0443\u0437\u0435\u0440 \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u043B \u043F\u0430\u043D\u0435\u043B\u044C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.", true));
+    };
+  }
+  function follow() {
+    let last = "";
+    const look = async () => {
+      const tab2 = await now(), key = tab2?.id + " " + tab2?.url;
+      if (tab2?.status === "complete" && key !== last) {
+        last = key;
+        watch(tab2);
+      }
+    };
+    extensionApi.tabs.onActivated.addListener(() => void look());
+    extensionApi.tabs.onUpdated.addListener((_id, change) => {
+      if (change.status === "complete" || change.url) void look();
+    });
+    extensionApi.runtime.onMessage.addListener((m, sender) => {
+      if (m?.type === "PAGE_UPDATE") void now().then((tab2) => {
+        if (tab2?.id !== void 0 && tab2.id === sender.tab?.id) void refresh();
+      });
+    });
+    return (tab2) => {
+      last = tab2?.id + " " + tab2?.url;
+    };
+  }
   async function start() {
-    const query = new URLSearchParams(location.search), fromMenu = query.get("mode") === "fact";
-    document.body.classList.toggle("panel", query.has("panel"));
+    const fromMenu = query.get("mode") === "fact";
+    document.body.classList.toggle("panel", place === "1");
+    document.body.classList.toggle("side", place === "side");
     for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => open(b.dataset.tab);
     open(fromMenu ? "fact" : "page");
-    const [tab2] = await extensionApi.tabs.query({ active: true, currentWindow: true });
+    const tab2 = await now();
     await setupSettings();
     let source2 = tab2?.id;
     if (fromMenu) {
@@ -849,10 +1259,19 @@
         source2 = picked.tabId ?? source2;
       } else status("\u0412\u044B\u0434\u0435\u043B\u0435\u043D\u043D\u044B\u0439 \u0442\u0435\u043A\u0441\u0442 \u0443\u0436\u0435 \u0437\u0430\u0431\u044B\u0442: \u043E\u043D \u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F \u0434\u0432\u0435 \u043C\u0438\u043D\u0443\u0442\u044B. \u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0435\u0433\u043E \u0435\u0449\u0451 \u0440\u0430\u0437.", true);
     }
-    setupPage(tab2, current().highlight, !fromMenu);
-    setupShot(source2, allowServer);
+    sideButton(tab2);
+    if (place === "side") follow()(tab2);
+    setupPage(tab2, !fromMenu);
+    setupShot(source2, allowServer, async () => place === "1" ? void 0 : now());
     setupFact(source2, allowServer);
     setupHistory();
   }
+  void document.fonts?.ready.then(() => {
+    const on = document.querySelector("nav [aria-current]");
+    if (on) {
+      $("here").style.left = on.offsetLeft + "px";
+      $("here").style.width = on.offsetWidth + "px";
+    }
+  });
   void start().catch((e) => status(e instanceof Error ? e.message : "\u041E\u043A\u043D\u043E \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u043B\u043E\u0441\u044C. \u0417\u0430\u043A\u0440\u043E\u0439\u0442\u0435 \u0435\u0433\u043E \u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043A\u0440\u044E\u0447\u043E\u043A \u0435\u0449\u0451 \u0440\u0430\u0437.", true));
 })();

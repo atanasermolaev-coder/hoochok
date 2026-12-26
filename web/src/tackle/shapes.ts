@@ -4,7 +4,7 @@
  * Материалы: 0 чеканная пластина, 1 сталь, 2 крашеный корпус, 3 чёрный лак, 4 белый лак, 5 силикон, 6 свинец.
  * coat(p) раскрашивает материалы 0, 2 и 5: цвет в точке p и доля фольги под краской.
  */
-export type Kind="devil"|"popper"|"wobbler"|"balance"|"spoon"|"spinner"|"jig"|"soft"|"hook"|"sinker"|"trap";
+export type Kind="devil"|"popper"|"wobbler"|"balance"|"spoon"|"spinner"|"jig"|"soft"|"sabiki"|"hook"|"sinker"|"trap";
 type Shape={
  /** Размер кадра в единицах формы: ширина и высота от кольца вниз. */
  frame:[number,number];
@@ -121,6 +121,18 @@ vec2 map(vec3 p){
  b=smin(b,ell(f,vec3(.26,.06,.17)),.1);
  d=U(d,vec2(b,5.));
  return U(d,vec2(inner(p),1.));}`,coat:`vec4 coat(vec3 p){vec3 c=mix(vec3(.5,.36,.98),vec3(.78,.62,1.),smoothstep(-.9,.5,p.y));return vec4(c,.3);}`},
+ sabiki:{frame:[1.2,2.76],rest:.3,hue:.35,map:`
+vec2 map(vec3 p){
+ vec2 d=vec2(min(${RING},seg(p,vec3(0.,.92,0.),vec3(0.,-1.22,0.),.014)),1.);
+ for(int i=0;i<4;i++){
+  vec3 q=p-vec3(0.,.62-.43*float(i),0.);if(mod(float(i),2.)>.5)q.x=-q.x;
+  d=U(d,vec2(length(q)-.036,1.));
+  d=U(d,vec2(tap(q,vec3(0.),vec3(.25,-.07,0.),.014,.012),1.));
+  vec3 h=q-vec3(.25,-.09,0.);
+  d=U(d,vec2(ell(h-vec3(0.,-.04,0.),vec3(.072,.1,.072)),2.));
+  d=U(d,vec2(jhook(h,.29,.09,.016),1.));
+ }
+ return U(d,vec2(ell(p-vec3(0.,-1.41,0.),vec3(.125,.22,.125)),6.));}`,coat:`vec4 coat(vec3 p){return vec4(mix(vec3(.1,.62,.72),vec3(.45,.95,1.),smoothstep(-.06,.06,fract((p.y+.3)/.43)-.5)),.3);}`},
  hook:{frame:[1.72,2.04],rest:-.38,hue:0,map:`
 vec2 map(vec3 p){
  float d=ring(p-vec3(0.,1.,0.),.085,.03);

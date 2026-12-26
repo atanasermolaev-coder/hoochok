@@ -91,6 +91,9 @@ footer span:nth-of-type(2){margin-right:auto}
 button:disabled{cursor:not-allowed}
 .link{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:.22em;padding:8px 0;line-height:1.4}
 .link:hover{text-decoration-color:currentColor}
+/* Фильтр на самой странице, а не внутри: так не ломаются закреплённые части. */
+.plain{filter:grayscale(1)}
+footer .link{padding:0;font-size:inherit;line-height:inherit}
 .pick{position:relative;display:inline-block;margin:0;color:var(--bg);font-size:1rem;overflow:hidden;cursor:pointer}
 .pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .pick:focus-within{outline:2px solid var(--ink);outline-offset:3px}
@@ -184,7 +187,7 @@ mark{background:var(--c,#e4e4e8);color:var(--dark);padding:.05em .26em .1em;marg
 
 /* Разбор снимка: номера и цвета рамок те же, что в списке */
 .verdict{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 32px;align-items:center}
-.verdict p{grid-column:1/-1;margin:0}
+.verdict p{grid-column:1/-1;margin:0;max-width:none}
 .score{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .board{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:56px;align-items:start}
 .stage{position:sticky;top:104px}
@@ -195,18 +198,28 @@ mark{background:var(--c,#e4e4e8);color:var(--dark);padding:.05em .26em .1em;marg
 .spotted{position:absolute;box-sizing:content-box;margin:-7px;padding:4px;border:3px solid var(--c);border-radius:9px;box-shadow:0 0 0 1px rgb(20 20 22/.6),inset 0 0 0 1px rgb(20 20 22/.4);transition:box-shadow .15s}
 .spotted b,.number{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--dark);font-weight:600;font-size:.875rem;line-height:1;font-variant-numeric:tabular-nums}
 .spotted b{position:absolute;left:-15px;top:-15px;box-shadow:0 0 0 1px rgb(20 20 22/.6)}
-.spotted:hover,.spotted[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 5px rgb(20 20 22/.7)}
+/* Поверх карты внимания рамки белые: цветные с ней спорят. Цвет уловки остаётся у номера. */
+.picture.hot .spotted{border-color:#fff;box-shadow:0 0 0 1.5px var(--dark),inset 0 0 0 1px rgb(20 20 22/.45)}
+.spotted:hover,.spotted[aria-pressed=true],.picture.hot .spotted:hover,.picture.hot .spotted[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 5px rgb(20 20 22/.7)}
 .tools{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:18px}
 .tools p{flex-basis:100%;margin:4px 0 0}
+.heat{display:flex;flex-wrap:wrap;align-items:center;gap:2px 32px;flex-basis:100%;margin-top:6px}
+.heat-scale,.heat label{display:flex;align-items:center;gap:12px;margin:0}
+.heat i{width:140px;height:11px;border-radius:99px}
+.heat input{width:150px}
 .board .found{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .board .found li{border-top:1px solid var(--line)}
 .board .found button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;width:100%;text-align:left;padding:15px 0;font-size:1.0625rem;line-height:1.45}
 .board .found button small{display:block;color:var(--sub);font-size:.9375rem;margin-top:3px}
 .detail{padding:0 0 16px 40px;animation:rise .28s cubic-bezier(.16,1,.3,1)}
 .detail p:first-child{margin-top:0}
+.raw{margin-top:18px;color:var(--sub)}
 .rest{margin-top:16px}
 .rest summary{color:var(--sub)}
-.rest p{padding:7px 0;margin:0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.rest p{margin:8px 0}
+.rest .line{display:flex;justify-content:space-between;gap:20px;padding:7px 0;margin:0;border-top:1px solid var(--line)}
+.rest .line span:first-child{min-width:0;overflow-wrap:anywhere}
+.rest .line span:last-child{flex:none;color:var(--sub);font-variant-numeric:tabular-nums}
 
 /* Под водой */
 .depths{position:relative;display:grid;justify-items:center}
@@ -272,13 +285,17 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 
 /* История */
 .blank p{font-size:1.125rem;margin:0 0 20px}
-.entry{border-top:1px solid var(--line);padding:16px 0}
-.entry .row{flex-wrap:nowrap;gap:24px;align-items:baseline}
-.entry .open{flex:1;min-width:0;text-align:left;font-size:1.125rem;font-weight:500;overflow-wrap:anywhere}
-.entry p{margin:.2rem 0 0}
-.entry .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.historydetail{padding-top:8px}
-.historydetail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:var(--raise);padding:16px;border-radius:12px;font-size:.8125rem}
+.day{margin-bottom:36px}
+.day h2{font-size:1.1875rem;margin-bottom:12px}
+.entry{display:flex;gap:28px;align-items:center;border-top:1px solid var(--line)}
+.entry-open{flex:1;min-width:0;display:flex;gap:20px;align-items:center;padding:18px 0;text-align:left;overflow-wrap:anywhere}
+.entry-open strong{display:block;font-weight:400;font-size:1.125rem;line-height:1.5}
+.entry-open small{display:block;margin-top:5px;color:var(--sub);font-size:.9375rem;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.22em;transition:text-decoration-color .15s}
+.entry-open:hover small{text-decoration-color:var(--edge)}
+.thumb{flex:none;width:148px;height:96px;border-radius:10px;overflow:hidden;background:var(--raise);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;animation:appear .3s}
+.entry-open:hover .thumb{transform:translateY(-3px)}
+.board.bare{grid-template-columns:minmax(0,820px)}
 .clear{margin-top:24px}
 .haul section{margin-top:370px}
 .haul h2{font-size:1.1875rem;margin-bottom:10px}

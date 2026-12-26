@@ -40,7 +40,7 @@ export function Info(){
   <section className="proof"><h2>Как часто он прав</h2>
    <p>Мы показали ему английские фразы из магазинов, которых он раньше не видел. Вот сколько он узнал:</p>
    <table className="recall"><thead className="hidden"><tr><th scope="col">Уловка</th><th scope="col">Узнал</th><th scope="col">Доля</th></tr></thead><tbody>{RECALL.map(([code,a,b])=><tr key={code} style={paint(code)}><th scope="row"><Tag code={code}/></th><td>{a} из {b}</td><td><i style={{"--part":a/b} as React.CSSProperties}/><span>{Math.round(a/b*100)}%</span></td></tr>)}</tbody></table>
-   <p>Остальные пять уловок проверены только на придуманных фразах. Русские надписи он узнаёт хуже. Как часто он видит уловку там, где её нет, мы пока не измеряли.</p>
+   <p>Остальные уловки проверены только на придуманных фразах. Русские надписи он узнаёт хуже. Как часто он видит уловку там, где её нет, мы пока не измеряли.</p>
   </section>
   <section className="limits"><h2>Чего он не знает</h2><ul>
    <li><strong>Настоящий ли таймер.</strong> Обновите страницу: если отсчёт начался заново, срок выдуман.</li>

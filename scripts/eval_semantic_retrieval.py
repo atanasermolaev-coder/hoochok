@@ -29,7 +29,7 @@ def get(lang):
     if not path.exists():
         urllib.request.urlretrieve(BASE + lang, path)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == SHA[lang]
-    return path.read_text().splitlines()
+    return path.read_text(encoding="utf-8").splitlines()
 
 
 def result(scores, target):

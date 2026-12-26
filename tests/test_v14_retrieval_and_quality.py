@@ -64,7 +64,7 @@ def test_real_model_bounded_and_scope():
 
 
 def test_actual_test_split_and_selection_locked():
-    r = json.loads((ROOT / "docs/ui-risk-benchmark-v1.4.json").read_text())
+    r = json.loads((ROOT / "docs/ui-risk-benchmark-v1.4.json").read_text(encoding="utf-8"))
     assert r["rows"] == 2356 and r["split"]["test"]["n"] == 467
     assert r["selected_by_validation"] == "tfidf"
     assert r["models"]["tfidf"]["test"]["f1"] > 0.9

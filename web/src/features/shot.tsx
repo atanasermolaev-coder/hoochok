@@ -1,23 +1,30 @@
 import React,{useEffect,useRef,useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {api,Scan} from "../api";
+import {Entry} from "../history";
+import {getPicture} from "../../../shared/pictures";
 /** Одна проверка скриншота на всё приложение: начать её можно и с главной, и со страницы «Снимок экрана». */
 export function useShot(onReady:()=>void){
- const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[error,setError]=useState("");
+ const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[error,setError]=useState(""),[old,setOld]=useState<Scan|null>(null);
  const scan=useMutation({mutationFn:(f:File)=>api<Scan>("/analyze",f),onSuccess:onReady});
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
  function choose(f:File){
   if(scan.isPending)return;
   if(!["image/png","image/jpeg","image/webp"].includes(f.type)){setError("Это не картинка или редкий формат. Нужен PNG, JPEG или WebP.");return}
   if(f.size>8*1024*1024){setError("Файл больше 8 МБ. Вырежьте из снимка нужную часть.");return}
-  setError("");setFile(f);setUrl(URL.createObjectURL(f));scan.mutate(f);
+  setError("");setOld(null);setFile(f);setUrl(URL.createObjectURL(f));scan.mutate(f);
+ }
+ /** Проверка из истории: тот же снимок и тот же ответ, сервер для этого не нужен. */
+ async function open(e:Entry){
+  const kept=e.picture?await getPicture(e.id).catch(()=>undefined):undefined;
+  scan.reset();setError("");setFile(null);setUrl(kept?URL.createObjectURL(kept.shot):"");setOld({...e.result as Scan,heatmap:kept?.map||""});
  }
  async function demo(name:"pressure"|"neutral"){
   try{const r=await fetch("/demo/"+name+".png");if(!r.ok)throw Error();choose(new File([await r.blob()],name+".png",{type:"image/png"}))}
   catch{setError("Пример не загрузился. Проверьте интернет и попробуйте ещё раз.")}
  }
- return {file,url,result:scan.data,busy:scan.isPending,error:error||scan.error?.message||"",canRetry:Boolean(scan.error&&file),
-  retry:()=>{if(file)scan.mutate(file)},choose,demo,reset:()=>{scan.reset();setError("")}};
+ return {file,url,result:old||scan.data,busy:scan.isPending,error:error||scan.error?.message||"",canRetry:Boolean(scan.error&&file),
+  retry:()=>{if(file)scan.mutate(file)},choose,demo,open,reset:()=>{scan.reset();setOld(null);setError("")}};
 }
 export type Shot=ReturnType<typeof useShot>;
 /** Файл можно перетащить в любое место страницы или вставить из буфера. */

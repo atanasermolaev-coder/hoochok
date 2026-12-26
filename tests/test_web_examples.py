@@ -40,7 +40,7 @@ def codes(text: str) -> set[str]:
 
 
 def test_sources_are_parsed():
-    assert [code for code, _, _ in LURES] == [f"K{n}" for n in range(1, 9)]
+    assert [code for code, _, _ in LURES] == [f"K{n}" for n in range(1, 10)]
     assert len(BAITS) == 19 and SCENES.count('{key:"') == 3
     assert {key for key, _, _ in BAITS} <= set(SPOTS)
 

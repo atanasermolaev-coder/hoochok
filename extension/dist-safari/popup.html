@@ -5,19 +5,29 @@
 <header>
  <button class="brand" data-tab="page" aria-label="Крючок, проверка страницы"><svg viewBox="0 0 26 32" fill="none" aria-hidden="true"><path d="M17 8v13a6.500 6.500 0 0 1-13 0v-4l4.500 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="3" stroke="currentColor" stroke-width="2.500"/></svg>Крючок</button>
  <button class="quiet" data-tab="history">История</button><button class="quiet" data-tab="settings">Настройки</button>
+ <button id="aside" class="quiet" title="Открыть сбоку от страницы" aria-label="Открыть сбоку от страницы" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="3.500" width="16" height="13" rx="3" stroke="currentColor" stroke-width="1.500"/><path d="M12.500 3.500v13" stroke="currentColor" stroke-width="1.500"/></svg></button>
 </header>
-<nav aria-label="Что проверить"><button data-tab="page">Страница</button><button data-tab="shot">Снимок экрана</button><button data-tab="fact">Правда ли это</button></nav>
+<nav aria-label="Что проверить"><button data-tab="page">Страница</button><button data-tab="shot">Снимок экрана</button><button data-tab="fact">Правда ли это</button><i id="here"></i></nav>
 <p id="status" role="status" hidden></p>
 <main>
  <section id="page">
   <div id="catch" aria-hidden="true"></div>
-  <div id="summary" aria-live="polite"><h1>Проверяю страницу…</h1></div>
+  <div id="summary" aria-live="polite"><h1>Проверяю…</h1></div>
+  <fieldset id="modes" hidden><legend class="hidden">Что искать на странице</legend>
+   <label><input type="radio" name="mode" value="signals" checked><b></b>Уловки</label>
+   <label><input type="radio" name="mode" value="purchase"><b></b>Оплата</label>
+   <label><input type="radio" name="mode" value="privacy"><b></b>Личные данные</label>
+  </fieldset>
   <div id="findings"></div>
-  <div class="bar" id="page-bar" hidden><label class="switch"><input id="marks" type="checkbox"><span>Отметки на странице</span></label><button id="save-page" class="secondary">Сохранить</button></div>
-  <div class="also"><p>Проверить на этой странице:</p><div class="row" id="modes"></div></div>
+  <div class="dock">
+   <label class="switch"><span>Проверять каждую страницу<small id="auto-note">Отметки появятся сами. Браузер спросит доступ ко всем сайтам, но текст страниц никуда не отправляется.</small></span><input id="auto" type="checkbox"></label>
+   <button id="skip" class="link" hidden></button>
+   <label class="switch"><span>Отметки на странице</span><input id="marks" type="checkbox"></label>
+  </div>
  </section>
  <section id="shot" hidden>
-  <div id="shot-intro"><h1>Снимок экрана</h1><p>Крючок снимет то, что сейчас видно на странице, и прочитает даже надписи на картинках.</p><button id="capture" class="primary">Снять и проверить</button><p class="small muted">Снимок уйдёт на сервер Крючка и там не сохранится.</p></div>
+  <div id="shot-intro"><h1>Снимок экрана</h1><p>Крючок прочитает надписи прямо с картинки и покажет, куда люди посмотрят раньше всего.</p><button id="capture" class="primary">Снять и проверить</button><p class="small muted">Снимок отправится на сервер Крючка. Там он не сохраняется.</p></div>
+  <div id="shot-wait" role="status" hidden></div>
   <div id="shot-result"></div>
  </section>
  <section id="fact" hidden>
@@ -26,17 +36,23 @@
   <button id="read-selection" type="button" class="link">Взять выделенный текст со страницы</button>
   <label class="switch"><input id="abroad" type="checkbox"><span>Искать и за рубежом<small>Нейросеть переведёт фразу и найденное, это дольше</small></span></label>
   <div class="row"><button id="check" class="primary">Проверить</button><button id="check-ad" class="secondary">Разобрать как рекламу</button></div>
-  <p class="small muted">Крючок поищет фразу в интернете. Не пишите в ней личного.</p>
+  <p class="small muted">Фраза уйдёт в интернет, поэтому не пишите в ней личного.</p>
   <div id="fact-result"></div>
-  <button id="save-fact" class="secondary" hidden>Сохранить</button>
  </section>
- <section id="history" hidden><h1>История</h1><p class="muted">Здесь только то, что вы сохранили. Записи лежат в этом браузере.</p><div id="history-list"></div><button id="clear-history" class="link" hidden>Очистить всё</button></section>
+ <section id="history" hidden>
+  <div id="history-all"><h1>История</h1><p class="muted">То, что вы сохранили в расширении. Лежит только в этом браузере.</p><div id="history-list"></div><button id="clear-history" class="link" hidden>Удалить всё</button></div>
+  <div id="history-one"></div>
+ </section>
  <section id="settings" hidden>
   <h1>Настройки</h1>
-  <label class="switch"><input id="auto" type="checkbox"><span>Проверять каждую страницу<small>Число уловок появится на значке. Браузер спросит разрешение читать все сайты. Почту, переписку и страницы входа Крючок пропускает.</small></span></label>
-  <label class="switch"><input id="highlight" type="checkbox"><span>Отмечать уловки на странице</span></label>
-  <details><summary>Сервер</summary><p class="small muted">Страницы проверяются прямо в браузере. На сервер уходят только снимки и утверждения, которые вы проверяете сами.</p><label>Адрес<input id="api-base" type="url" placeholder="http://127.0.0.1:8000"></label><button id="save-settings" class="secondary">Сохранить адрес</button></details>
-  <p><a id="open-web" target="_blank" rel="noreferrer">Открыть сайт Крючка</a></p>
+  <p>Страницы Крючок проверяет прямо в браузере. Почту, переписку, банк и вход в аккаунт пропускает. На сервер уходят только снимки и фразы, которые вы проверяете сами.</p>
+  <div id="skipped" hidden><h2>Не проверяются</h2><div id="skipped-list"></div></div>
+  <h2>Память на обещания</h2>
+  <p>Крючок запоминает, когда впервые увидел на странице таймер или «только сегодня». Если через день там то же самое, он скажет.</p>
+  <button id="forget" class="secondary">Забыть всё</button>
+  <h2>Сервер</h2>
+  <label>Адрес<input id="api-base" type="url" placeholder="http://127.0.0.1:8000"></label>
+  <div class="row"><button id="save-settings" class="secondary">Сохранить адрес</button><a id="open-web" class="secondary" target="_blank" rel="noreferrer">Открыть сайт Крючка</a></div>
  </section>
 </main>
 <script src="popup.js"></script>

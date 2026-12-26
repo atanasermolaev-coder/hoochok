@@ -33,7 +33,7 @@ def archive(out, files, prefix=""):
 
 
 def main(out):
-    version = (ROOT / "VERSION").read_text().splitlines()[0].split()[-1]
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").splitlines()[0].split()[-1]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Invalid version")
     out.mkdir(parents=True, exist_ok=True)

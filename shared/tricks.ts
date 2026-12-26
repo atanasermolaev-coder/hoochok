@@ -1,9 +1,9 @@
 /*
  * Уловки: как назвать, чем раскрасить и что сказать человеку. Один словарь на сайт и расширение.
- * Коды K1–K8, термины и тексты совпадают с src/kruchok/domain/taxonomy.py, это сверяет tests/test_web_examples.py.
+ * Коды K1–K9, термины и тексты совпадают с src/kruchok/domain/taxonomy.py, это сверяют tests/test_web_examples.py и test_extension_download.py.
  * Цвет занят только уловками: кнопки и меню остаются белыми.
  */
-export type TrickKind="devil"|"popper"|"wobbler"|"balance"|"spoon"|"spinner"|"jig"|"soft"|"hook";
+export type TrickKind="devil"|"popper"|"wobbler"|"balance"|"spoon"|"spinner"|"jig"|"soft"|"sabiki"|"hook";
 export type Trick={code:string;/** Приманка, которая изображает уловку. */kind:TrickKind;/** Что с вами делают. */name:string;/** Как это называется в отчётах и API. */term:string;color:string;why:string;advice:string};
 export const TRICKS:Trick[]=[
  {code:"K1",kind:"devil",name:"Пугают",term:"Страх и угроза",color:"#ff6e5c",why:"Говорят, что будет плохо, но не говорят, откуда это известно.",advice:"Настоящее предупреждение называет срок, сумму или источник. Поищите их в тексте."},
@@ -14,6 +14,7 @@ export const TRICKS:Trick[]=[
  {code:"K6",kind:"spinner",name:"Торопят",term:"Давящая срочность",color:"#ff9a3d",why:"Делают вид, что времени почти нет.",advice:"Поищите точную дату. Обновите страницу: если таймер начался заново, срок ненастоящий."},
  {code:"K7",kind:"jig",name:"Создают ажиотаж",term:"Дефицит и социальное давление",color:"#52dc9a",why:"Говорят, что товар вот-вот раскупят или что его берут все.",advice:"Проверить это число нельзя. Подумайте, нужна ли вам вещь сама по себе."},
  {code:"K8",kind:"soft",name:"Стыдят",term:"Стыдящий отказ",color:"#b995ff",why:"Отказ написан так, чтобы вам стало неловко.",advice:"Отказаться нормально. Нажимайте спокойно."},
+ {code:"K9",kind:"sabiki",name:"Дробят цену",term:"Дробление цены",color:"#6fe3ee",why:"Показывают маленький платёж, чтобы цена казалась меньше.",advice:"Умножьте его на число платежей и сравните с полной ценой."},
 ];
 /** Это видно не по словам, а по устройству страницы: такое находит только расширение. */
 export const LAYOUT_TRICKS:Trick[]=[
@@ -21,6 +22,11 @@ export const LAYOUT_TRICKS:Trick[]=[
  {code:"D2-asymmetry",kind:"hook",name:"Прячут отказ",term:"Менее заметный отказ",color:"#e4e4e8",why:"Кнопка отказа намного меньше кнопки согласия.",advice:"Поищите мелкую кнопку или ссылку рядом с большой."},
 ];
 export const trickOf=(code:string)=>TRICKS.find(t=>t.code===code)||LAYOUT_TRICKS.find(t=>t.code===code);
+/** Сервер пишет «выраженный сигнал», когда слова совпали с правилом, и «проверить вручную», когда так решила только модель. */
+export const certain=(t:{confidence:string})=>t.confidence==="выраженный сигнал";
+export const certainty=(t:{confidence:string})=>certain(t)?"Крючок в этом уверен.":"Крючок не уверен, решайте сами.";
+/** Доля словами: «меньше 1%» честнее, чем «0%». */
+export const pct=(n:number)=>n>0&&n<.01?"меньше 1%":Math.round(n*100)+"%";
 /** 1 уловка, 2 уловки, 5 уловок */
 export function plural(n:number,one:string,few:string,many:string){
  const a=n%10,b=n%100;return a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many;
