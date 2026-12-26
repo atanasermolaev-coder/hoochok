@@ -1,68 +1,26 @@
-import {extensionApi,browserFamily,permissionPattern} from "./compat";
-import {defaults,Finding,ScanPage,purchase,privacy,normalizeApiBase} from "./shared";
-import * as hist from "./history";
-import {ScanView} from "./scan-view";
-import type {Check,Source,Scan} from "../../shared/contracts";
-const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
-const input=(id:string)=>$<HTMLInputElement>(id);
-const text=(id:string)=>$<HTMLTextAreaElement>(id);
-const select=(id:string)=>$<HTMLSelectElement>(id);
-const button=(id:string)=>$<HTMLButtonElement>(id);
-const node=(tag:string,s?:string,cls?:string)=>{const n=document.createElement(tag);if(s!==undefined)n.textContent=s;if(cls)n.className=cls;return n};
-function add(parent:HTMLElement,tag:string,s?:string,cls?:string){const el=node(tag,s,cls);parent.append(el);return el}
-function status(s:string,error=false){const el=$("status");el.hidden=!s;el.textContent=s;el.classList.toggle("error",error)}
-function safeLink(url:string,label:string){const a=node("a",label) as HTMLAnchorElement;try{const u=new URL(url);if(["https:","http:"].includes(u.protocol)&&!u.username&&!u.password){a.href=u.href;a.target="_blank";a.rel="noreferrer"}}catch{}return a}
-function act(label:string,fn:()=>void){const b=node("button",label,"secondary") as HTMLButtonElement;b.onclick=fn;return b}
-let tabId:number|undefined, page:ScanPage|undefined,fact:Check|undefined,manual:Source[]=[],origin:Record<string,unknown>={};
-let settings={...defaults};
-const modeNames:Record<string,string>={signals:"Сигналы страницы",purchase:"Условия покупки",privacy:"Конфиденциальность"};
-function switchTab(name:string){for(const b of document.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.classList.toggle("active",b.dataset.tab===name);for(const sec of document.querySelectorAll<HTMLElement>("main>section"))sec.hidden=sec.id!==name;if(name==="history")void renderHistory();}
-async function rpc(msg:any){const r=await extensionApi.runtime.sendMessage(msg);if(r?.error)throw new Error(r.error);return r}
-async function busy(id:string,fn:()=>Promise<void>){const b=button(id);b.disabled=true;status("");try{await fn()}catch(e){status(e instanceof Error?e.message:"Не удалось выполнить операцию",true)}finally{b.disabled=false}}
-function renderPage(r:ScanPage){
- page=r;const div=$("findings");div.replaceChildren();button("save-page").hidden=!!r.skipped||!r.findings.length;
- if(r.skipped){add(div,"p",r.skipped,"note");return}
- add(div,"h2","Найдено: "+r.findings.length);for(const w of r.warnings||[])add(div,"p",w,"note");if(r.optionsRead===false)add(div,"p","Состояние части переключателей неизвестно.","warning");for(const link of r.policyLinks||[]){const d=add(div,"div",undefined,"item");d.append(safeLink(link.url,link.title));add(d,"p","Откройте политику и проверьте отдельную страницу.","small");}if(!r.findings.length)add(div,"p","Явные признаки не найдены. Это не гарантия безопасности.","note");
- const cats:Record<string,number>={};for(const f of r.findings)cats[f.title]=(cats[f.title]||0)+1;
- const chips=add(div,"div");for(const [k,v] of Object.entries(cats))add(chips,"span",k+" · "+v,"tag");
- if(r.mode==="privacy"||r.mode==="purchase"){for(const [,title,,] of (r.mode==="privacy"?privacy:purchase))if(!cats[title])add(div,"p",title+": выдержка не найдена","muted small")}
- for(const f of r.findings){const card=add(div,"div",undefined,"item");add(card,"span",f.code+" · "+(f.confidence||f.level),"tag");add(card,"h3",f.title);add(card,"p",f.quote,"quote");add(card,"p",f.reason,"small");if(f.selected===null&&f.code==="V1-option-unknown")add(card,"p","Выбор: неизвестно","small");card.append(act("Найти на странице",()=>{if(tabId!==undefined)rpc({type:"JUMP",tabId,id:f.id}).then(r=>{if(!r?.ok)status("Повторите анализ страницы.",true)}).catch(e=>status(e.message,true))}));}
+import {extensionApi} from "./compat";
+import {$,ask,status} from "./ui";
+import {setupPage} from "./views/page";
+import {setupShot} from "./views/shot";
+import {setClaim,setupFact} from "./views/fact";
+import {renderHistory,setupHistory} from "./views/history";
+import {allowServer,current,setupSettings} from "./views/settings";
+/* Окно расширения. Открывается со значка, а с ключом panel — отдельной вкладкой из меню правой кнопки. */
+function open(name:string){
+ for(const b of document.querySelectorAll<HTMLButtonElement>("[data-tab]"))if(b.dataset.tab===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ for(const s of document.querySelectorAll<HTMLElement>("main>section"))s.hidden=s.id!==name;
+ status("");if(name==="history")void renderHistory();
 }
-function renderManual(){const d=$("manual-list");d.replaceChildren();manual.forEach((s,i)=>{const x=add(d,"div",undefined,"item");add(x,"p",s.title);x.append(act("Удалить",()=>{manual.splice(i,1);renderManual()}))})}
-function renderFact(r:Check){
- fact=r;const d=$("fact-result");d.replaceChildren();button("save-fact").hidden=r.mode==="verify"&&r.verdict==="unverified";
- const names:Record<string,string>={supported:"Фактчек: подтверждено",contradicted:"Фактчек: опровергнуто",partially_supported:"Фактчек: частично подтверждено",unverified:"Недостаточно данных"};
- add(d,"h2",names[r.verdict]||r.verdict);add(d,"p",r.explanation,"note");
- if(r.origin?.url){const box=add(d,"div",undefined,"item");box.append(safeLink(r.origin.url,r.origin.title||r.origin.url));add(box,"p",(r.origin.author||"Автор не указан")+" · "+(r.origin.date||"Дата не указана"),"muted small");add(box,"p",r.origin.note,"small");for(const ref of r.origin.origins||[])box.append(safeLink(ref,"Ссылка из исходной публикации"));for(const q of r.origin.fragments||[])add(box,"p",q,"quote")}
- r.advertising_review?.forEach((a:any)=>{const box=add(d,"div",undefined,"item");add(box,"h3",a.kind);add(box,"p",a.quote,"quote");add(box,"p",a.question+" "+a.requirements);add(box,"p",a.provided_hint?"Есть упоминание методики/условия; проверьте содержание.":"Методика или условие не найдены.","small");for(const c of a.evidence_candidates||[])box.append(safeLink(c.url,c.title+" (кандидат)"))});
- if(r.provider_errors?.length)add(d,"p","Недоступны: "+r.provider_errors.join(", "),"warning");
- r.sources?.forEach((s:any,i:number)=>{const card=add(d,"div",undefined,"item");add(card,"span","#"+(i+1)+" "+(s.provider||""),"tag");card.append(safeLink(s.url,s.title||s.url));add(card,"p",[s.author,s.date,s.source_type].filter(Boolean).join(" · "),"muted small");if(s.review){add(card,"p",s.review.claim,"quote");add(card,"p",s.review.publisher+": "+s.review.rating+" · "+(s.review.match==="exact"?"Совпадает формулировка":"Связанный тезис; не итог вашей проверки"),"small")}else add(card,"p",s.snippet||"Откройте оригинал для подробностей.","quote");for(const d of s.evidence?.differences||[])add(card,"p",d.note+(d.unit?" "+d.claim_values.join(", ")+" / "+d.source_values.join(", ")+" ("+d.unit+")":""),"small");if(s.evidence?.semantic_similarity!=null){add(card,"p","Смысловая близость: "+s.evidence.semantic_similarity.toFixed(2)+" · не вердикт","small");if(s.evidence.semantic_excerpt&&s.evidence.semantic_excerpt!==s.snippet)add(card,"p",s.evidence.semantic_excerpt,"quote")}for(const ref of s.origins||[])card.append(safeLink(ref,"Связанный первоисточник (кандидат)"));for(const q of (s.fragments||[]).filter((q:string)=>q!==s.snippet))add(card,"p",q,"quote")});
- if(r.sources?.length>1&&r.mode!=="compare")d.append(act("Сравнить найденные",()=>{select("fact-mode").value="compare";manual=r.sources.slice(0,8).map((s:any)=>({title:s.title,url:s.url,snippet:s.review?.claim||s.snippet,author:s.author,date:s.date,origins:s.origins,fragments:s.fragments}));renderManual();button("check").click()}));
- r.warnings?.forEach((w:string)=>add(d,"p",w,"muted small"));
- r.comparison?.forEach((c:any)=>{const x=add(d,"div",undefined,"item");add(x,"h3","#"+(c.a+1)+" и #"+(c.b+1));add(x,"p",c.relation);for(const d of c.differences||[])add(x,"p",d.note+(d.unit?" "+d.claim_values.join(", ")+" / "+d.source_values.join(", ")+" ("+d.unit+")":""),"small");if(c.semantic_similarity!=null)add(x,"p","Смысловая близость: "+c.semantic_similarity.toFixed(2),"small");add(x,"p",c.quote_a,"quote");add(x,"p",c.quote_b,"quote");add(x,"p","Числа: "+(c.numbers_a.join(", ")||"—")+" / "+(c.numbers_b.join(", ")||"—"),"small");for(const common of c.common_origins||[])x.append(safeLink(common,"Общая ссылка"))});
+async function start(){
+ const query=new URLSearchParams(location.search),fromMenu=query.get("mode")==="fact";document.body.classList.toggle("panel",query.has("panel"));
+ for(const b of document.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.onclick=()=>open(b.dataset.tab!);
+ open(fromMenu?"fact":"page");
+ const [tab]=await extensionApi.tabs.query({active:true,currentWindow:true});await setupSettings();
+ let source=tab?.id;
+ if(fromMenu){
+  const picked=await ask({type:"GET_SELECTION",ticket:query.get("ticket")});
+  if(picked){setClaim(picked.text,picked.origin||{});source=picked.tabId??source}else status("Выделенный текст уже забыт: он хранится две минуты. Вставьте его ещё раз.",true);
+ }
+ setupPage(tab,current().highlight,!fromMenu);setupShot(source,allowServer);setupFact(source,allowServer);setupHistory();
 }
-async function renderHistory(){
- const d=$("history-list");d.replaceChildren();const rows=await hist.list();if(!rows.length)add(d,"p","История пуста.","note");
- rows.forEach(r=>{const x=add(d,"div",undefined,"item");add(x,"span",r.mode+" · "+new Date(r.date).toLocaleString("ru-RU"),"tag");add(x,"h3",r.title);const det=add(x,"details");add(det,"summary","Подробнее");add(det,"pre",JSON.stringify(r.result,null,2),"long");for(const url of r.links)det.append(safeLink(url,"Источник"));x.append(act("Удалить",()=>{void hist.remove(r.id).then(renderHistory)}))})
-}
-async function init(){
- if(new URLSearchParams(location.search).has("panel"))document.body.classList.add("panel");
- const tabs=await extensionApi.tabs.query({active:true,currentWindow:true});tabId=tabs[0]?.id;
- const x=await extensionApi.storage.local.get("settings");settings={...defaults,...(x.settings as Partial<typeof defaults>|undefined)};input("auto").checked=settings.auto;input("highlight").checked=settings.highlight;input("api-base").value=settings.apiBase;
- for(const b of document.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.onclick=()=>switchTab(b.dataset.tab!);
- if(new URLSearchParams(location.search).get("mode")==="fact"){const pending=await rpc({type:"GET_SELECTION",ticket:new URLSearchParams(location.search).get("ticket")});if(pending){text("claim").value=pending.text;tabId=pending.tabId??tabId;origin=pending.origin||{};if(origin.title||origin.url)add($("fact"),"p","Исходная страница: "+(origin.title||origin.url),"muted small");}else status("Выделение истекло или фон выгрузился. Вставьте публичный тезис вручную.",true);switchTab("fact")}
- else if(tabId!==undefined){try{const prev=await rpc({type:"GET_LAST",tabId});if(prev&&prev.status!=="unavailable"){select("page-mode").value=prev.mode;renderPage(prev)}}catch{}}
- button("grant-server").onclick=()=>{try{const base=normalizeApiBase(input("api-base").value||defaults.apiBase);void extensionApi.permissions.request({origins:[permissionPattern(base)]}).then(ok=>status(ok?"Доступ к серверу разрешён. Сохраните настройки.":"Разрешение не предоставлено.",!ok),()=>status("Не удалось запросить разрешение. Проверьте настройки сайтов расширения в браузере.",true))}catch(e){status(String(e),true)}};
- button("read-selection").onclick=()=>void busy("read-selection",async()=>{if(tabId===undefined)throw Error("Нет активной вкладки");const r=await rpc({type:"READ_SELECTED_TEXT",tabId});text("claim").value=r.text;origin=r.origin;fact=undefined;button("save-fact").hidden=true;$("fact-result").replaceChildren();});
- button("scan").onclick=()=>void busy("scan",async()=>{if(tabId===undefined)throw Error("Нет активной вкладки");page=undefined;button("save-page").hidden=true;renderPage(await rpc({type:"START_SCAN",tabId,mode:select("page-mode").value,highlight:settings.highlight}))});
- button("clear").onclick=()=>void busy("clear",async()=>{if(tabId!==undefined)await rpc({type:"CLEAR",tabId});$("findings").replaceChildren();button("save-page").hidden=true;page=undefined;status("Рамки сняты")});
- button("save-page").onclick=()=>void busy("save-page",async()=>{if(page){await hist.add(modeNames[page.mode]||page.mode,page.url,page);status("Сохранено локально")}});
- button("add-source").onclick=()=>{try{const url=new URL(input("manual-url").value);if(!["http:","https:"].includes(url.protocol)||url.username||url.password||!text("manual-snippet").value.trim()||manual.length>=8)throw Error();manual.push({title:input("manual-title").value||url.hostname,url:url.href,snippet:text("manual-snippet").value});input("manual-title").value="";input("manual-url").value="";text("manual-snippet").value="";renderManual();status("")}catch{status("Укажите ссылку, выдержку и не более 8 материалов.",true)}};
- button("read-source").onclick=()=>void busy("read-source",async()=>{if(manual.length>=8)throw Error("Не более 8 материалов");const source=await rpc({type:"READ_SOURCE",data:{url:input("manual-url").value,claim:text("claim").value,allow_read:true}}) as Source;manual.push(source);renderManual();input("manual-url").value="";input("manual-title").value="";text("manual-snippet").value="";});
- button("check").onclick=()=>void busy("check",async()=>{const claim=text("claim").value.trim();if(!claim)throw Error("Введите утверждение");const consent=input("consent").checked,readConsent=input("source-consent").checked;input("consent").checked=false;input("source-consent").checked=false;fact=undefined;button("save-fact").hidden=true;$("fact-result").replaceChildren();renderFact(await rpc({type:"CHECK",data:{claim,mode:select("fact-mode").value,allow_search:consent,allow_source_read:readConsent,sources:manual,origin}}))});
- button("save-fact").onclick=()=>void busy("save-fact",async()=>{if(fact&&!(fact.mode==="verify"&&fact.verdict==="unverified")){await hist.add(fact.mode,fact.claim||text("claim").value,fact);status("Сохранено локально")}});
- button("capture").onclick=()=>void busy("capture",async()=>{if(tabId===undefined)throw Error("Нет активной вкладки");$("shot-result").replaceChildren();const r=await rpc({type:"CAPTURE",tabId}) as {scan:Scan;image:string};new ScanView($("shot-result"),r.scan,r.image,(result)=>{void hist.add("Снимок","Снимок вкладки",result).then(()=>status("Сохранено локально")).catch(e=>status(String(e),true))}).render()});
- button("save-settings").onclick=()=>void busy("save-settings",async()=>{let auto=input("auto").checked;if(auto&&!settings.auto){auto=await extensionApi.permissions.request({origins:["http://*/*","https://*/*"]});input("auto").checked=auto;if(!auto)status("Разрешение не предоставлено; автоматический анализ выключен.",true)}if(!auto&&settings.auto){await rpc({type:"STOP_AUTO"});await extensionApi.permissions.remove({origins:["http://*/*","https://*/*"]})}const apiBase=normalizeApiBase(input("api-base").value||defaults.apiBase);if(apiBase!==settings.apiBase&&apiBase!==defaults.apiBase&&apiBase!=="http://localhost:8000"){if(!confirm("Отправлять только запрошенные проверки на сервер "+apiBase+"?"))throw Error("Адрес не изменён.");if(!await extensionApi.permissions.request({origins:[permissionPattern(apiBase)]}))throw Error("Разрешение не предоставлено.");}settings={auto,highlight:input("highlight").checked,apiBase};await extensionApi.storage.local.set({settings});status("Настройки сохранены")});
- button("clear-history").onclick=()=>void busy("clear-history",async()=>{if(confirm("Удалить всю локальную историю?")){await hist.clear();await renderHistory()}});
-}
-void init().catch(e=>status(e.message||"Не удалось открыть панель.",true));
+void start().catch(e=>status(e instanceof Error?e.message:"Окно не открылось. Закройте его и нажмите на крючок ещё раз.",true));

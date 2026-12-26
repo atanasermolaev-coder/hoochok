@@ -1,36 +1,101 @@
-import React,{useEffect,useRef,useState} from "react";
-import {useMutation,useQuery} from "@tanstack/react-query";
-import {api,Block,Scan,Check,Conditions,Technique,Source,verdicts} from "../api";
-import {history,saveEntry,removeEntry,clearHistory,Entry} from "../history";
-import {Note,Tech,pct,link} from "../components/ui";
-function ImageCanvas({url,scan,active,setActive,heat,boxes}:{url:string;scan:Scan;active:string;setActive:(s:string)=>void;heat:boolean;boxes:boolean}){
- const ref=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{const canvas=ref.current;if(!canvas)return;let canceled=false;
- const img=new Image(),overlay=new Image();
- const paint=()=>{if(canceled||!img.complete||!img.naturalWidth)return;const ctx=canvas.getContext("2d");if(!ctx)return;
- canvas.width=scan.width;canvas.height=scan.height;ctx.drawImage(img,0,0,scan.width,scan.height);
- if(heat&&overlay.complete&&overlay.naturalWidth)ctx.drawImage(overlay,0,0,scan.width,scan.height);
- if(boxes)for(const b of scan.blocks){const [x,y,r,d]=b.bbox;ctx.strokeStyle=b.id===active?"#06b6d4":b.techniques.length?"#f97316":"#64748b";ctx.lineWidth=Math.max(2,scan.width/350);ctx.strokeRect(x,y,r-x,d-y);if(b.techniques.length){ctx.font="bold "+Math.max(14,scan.width/65)+"px sans-serif";ctx.fillStyle="#17212b";ctx.fillRect(x,Math.max(0,y-22),70,22);ctx.fillStyle="white";ctx.fillText(b.techniques.map(t=>t.code).join(" "),x+3,Math.max(16,y-5));}}
- };
- img.onload=paint;overlay.onload=paint;img.src=url;overlay.src=scan.heatmap;paint();return()=>{canceled=true;};},[url,scan,active,heat,boxes]);
- return <canvas aria-label="Скриншот с картой и рамками; выберите блок из списка или на картинке" ref={ref} onClick={e=>{const c=ref.current!;const rect=c.getBoundingClientRect();const x=(e.clientX-rect.left)*scan.width/rect.width,y=(e.clientY-rect.top)*scan.height/rect.height;const hits=scan.blocks.filter(b=>x>=b.bbox[0]&&x<=b.bbox[2]&&y>=b.bbox[1]&&y<=b.bbox[3]).sort((a,b)=>b.strength-a.strength);if(hits[0])setActive(hits[0].id)}}/>
-}
-export function Screenshot({onSave}:{onSave:(mode:string,title:string,result:unknown)=>void}){
- const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[active,setActive]=useState(""),[heat,setHeat]=useState(true),[boxes,setBoxes]=useState(true);
- const mut=useMutation({mutationFn:(f:File)=>api<Scan>("/analyze",f),onSuccess:r=>setActive(r.top_blocks[0]||r.blocks[0]?.id||"")});
- const [err,setErr]=useState("");
- function choose(f:File){if(mut.isPending)return;if(!["image/png","image/jpeg","image/webp"].includes(f.type)){setErr("Выберите PNG, JPEG или WebP.");return}if(f.size>8*1024*1024){setErr("Максимум 8 МБ.");return}setErr("");setFile(f);setUrl(URL.createObjectURL(f));mut.reset();}
- useEffect(()=>{const paste=(event:ClipboardEvent)=>{const f=Array.from(event.clipboardData?.items||[]).find(x=>x.type.startsWith("image/"))?.getAsFile();if(f){event.preventDefault();choose(f)}};window.addEventListener("paste",paste);return()=>window.removeEventListener("paste",paste)},[mut.isPending]);
- useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
- async function demo(n:string){try{const r=await fetch("/demo/"+n+".png");if(!r.ok)throw Error();choose(new File([await r.blob()],n+".png",{type:"image/png"}))}catch{setErr("Не удалось загрузить учебный пример.")}}
- const r=mut.data,b=r?.blocks.find(x=>x.id===active);
- return <><header className="section-title"><div><p className="eyebrow">01 / ВИЗУАЛЬНЫЙ АНАЛИЗ</p><h1>Что притягивает внимание?</h1><p>Загрузите скриншот, чтобы найти сигналы давления и увидеть распределение внимания.</p></div><span className="pill">Без регистрации</span></header>
- <div className="grid"><section className="card upload" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)choose(f)}}>
- <h2>Добавьте изображение</h2><p className="muted">PNG, JPEG, WebP · до 8 МБ · Ctrl+V</p><label className="drop"><span className="uploadicon">+</span><strong>{file?file.name:"Выбрать или перетащить файл"}</strong><input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)choose(f)}}/></label>
- <div className="row wrap"><button className="secondary" onClick={()=>demo("pressure")}>Пример с давлением</button><button className="secondary" onClick={()=>demo("neutral")}>Нейтральный пример</button></div>
- {url&&!r&&<img className="preview" alt="Выбранный скриншот" src={url}/>}<button disabled={!file||mut.isPending} className="primary full" onClick={()=>file&&mut.mutate(file)}>{mut.isPending?"Анализируем…":"Анализировать скриншот"}</button>{err&&<p role="alert" className="error">{err}</p>}{mut.error&&<p role="alert" className="error">{mut.error.message}</p>}
- </section><section className="card metric"><p className="eyebrow">ИНДЕКС КРЮЧКА / AWMI</p><div className="score">{r?r.awmi.toFixed(3):"—"}<span> / 1</span></div><div className="meter"><div style={{width:pct(r?.awmi||0)}}/></div><p>{r?("Найдено "+r.blocks.length+" текстовых блоков"):"Чем больше внимания приходится на выраженные сигналы, тем выше индекс."}</p><Note>Индекс не оценивает истинность, честность сайта или ваши индивидуальные реакции.</Note>{r&&<div className="chips">{Object.entries(r.counts).map(([k,v])=><span className="tag" key={k}>{k} · {v}</span>)}</div>}</section></div>
- {r&&<><div className="grid results"><section className="card"><div className="row wrap"><h2>Карта и рамки</h2><label><input type="checkbox" checked={heat} onChange={e=>setHeat(e.target.checked)}/> Карта</label><label><input type="checkbox" checked={boxes} onChange={e=>setBoxes(e.target.checked)}/> Рамки</label></div><ImageCanvas url={url} scan={r} active={active} setActive={setActive} heat={heat} boxes={boxes}/><p className="muted small">Синий — менее заметные области, жёлтый и красный — более заметные. Оранжевые рамки — блоки с предупреждениями.</p></section><section className="card"><h2>Объяснение блока</h2>{b?<><p className="quote">{b.text}</p><div className="chips"><span className="tag">Внимание {pct(b.attention)}</span><span className="tag">OCR {pct(b.ocr_confidence)}</span><span className="tag">Вклад {b.contribution.toFixed(3)}</span></div>{b.techniques.length?b.techniques.map(t=><Tech key={t.code} t={t} text={b.text}/>):<Note>Выраженных сигналов не найдено. Это не гарантия отсутствия давления.</Note>}</>:<Note>Текстовых блоков нет.</Note>}<h3>Три ведущих сигнала</h3>{r.top_blocks.length?r.top_blocks.map(id=>{const x=r.blocks.find(b=>b.id===id)!;return <button className="blockbtn" key={id} onClick={()=>setActive(id)}>{x.text.slice(0,130)}<span>{x.contribution.toFixed(3)}</span></button>}):<p className="muted">Нет выраженных сигналов.</p>}</section></div>
- <section className="card"><div className="row"><h2>Все блоки</h2><button className="secondary" onClick={()=>{const {heatmap,...rest}=r;onSave("Скриншот",file?.name||"Скриншот",rest)}}>Сохранить текст и итог</button></div><div className="blocklist">{r.blocks.map(b=><button key={b.id} className={"blockbtn "+(b.id===active?"selected":"")} onClick={()=>setActive(b.id)}><span>{b.text.slice(0,180)}</span><span>{b.techniques.map(t=>t.code).join(", ")||"—"} · {pct(b.attention)}</span></button>)}</div><p className="muted small">Время: {r.timings_ms.total.toFixed(0)} мс. Снимок и тепловая карта в историю не сохраняются.</p>{r.warnings.map(x=><p className="muted small" key={x}>{x}</p>)}</section></>}
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+import {Block,Scan} from "../api";
+import {Depths,DepthsHandle,Sunk} from "../components/depths";
+import {dec,Marked,paint,pct,plural,Switch} from "../components/ui";
+import {Hang} from "../tackle/tackle";
+import {system} from "../browser";
+import {href} from "../router";
+import {attentionMap} from "../../../shared/attention";
+import {trickOf} from "../../../shared/tricks";
+import {Pick,Shot,ShotError} from "./shot";
+
+const Key=({children}:{children:React.ReactNode})=><kbd>{children}</kbd>;
+/** Сделать снимок умеют не все: показываем способ для того устройства, с которого зашли. */
+const HOW:Record<typeof system,[string,React.ReactNode]>={
+ windows:["Windows",<>Нажмите <Key>Win</Key> + <Key>Shift</Key> + <Key>S</Key> и обведите страницу мышью. Потом вернитесь сюда и нажмите <Key>Ctrl</Key> + <Key>V</Key>.</>],
+ mac:["Mac",<>Нажмите <Key>⌘</Key> + <Key>Ctrl</Key> + <Key>Shift</Key> + <Key>4</Key> и обведите страницу. Потом вернитесь сюда и нажмите <Key>⌘</Key> + <Key>V</Key>.</>],
+ iphone:["iPhone",<>Нажмите сразу боковую кнопку и громкость вверх. Потом выберите снимок здесь.</>],
+ android:["Android",<>Нажмите сразу питание и громкость вниз. Потом выберите снимок здесь.</>],
+ linux:["Linux",<>Нажмите <Key>PrtSc</Key> и обведите страницу. Потом вернитесь сюда и нажмите <Key>Ctrl</Key> + <Key>V</Key>.</>],
+};
+
+/** Пока файла нет: место, куда его положить. Снимок висит на крючке, пока его читают. */
+function Drop({shot}:{shot:Shot}){
+ const example=(name:"pressure"|"neutral",label:string)=><button className="sample" disabled={shot.busy} onClick={()=>shot.demo(name)}><img src={`/demo/${name}.png`} width="900" height="660" loading="lazy" alt=""/><strong>{label}</strong></button>;
+ return <>
+  <header className="title"><h1>Проверьте снимок экрана</h1><p>Подойдёт магазин, реклама, новость, приложение. Лишь бы на картинке был текст.</p></header>
+  <div className="drop-row">
+   <div className={"drop"+(shot.busy?" busy":"")}>
+    <Hang kind="hook" fixed className="drop-hook" style={{"--u":shot.busy?46:84} as React.CSSProperties}>{shot.busy&&<img className="drop-shot" src={shot.url} alt=""/>}</Hang>
+    <div className="drop-text"><p className="drop-title" role="status">{shot.busy?"Читаем надписи…":"Перетащите снимок сюда"}</p>
+     {!shot.busy&&<Pick shot={shot} label="Выбрать файл"/>}<ShotError shot={shot}/></div>
+   </div>
+   <aside className="drop-side">
+    <section className="how"><h2>Как сделать снимок</h2><p>{HOW[system][1]}</p>
+     <details><summary>На другом устройстве</summary><dl>{Object.entries(HOW).filter(([k])=>k!==system).map(([k,[name,text]])=><div key={k}><dt>{name}</dt><dd>{text}</dd></div>)}</dl></details></section>
+    <section className="samples"><h2>Или возьмите готовый</h2><div>{example("pressure","С уловками")}{example("neutral","Без уловок")}</div></section>
+   </aside>
+  </div>
+  <p className="fine">PNG, JPEG или WebP до 8 МБ. Снимок уходит на сервер Крючка и там не сохраняется.</p>
  </>;
+}
+
+/** Снимок с пронумерованными рамками. Номера и цвета те же, что в списке рядом. */
+function Picture({url,scan,found,active,pick,eyes}:{url:string;scan:Scan;found:Block[];active:string;pick:(id:string)=>void;eyes:boolean}){
+ const map=useRef<HTMLCanvasElement>(null);
+ useEffect(()=>{
+  if(!eyes)return;let off=false;const source=new Image();
+  source.onload=()=>{const out=map.current;if(off||!out)return;const drawn=attentionMap(source,scan.width,scan.height);out.width=drawn.width;out.height=drawn.height;out.getContext("2d")?.drawImage(drawn,0,0)};
+  source.src=scan.heatmap;return()=>{off=true};
+ },[eyes,scan]);
+ return <div className="picture"><img src={url} width={scan.width} height={scan.height} alt="Ваш снимок"/>
+  {eyes&&<canvas ref={map} role="img" aria-label="Карта внимания: чем гуще голубой, тем раньше туда посмотрят"/>}
+  {found.map((b,i)=>{const [x,y,r,d]=b.bbox;return <button key={b.id} className="spotted" style={{...paint(b.techniques[0].code),left:x/scan.width*100+"%",top:y/scan.height*100+"%",width:(r-x)/scan.width*100+"%",height:(d-y)/scan.height*100+"%"}} aria-label={`${i+1}. ${b.text.slice(0,100)}`} aria-pressed={b.id===active} onClick={()=>pick(b.id)}><b>{i+1}</b></button>})}
+ </div>;
+}
+
+function Result({shot,scan,onSave}:{shot:Shot;scan:Scan;onSave:(mode:string,title:string,result:unknown)=>void}){
+ const found=useMemo(()=>scan.blocks.filter(b=>b.techniques.length).sort((a,b)=>b.contribution-a.contribution),[scan]),rest=scan.blocks.filter(b=>!b.techniques.length),n=found.length;
+ const [active,setActive]=useState(""),[hover,setHover]=useState(""),[eyes,setEyes]=useState(false),[deep,setDeep]=useState(false);
+ const depths=useRef<DepthsHandle>(null),scene=useRef<HTMLDivElement>(null),[size,setSize]=useState({room:0,unit:56});
+ const pick=(id:string)=>setActive(active===id?"":id);
+ const baits=useMemo<Sunk[]>(()=>found.map(b=>({id:b.id,kind:trickOf(b.techniques[0].code)?.kind||"hook",name:b.text,bbox:b.bbox,weight:b.contribution})),[found]);
+ useLayoutEffect(()=>{
+  const fit=()=>{const w=scene.current?.offsetWidth||0,h=Math.min(innerHeight*.72,w*scan.height/scan.width);if(w)setSize({room:Math.max(h,400),unit:Math.min(70,w/Math.max(6,baits.length*1.6+2))})};
+  fit();const ro=new ResizeObserver(fit);ro.observe(scene.current!);return()=>ro.disconnect();
+ },[scan]);
+ useEffect(()=>depths.current?.to(deep?1:0),[deep]);
+ const {heatmap,...plain}=scan;
+ return <>
+  <header className="title verdict"><h1>{n?`${n} ${plural(n,"уловка","уловки","уловок")} на этом снимке`:"Уловок не нашлось"}</h1>
+   <div className="row"><button className="secondary" onClick={shot.reset}>Другой снимок</button><button className="secondary" onClick={()=>onSave("Снимок экрана",shot.file?.name||"Снимок",plain)}>Сохранить</button></div>
+   {n?<p>Индекс давления <span className="score">{dec(scan.awmi)}</span> из 1. <a href={href("info")}>Что это значит</a></p>:<p>Но сайту это не гарантия: Крючок знает не все уловки. <span className="score" hidden>{dec(scan.awmi)}</span></p>}
+  </header>
+  <div className="board">
+   <section className="stage">
+    <div ref={scene} style={{minHeight:deep?size.room:undefined}}>
+     <Depths ref={depths} width={scan.width} height={scan.height} baits={baits} room={size.room} unit={size.unit} active={hover||active}>
+      <Picture url={shot.url} scan={scan} found={found} active={hover||active} pick={pick} eyes={eyes&&!deep}/>
+     </Depths>
+    </div>
+    <div className="tools">
+     <Switch label="Куда упадёт взгляд" checked={eyes&&!deep} onChange={on=>{setEyes(on);if(on)setDeep(false)}}/>
+     {n>0&&<Switch label="Заглянуть под воду" checked={deep} onChange={setDeep}/>}
+     {(eyes||deep)&&<p className="muted small">{deep?"Чем глубже висит приманка, тем сильнее фраза бросается в глаза.":"Чем гуще голубой, тем раньше туда посмотрят. Это прогноз модели, ваш взгляд никто не записывал."}</p>}
+    </div>
+   </section>
+   <section>
+    {n>0&&<ol className="found">{found.map((b,i)=>{const open=b.id===active;return <li key={b.id} style={paint(b.techniques[0].code)} onPointerEnter={()=>setHover(b.id)} onPointerLeave={()=>setHover("")}>
+     <button aria-expanded={open} onClick={()=>pick(b.id)}><b className="number">{i+1}</b><span><Marked text={b.text.slice(0,220)} techniques={b.techniques}/><small>{b.techniques.map(t=>trickOf(t.code)?.name||t.name).join(", ")}</small></span></button>
+     {open&&<div className="detail">{b.techniques.map(t=><p key={t.code}>{t.explanation} {t.advice}</p>)}<p className="small muted">Надпись забирает {pct(b.attention)} внимания, её вклад в индекс {dec(b.contribution,3)}.</p></div>}
+    </li>})}</ol>}
+    {rest.length>0&&<details className="rest" open={!n}><summary>{n?"Остальной текст":"Весь текст"} со снимка ({rest.length})</summary>{rest.map(b=><p key={b.id}>{b.text}</p>)}</details>}
+    <ShotError shot={shot}/>
+   </section>
+  </div>
+ </>;
+}
+
+export function Screenshot({shot,onSave}:{shot:Shot;onSave:(mode:string,title:string,result:unknown)=>void}){
+ return shot.result&&!shot.busy?<Result key={shot.url} shot={shot} scan={shot.result} onSave={onSave}/>:<Drop shot={shot}/>;
 }

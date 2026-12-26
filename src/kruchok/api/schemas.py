@@ -10,7 +10,7 @@ class TextIn(BaseModel):
 
 
 class SourceIn(BaseModel):
-    url: str = Field(max_length=1000)
+    url: str = Field(default="", max_length=1000)
     title: str = Field(default="", max_length=300)
     snippet: str = Field(default="", max_length=1600)
     author: str = Field(default="", max_length=160)
@@ -41,6 +41,8 @@ class CheckRequest(BaseModel):
     mode: Literal["search", "verify", "compare", "advertising"] = "verify"
     allow_search: StrictBool = False
     allow_source_read: StrictBool = False
+    # Искать ещё на английском и испанском и перевести найденное.
+    abroad: StrictBool = False
     sources: list[SourceIn] = Field(default_factory=list, max_length=8)
     origin: OriginIn | None = None
 
@@ -118,6 +120,8 @@ class PublicationResponse(BaseModel):
     fragments: list[str]
     review: dict[str, Any] | None = None
     evidence: dict[str, Any] | None = None
+    language: str = ""
+    russian: dict[str, str] | None = None
 
 
 class FactResponse(BaseModel):

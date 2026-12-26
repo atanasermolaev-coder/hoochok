@@ -14,6 +14,23 @@
 - UEyes, Jiang et al., CHI 2023 https://userinterfaces.aalto.fi/ueyeschi23/. Набор шире мобильных экранов; потенциальное дальнейшее исследование. Не включён. 
 - PaddleOCR/EasyOCR и pretrained ruBERT/XLM-RoBERTa из ПР1–ПР2: альтернативы. Вместо них в этой поставке Tesseract и лёгкая baseline M1 без многогигабайтных весов, явное ограничение.
 
+### Поиск для «Правда ли это», проверено 26.12.2026
+- Google Fact Check Tools: подключён. Разборы на русском нашлись для 10 из 48 фраз, в основном школьных фактов и старых мифов, и для 7 из 14 слухов из новостей и чатов. Чаще всего это «Проверено.Медиа» и «Лапша Медиа». Похожий разбор не значит, что неверна сама фраза, поэтому вывод Крючок даёт только при точном совпадении.
+- Tavily Search API https://docs.tavily.com/: отвечает на русском и без ключа, но [условия](https://www.tavily.com/terms) запрещают доступ пользователям из России и разрешают обучать модели на присланных запросах. Не используется.
+- «Лапша Медиа» и Naked Science: robots.txt закрывает поиск для программ. Не используются.
+- «XX2 век», «Нейроновости», «Медфронт», Комиссия РАН по борьбе с лженаукой, Factcheck.kg: поиск открыт, но на 48 проверочных утверждениях что-то нашлось только для девяти, и почти всё не по теме. Не используются.
+- Небольшие открытые модели, которые решают, подтверждает ли отрывок фразу. Проверены на отрывках Википедии к 48 утверждениям с известным ответом (28 ложных, 20 верных), порог уверенности 0,7:
+
+  | Модель | Размер | Верно | Ошибок | Промолчала |
+  |---|---|---|---|---|
+  | [rubert-base-cased-nli-threeway](https://huggingface.co/cointegrated/rubert-base-cased-nli-threeway), int8 | 179 МБ | 17 | 14 | 17 |
+  | [multilingual-MiniLMv2-L6-mnli-xnli](https://huggingface.co/MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli), int8 | 107 МБ | 6 | 2 | 40 |
+  | [mDeBERTa-v3-base-xnli-multilingual-nli-2mil7](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7), int8 | 339 МБ | 5 | 2 | 41 |
+
+  Статьи пересказывают миф, прежде чем его опровергнуть, и модель принимает пересказ за подтверждение. Не используются.
+- OpenRouter https://openrouter.ai/docs/: перевод фразы и найденного, ключ владельца сервера. Вывод нейросети по источникам пробовали 26.12.2026 и убрали: на 48 фразах Nemotron 3.5 Super дал 31 верный ответ, 0 ошибок, 12 раз промолчал.
+- Yandex Search API https://aistudio.yandex.ru/ru/docs/search-api/pricing: платный, 488 ₽ за 1000 запросов, с готовым ответом 5080 ₽. Не подключён.
+
 ## Источники версии 1.1
 - Google Fact Check Tools, официальная документация: https://developers.google.com/fact-check/tools/api/ и https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search. Для API необходим личный ключ; платные сервисы не добавлены.
 - FactCheck.org, публичный REST-архив: https://www.factcheck.org/wp-json/wp/v2/posts; Chequeado, публичный REST-архив: https://chequeado.com/wp-json/wp/v2/posts. Запросы чтения, короткие выдержки из метаданных, ссылки на оригиналы, без копирования полного контента. Документация общего REST-формата: https://developer.wordpress.org/rest-api/reference/posts/. Доступность проверена HTTP 200; автоматический статус истины из этих архивов не выводится.

@@ -2,6 +2,7 @@
 
 from urllib.parse import urlparse, parse_qsl, urlencode
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from kruchok.domain.entities import (
     Publication,
@@ -16,10 +17,11 @@ from kruchok.domain.ports import (
     SearchUnavailable,
     SourceReadError,
     SourceReader,
+    Translator,
+    TranslatorSilent,
 )
 from kruchok.analysis.advertising import review_advertising
 
-from kruchok.config import google_enabled
 from kruchok.analysis.evidence import (
     review_verdict,
     normalize_claim,
@@ -27,6 +29,7 @@ from kruchok.analysis.evidence import (
     explicit_differences,
 )
 from kruchok.adapters.semantic import similarity, embed, MODEL_ID
+from kruchok.adapters.wikipedia import terms
 import numpy as np
 
 
@@ -136,7 +139,7 @@ def source_evidence(claim, source, semantic=None, excerpt=""):
         "differences": explicit_differences(
             claim, excerpt or source.get("snippet", ""), semantic
         ),
-        "note": "Совпадение слов, чисел или близость смысла — ориентир для чтения оригинала, не вероятность истинности.",
+        "note": "Похожие слова ещё не значат, что материал подтверждает утверждение. Откройте его и прочитайте.",
     }
 
 
@@ -165,7 +168,7 @@ def compare(sources):
             shared = ta & tb
             union = ta | tb
             jaccard = len(shared) / len(union) if union else 0
-            same_url = canonical_identity(a["url"]) == canonical_identity(b["url"])
+            same_url = bool(a["url"]) and canonical_identity(a["url"]) == canonical_identity(b["url"])
             same = bool(da and da == db)
             numbers = lambda s: sorted(set(re.findall(r"\b\d+(?:[.,]\d+)?\b", s)))
             na, nb = (
@@ -199,23 +202,23 @@ def compare(sources):
             if same_url:
                 relation = "тот же материал"
             elif opposite:
-                relation = "возможное противоречие: различается отрицание; проверьте контекст и исходные цитаты"
+                relation = "возможное противоречие: в одном тексте есть «не», в другом нет"
             elif na and nb and set(na) != set(nb) and jaccard >= 0.25:
-                relation = "различаются числа; проверьте единицы, период и контекст"
+                relation = "различаются числа: проверьте, что речь об одном и том же"
             elif common_origins:
-                relation = "указана общая ссылка на первичный материал; независимость не установлена"
+                relation = "у обоих общая ссылка на один первоисточник"
             elif same:
-                relation = "один домен; независимость не установлена"
+                relation = "один домен: это материалы одного сайта"
             elif jaccard >= 0.75 and len(shared) >= 5:
-                relation = "возможная перепечатка/общий источник"
+                relation = "похоже на перепечатку"
             elif semantic is not None and semantic >= 0.72:
-                relation = "возможная смысловая близость; согласие, противоречие и независимость не доказаны"
+                relation = "говорят о похожем"
             elif jaccard >= 0.25:
                 relation = (
-                    "есть общая лексика; содержательное подтверждение не установлено"
+                    "есть общие слова"
                 )
             else:
-                relation = "недостаточно общего текста для сопоставления"
+                relation = "общего почти нет"
             rows.append(
                 {
                     "a": i,
@@ -245,12 +248,12 @@ def _source_as_publication(source: dict) -> Publication:
     fragments = tuple(str(v)[:180] for v in (source.get("fragments") or [])[:5])
     return Publication(
         title=source.get("title", "Материал")[:300],
-        url=source["url"],
+        url=source.get("url", ""),
         snippet=source.get("snippet", "")[:1600],
         author=source.get("author", "Не указан")[:160],
         date=source.get("date", "")[:30],
         provider="Материал пользователя",
-        source_type="предоставленная выдержка, проверьте оригинал",
+        source_type="ваш отрывок",
         source_kind="user_material",
         origins=origins,
         fragments=fragments,
@@ -260,9 +263,36 @@ def _source_as_publication(source: dict) -> Publication:
 class FactChecker:
     """PR6 flow: describe -> build queries -> match -> decide -> FactResult."""
 
-    def __init__(self, search_port: SearchPort, reader: SourceReader | None = None):
+    def __init__(
+        self,
+        search_port: SearchPort,
+        reader: SourceReader | None = None,
+        translator: Translator | None = None,
+    ):
         self.search_port = search_port
         self.reader = reader
+        self.translator = translator
+
+    def _look_abroad(self, claim):
+        """Та же фраза на других языках. Без перевода на русский ничего отсюда не показываем."""
+        own = "ru" if re.search("[а-яё]", claim, re.I) else "en"
+        phrases = self.translator.translate(claim, [x for x in ("en", "es") if x != own])
+
+        def one(item):
+            try:
+                response = self.search_port.find_abroad(item[1], item[0])
+            except SearchUnavailable:
+                return [], []
+            return response.publications[:4], response.errors
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            answers = list(pool.map(one, phrases.items()))
+        found = list({canonical_identity(p.url): p for rows, _ in answers for p in rows}.values())
+        errors = [e for _, silent in answers for e in silent]
+        if not found:
+            return phrases, [], errors
+        words = self.translator.to_russian([p.to_dict() for p in found])
+        return phrases, [replace(p, russian=w) for p, w in zip(found, words) if w], errors
 
     def _describe_source(self, origin, claim, allow_source_read, warnings):
         origin = origin or {}
@@ -276,7 +306,7 @@ class FactChecker:
         source = _source_as_publication(origin)
         if not source.author or not source.date:
             warnings.append(
-                "В исходной публикации не указаны автор и/или дата; используются доступные сведения."
+                "На странице не указаны автор или дата."
             )
         return source
 
@@ -377,11 +407,14 @@ class FactChecker:
         sources=None,
         origin=None,
         allow_source_read=False,
+        abroad=False,
     ):
         checked = utc_now()
-        warnings = [
-            "Независимость источников и подлинность пользовательских выдержек не установлены."
-        ]
+        warnings = (
+            ["Тексты, которые вы вставили сами, Крючок не проверяет."]
+            if sources
+            else []
+        )
         origin_source = self._describe_source(
             origin, claim, allow_source_read, warnings
         )
@@ -390,10 +423,16 @@ class FactChecker:
         )
         publications = []
         for item in sources or []:
-            if not safe_url(item.get("url", "")):
+            # Для сравнения хватает самого текста, ссылка не обязательна.
+            if not safe_url(item.get("url", "")) and (item.get("url") or mode != "compare"):
                 continue
             publication = _source_as_publication(item)
-            if allow_source_read and self.reader is not None and remaining_reads > 0:
+            if (
+                allow_source_read
+                and self.reader is not None
+                and remaining_reads > 0
+                and publication.url
+            ):
                 try:
                     remaining_reads -= 1
                     publication = self.reader.read(publication.url, claim)
@@ -407,6 +446,7 @@ class FactChecker:
             publications.append(origin_source)
         errors = []
         queried = []
+        phrases, untranslated = {}, ""
         if allow_search:
             remote = []
             for i, query in enumerate(self._build_queries(claim)):
@@ -419,8 +459,17 @@ class FactChecker:
                     if i == 0:
                         raise
                     warnings.append(
-                        "Дополнительный поисковый запрос недоступен; использовано то, что удалось получить."
+                        "Часть поиска не сработала. Показываем то, что нашлось."
                     )
+            if abroad and mode == "verify":
+                try:
+                    if self.translator is None:
+                        raise TranslatorSilent("Перевод на этом сервере не подключён.")
+                    phrases, foreign, silent = self._look_abroad(claim)
+                    remote.extend(foreign)
+                    errors.extend(silent)
+                except TranslatorSilent as exc:
+                    untranslated = str(exc)
             publications = remote + publications
         if (
             allow_source_read
@@ -466,7 +515,8 @@ class FactChecker:
                     * len(details.get("matching_numbers", []))
                     / len(details["claim_numbers"])
                 )
-            return priority, -combined
+            # Справочники уже отсортированы поиском, свой порядок им не навязываем.
+            return priority, -combined if priority < 3 else 0
 
         if mode != "compare":
             publications.sort(key=rank)
@@ -475,7 +525,7 @@ class FactChecker:
         for p in publications:
             review = p.review or {}
             key = (
-                canonical_identity(p.url),
+                canonical_identity(p.url) if p.url else p.snippet,
                 review.get("claim", ""),
                 review.get("rating", ""),
             )
@@ -484,9 +534,19 @@ class FactChecker:
                 unique.append(p)
         publications = unique[:30]
         verdict, reviews, msg, evidence = self._decide(claim, publications)
-        if mode in ("search", "compare"):
+        if mode != "verify":
             verdict = Verdict.UNVERIFIED
-            msg = "Подбор и сопоставление материалов не являются самостоятельным доказательством истинности тезиса."
+            msg = {
+                "search": "Это подборка материалов по теме. Правда это или нет, она не решает.",
+                "compare": "Крючок сверил числа, слова и отрицания. Кто из авторов прав, он не решает.",
+                "advertising": "Правда ли это, по одной фразе не узнать. Вот что стоит спросить у продавца.",
+            }[mode]
+        elif not reviews and any(p.source_kind == "claim_review" for p in publications):
+            msg = "Именно эту фразу редакции не разбирали, но разбирали похожие. Прочитайте, что они решили."
+        elif not reviews and publications:
+            msg = "Готового ответа нет. Прочитайте отрывки и решите сами."
+        elif not reviews and allow_search:
+            msg = "Напишите короче или другими словами. Лучше всего ищутся два-четыре главных слова."
         origin = origin or {}
         origin_info = {
             "url": origin_source.url if origin_source else None,
@@ -495,14 +555,10 @@ class FactChecker:
             "date": origin_source.date if origin_source else "",
             "origins": list(origin_source.origins) if origin_source else [],
             "fragments": list(origin_source.fragments) if origin_source else [],
-            "note": "Сведения получены из выбранной публикации либо переданы браузером; независимость и подлинность не установлены.",
+            "note": "Данные взяты с самой страницы, мы их не проверяли.",
         }
-        if not allow_search:
-            warnings.append("Внешний поиск не разрешён для этого запроса.")
-        elif not google_enabled():
-            warnings.append(
-                "Google Fact Check Tools не настроен: требуется GOOGLE_FACTCHECK_API_KEY. Доступны публичные архивы фактчекеров и справочные источники без ключа."
-            )
+        if not allow_search and mode in ("verify", "search"):
+            warnings.append("В интернете не искали: вы не разрешили поиск.")
         result = FactResult(
             checked_at=checked,
             completed_at=utc_now(),
@@ -527,7 +583,7 @@ class FactChecker:
                         {
                             "url": row["url"],
                             "title": row["title"],
-                            "relation": "кандидат для проверки, не доказательство",
+                            "relation": "похоже по теме, проверьте сами",
                         }
                     )
             item["evidence_candidates"] = candidates[:3]
@@ -536,6 +592,9 @@ class FactChecker:
             "mode": mode,
             "origin": origin_info,
             "review_evidence": reviews,
+            "words": terms(claim) if queried else [],
+            "phrases": phrases,
+            "translation_error": untranslated,
             "advertising_review": ads,
             "comparison": compare(rows[:8]) if mode == "compare" else [],
             "search_used": allow_search,

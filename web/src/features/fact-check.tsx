@@ -1,15 +1,117 @@
-import React,{useEffect,useRef,useState} from "react";
+import React,{useState} from "react";
 import {useMutation,useQuery} from "@tanstack/react-query";
-import {api,Block,Scan,Check,Conditions,Technique,Source,verdicts} from "../api";
-import {history,saveEntry,removeEntry,clearHistory,Entry} from "../history";
-import {Note,Tech,pct,link} from "../components/ui";
-export function Fact({onSave}:{onSave:(m:string,t:string,r:unknown)=>void}){
- const [claim,setClaim]=useState(""),[mode,setMode]=useState("verify"),[allow,setAllow]=useState(false),[allowRead,setAllowRead]=useState(false),[readError,setReadError]=useState(""),[manual,setManual]=useState<Source[]>([]),[title,setTitle]=useState(""),[sourceUrl,setSourceUrl]=useState(""),[snippet,setSnippet]=useState("");
- const mut=useMutation({mutationFn:(data:{claim:string;mode:string;allow_search:boolean;allow_source_read:boolean;sources:Source[]})=>api<Check>("/check",data)});
- const r=mut.data;const submit=(nextMode=mode,src=manual,consent=allow)=>{setMode(nextMode);mut.mutate({claim,mode:nextMode,allow_search:consent,allow_source_read:allowRead,sources:src});setAllow(false);setAllowRead(false)};
- async function readSource(){if(!link(sourceUrl)||manual.length>=8)return;setReadError("");try{const source=await api<Source>("/source",{url:sourceUrl,claim,allow_read:true});setManual(m=>[...m,source].slice(0,8));setTitle("");setSourceUrl("");setSnippet("");}catch(e){setReadError(e instanceof Error?e.message:"Не удалось прочитать публикацию")}}
- function add(){if(!link(sourceUrl)||!snippet.trim()||manual.length>=8)return;setManual([...manual,{url:sourceUrl,title:title||sourceUrl,snippet}]);setTitle("");setSourceUrl("");setSnippet("")}
- return <><header className="section-title"><div><p className="eyebrow">03 / ИСТОЧНИКИ</p><h1>Проверьте основания</h1><p>Найдите альтернативные публикации или сопоставьте их выдержки.</p></div></header><div className="grid"><section className="card"><label>Утверждение<textarea rows={4} maxLength={2000} value={claim} onChange={e=>{setClaim(e.target.value);mut.reset()}} placeholder="Введите проверяемый тезис, например о высадке на Луну"/></label><label>Режим<select value={mode} onChange={e=>setMode(e.target.value)}><option value="verify">Проверить утверждение</option><option value="search">Найти публикации</option><option value="compare">Сравнить материалы</option><option value="advertising">Рекламное обещание</option></select></label><div className="consent"><label><input type="checkbox" checked={allow} onChange={e=>setAllow(e.target.checked)}/> Разрешаю внешний поиск для этого запроса</label><p className="small muted">Текст утверждения (до 350 символов) уйдёт во внешние API: Google Fact Check (если настроен), FactCheck.org, Chequeado, Wikipedia и Crossref. Не передавайте персональные данные.</p><label><input type="checkbox" checked={allowRead} onChange={e=>setAllowRead(e.target.checked)}/> Разрешаю чтение публичных статей FactCheck.org/Chequeado для этой проверки</label><p className="small muted">Только фиксированные публичные домены, без параметров и редиректов. Извлекаются короткие выдержки и связанные ссылки.</p></div><button className="primary full" disabled={!claim.trim()||mut.isPending} onClick={()=>submit()}>{mut.isPending?"Ищем и сопоставляем…":"Проверить"}</button>{mut.error&&<p role="alert" className="error">{mut.error.message}</p>}</section><section className="card"><h2>Добавить материал</h2><p className="muted small">Для FactCheck.org/Chequeado можно явно прочитать ссылку. Для других сайтов вставьте цитату вручную.</p><label>Название<input value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Ссылка<input type="url" value={sourceUrl} onChange={e=>setSourceUrl(e.target.value)} placeholder="https://..."/></label><label>Выдержка<textarea value={snippet} onChange={e=>setSnippet(e.target.value)} maxLength={1600} rows={3}/></label><button className="secondary" disabled={!link(sourceUrl)||!snippet.trim()||manual.length>=8} onClick={add}>Добавить ({manual.length}/8)</button><button className="secondary" disabled={!link(sourceUrl)||manual.length>=8} onClick={()=>void readSource()}>Прочитать публичную ссылку</button>{readError&&<p role="alert" className="error">{readError}</p>}{manual.map((s,i)=><div className="row" key={i}><span>{s.title.slice(0,80)}</span><button className="ghost" onClick={()=>setManual(manual.filter((_,j)=>i!==j))}>Удалить</button></div>)}</section></div>
- {r&&<section className="card"><div className="row wrap"><h2>{verdicts[r.verdict]||r.verdict}</h2>{!(r.mode==="verify"&&r.verdict==="unverified")&&<button className="secondary" onClick={()=>onSave(r.mode,claim,r)}>Сохранить</button>}</div><Note>{r.explanation}</Note>{r.mode==="verify"&&r.verdict==="unverified"&&<p className="small muted">Непроверенный вывод не сохраняется как завершённая проверка источника. Можно сохранить самостоятельное сравнение материалов.</p>}{r.advertising_review?.length? <><h3>Что нужно проверить в обещании</h3>{r.advertising_review.map((a,i)=><div className="source" key={i}><strong>{a.kind}</strong><p className="quote">{a.quote}</p><p>{a.question} {a.requirements}</p><p className="muted small">{a.provided_hint?"Есть упоминание условия или методики, проверьте его содержание.":"В утверждении не найдены явные сведения о методике или условии."}</p>{a.evidence_candidates?.map(c=><p className="small" key={c.url}><a href={link(c.url)} target="_blank" rel="noreferrer">{c.title}</a> · {c.relation}</p>)}</div>)}</>:null}{r.provider_errors.length>0&&<p className="error">Часть источников недоступна: {r.provider_errors.join(", ")}</p>}<h3>Найденные материалы ({r.sources.length})</h3>{r.sources.map((s,i)=><div className="source" key={s.url}><div className="row"><span className="tag">#{i+1} {s.provider}</span><span className="muted small">{s.date||"Дата неизвестна"}</span></div><h3><a href={link(s.url)} target="_blank" rel="noreferrer">{s.title||s.url}</a></h3><p className="muted small">{s.author||"Автор неизвестен"} · {s.source_type}</p>{s.fragments?.filter(q=>q!==s.snippet).map((q,i)=><p className="quote" key={i}>{q}</p>)}{s.origins?.length?<details><summary>Связанные ссылки ({s.origins.length})</summary>{s.origins.map(u=><p key={u}><a href={link(u)} target="_blank" rel="noreferrer">{u}</a></p>)}</details>:null}{s.review?<><p className="quote">{s.review.claim}</p><p><strong>{s.review.publisher}: {s.review.rating}</strong> · {s.review.match==="exact"?"Совпадает формулировка":"Связанный тезис, не вердикт по вашему тексту"}</p></>:<p>{s.snippet||"Откройте оригинал для подробностей."}</p>}{s.evidence&&<><p className="muted small">Совпадающие термины: {s.evidence.shared_terms.join(", ")||"нет"} · {s.evidence.note}</p>{s.evidence.differences?.map((d,j)=><p key={j} className="small">{d.note} {d.unit&&`${d.claim_values?.join(", ")} / ${d.source_values?.join(", ")} (${d.unit})`}</p>)}{s.evidence.semantic_similarity!=null&&<div><p className="small">Смысловая близость (cos): {s.evidence.semantic_similarity.toFixed(2)} · локальная модель, не оценка истинности</p>{s.evidence.semantic_excerpt&&s.evidence.semantic_excerpt!==s.snippet&&<p className="quote">{s.evidence.semantic_excerpt}</p>}</div>}</>}</div>)}{r.sources.length>=2&&r.mode!=="compare"&&<button className="primary" onClick={()=>submit("compare",r.sources.slice(0,8).map(s=>({...s,snippet:s.review?.claim||s.snippet})),false)}>Сравнить найденные материалы</button>}
- {r.comparison.length>0&&<div className="scroll"><table><thead><tr><th>Материалы</th><th>Отношение</th><th>Выдержки</th><th>Числа</th></tr></thead><tbody>{r.comparison.map((x,i)=><tr key={i}><td>#{x.a+1} и #{x.b+1}</td><td>{x.relation}{x.semantic_similarity!=null&&<p className="small muted">Смысловая близость: {x.semantic_similarity.toFixed(2)}</p>}{x.differences?.map((d,j)=><p key={j} className="small">{d.note} {d.unit&&`${d.claim_values?.join(", ")} / ${d.source_values?.join(", ")} (${d.unit})`}</p>)}{x.common_origins?.map(u=><p key={u}><a href={link(u)} target="_blank" rel="noreferrer">Общая ссылка</a></p>)}{(x.dates_a||x.dates_b)&&<p className="small muted">Даты: {x.dates_a||"не указана"} / {x.dates_b||"не указана"}</p>}</td><td>{x.quote_a}<hr/>{x.quote_b}</td><td>{x.numbers_a.join(", ")||"—"} / {x.numbers_b.join(", ")||"—"}</td></tr>)}</tbody></table></div>}{r.warnings.map(x=><p key={x} className="muted small">{x}</p>)}</section>}</>
+import {api,Check} from "../api";
+import {Sounding} from "../components/sounding";
+import {link,pct} from "../components/ui";
+import {Hang} from "../tackle/tackle";
+import {FACT_MODES,PROMISES,byline,factTitle,said,silent,translated} from "../../../shared/facts";
+type Save=(m:string,t:string,r:unknown)=>void;
+const TABS=[
+ ["verify","Утверждение","Впишите то, в чём сомневаетесь. Крючок найдёт, что об этом известно."],
+ ["advertising","Реклама","Впишите обещание из рекламы. Крючок подскажет, чем продавец должен его подтвердить."],
+ ["compare","Два текста","Вставьте два текста об одном и том же. Крючок покажет, где они расходятся."],
+] as const;
+type Tab=typeof TABS[number][0];
+/** Все три вкладки живут одновременно: переключились и вернулись, а текст на месте. */
+export function Fact({onSave}:{onSave:Save}){
+ const [tab,setTab]=useState<Tab>("verify");
+ const head=(key:Tab)=><><header className="title"><h1>Правда ли это?</h1><p>{TABS.find(t=>t[0]===key)![2]}</p></header>
+  <fieldset className="switch"><legend className="hidden">Что проверить</legend>{TABS.map(([k,name])=><label key={k}><input type="radio" name={"fact-"+key} checked={tab===k} onChange={()=>setTab(k)}/>{name}</label>)}</fieldset></>;
+ return <>
+  <div className="tool" hidden={tab!=="verify"}><Claim head={head("verify")} onSave={onSave}/></div>
+  <div className="tool" hidden={tab!=="advertising"}><Advert head={head("advertising")} onSave={onSave}/></div>
+  <div className="tool" hidden={tab!=="compare"}><Two head={head("compare")} onSave={onSave}/></div>
+ </>;
+}
+type Part={head:React.ReactNode;onSave:Save};
+/** Enter отправляет, Shift+Enter переносит строку. */
+const enter=(go:()=>void)=>(e:React.KeyboardEvent)=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();go()}};
+
+const CLAIMS=[["про Луну","Высадку на Луну сняли в павильоне"],["про мозг","Человек использует мозг только на 10 процентов"],["про антибиотики","Антибиотики помогают от гриппа"]];
+function Claim({head,onSave}:Part){
+ const [claim,setClaim]=useState(""),[net,setNet]=useState(true),[far,setFar]=useState(false);
+ const info=useQuery({queryKey:["search-info"],staleTime:60000,queryFn:()=>api<{search:boolean;google:boolean;translator:boolean}>("/search-info")}),google=Boolean(info.data?.google),translator=Boolean(info.data?.translator),abroad=net&&far&&translator;
+ const mut=useMutation({mutationFn:(text:string)=>api<Check>("/check",{claim:text,mode:"verify",allow_search:true,allow_source_read:true,abroad},abroad?95000:60000)}),r=mut.data,quiet=r?silent(r):"";
+ const go=(text=claim)=>{if(!text.trim()||mut.isPending||!net)return;setClaim(text);mut.mutate(text)};
+ // Поменяли галочку: прежний ответ искали иначе, он больше не годится.
+ const tick=(set:(on:boolean)=>void)=>(e:React.ChangeEvent<HTMLInputElement>)=>{set(e.target.checked);if(r||mut.error)mut.reset()};
+ return <>
+  <div className="tool-main">{head}
+   <label className="big">Утверждение<textarea rows={3} maxLength={2000} value={claim} onChange={e=>{setClaim(e.target.value);if(r||mut.error)mut.reset()}} onKeyDown={enter(()=>go())} placeholder="Например: девять из десяти врачей советуют эту пасту"/></label>
+   <p className="tries">Примеры: {CLAIMS.map(([name,text])=><button key={name} className="link" disabled={mut.isPending||!net} onClick={()=>go(text)}>{name}</button>)}</p>
+   <div className="ticks">
+    <label className="tick"><input type="checkbox" checked={net} disabled={mut.isPending} onChange={tick(setNet)}/><span>Искать в интернете<small>{google?"Google и Википедия":"Википедия"} увидят эту фразу</small></span></label>
+    {translator&&<label className="tick"><input type="checkbox" checked={net&&far} disabled={mut.isPending||!net} onChange={tick(setFar)}/><span>Искать и за рубежом<small>Нейросеть переведёт фразу и найденное, это дольше</small></span></label>}
+   </div>
+   <button className="primary" disabled={!claim.trim()||mut.isPending||!net} onClick={()=>go()}>{mut.isPending?abroad?"Ищем и переводим…":"Ищем…":"Проверить"}</button>
+   <p className="muted small">{net?"Не пишите в утверждении ничего личного: оно уйдёт в интернет.":"Без поиска в интернете проверить фразу не получится. Включите первую галочку."}</p>
+   {mut.error&&<p role="alert" className="error">{mut.error.message}</p>}
+  </div>
+  <div className="tool-side"><Sounding claim={claim} google={google} net={net} abroad={abroad} result={r} busy={mut.isPending}/></div>
+  {r&&<section className="result tool-wide" aria-live="polite">
+   <div className="row spread"><h2>{factTitle(r)}</h2>{r.sources.length>0&&<button className="secondary" onClick={()=>onSave(FACT_MODES.verify,claim,r)}>Сохранить</button>}</div>
+   <p>{r.explanation}</p>
+   {quiet&&<p className="error">{quiet}</p>}
+   {r.translation_error&&<p className="error">За рубежом поискать не вышло. {r.translation_error}</p>}
+   {translated(r)&&<p className="muted small">{translated(r)}</p>}
+   {r.sources.map(s=>{const t=said(s);return <article className="source" key={s.url+(s.review?.claim||"")}>
+    <h3><a href={link(s.url)} target="_blank" rel="noreferrer">{t.title}</a></h3>
+    <p className="muted small">{byline(s)}</p>
+    {s.review?<><p className="passage">{t.claim}</p><p><strong>{s.review.publisher||"Редакция"}: {t.rating}.</strong> {s.review.match==="exact"?"Проверяли ровно это утверждение.":"Проверяли похожее утверждение."}</p></>
+     :<>{t.text&&<p>{t.text}</p>}{t.quotes.map(q=><blockquote className="passage" key={q}>{q}</blockquote>)}</>}
+   </article>})}
+  </section>}
+ </>;
+}
+
+const AD="Наш порошок на 50% эффективнее и гарантированно отстирывает любые пятна";
+function Advert({head,onSave}:Part){
+ const [text,setText]=useState(""),mut=useMutation({mutationFn:(claim:string)=>api<Check>("/check",{claim,mode:"advertising"})}),r=mut.data;
+ const go=(t=text)=>{if(!t.trim()||mut.isPending)return;setText(t);mut.mutate(t)};
+ const review=r?.advertising_review||[],vague=review.find(a=>!PROMISES.some(p=>p[0]===a.kind));
+ return <>
+  <div className="tool-main">{head}
+   <label className="big">Обещание<textarea rows={3} maxLength={2000} value={text} onChange={e=>{setText(e.target.value);mut.reset()}} onKeyDown={enter(()=>go())} placeholder="Например: волосы растут в два раза быстрее"/></label>
+   <div className="row actions"><button className="primary" disabled={!text.trim()||mut.isPending} onClick={()=>go()}>Разобрать</button><button className="secondary" onClick={()=>go(AD)}>Показать пример</button>{r&&<button className="secondary" onClick={()=>onSave(FACT_MODES.advertising,text,r)}>Сохранить</button>}</div>
+   {mut.error&&<p role="alert" className="error">{mut.error.message}</p>}
+   {vague&&<p role="status" className="advice"><strong>{vague.question}</strong> {vague.requirements}</p>}
+  </div>
+  <Side title={r?factTitle(r):"Что Крючок ищет"} note={r&&!vague?r.explanation:undefined}>{PROMISES.map(([kind,name,like])=>{
+   const hits=review.filter(a=>a.kind===kind);
+   return <Item key={kind} name={name} state={r?hits.length?"found":"absent":""} about={r?"нет в этой фразе":like}>
+    {hits.length>0&&<><p className="small muted">«{[...new Set(hits.map(a=>a.quote))].join("», «")}»</p><p><strong>{hits[0].question}</strong> {hits[0].requirements}</p></>}</Item>})}</Side>
+ </>;
+}
+
+const PAIR=["Лампа «Гриб» светит 8 часов на одной зарядке. Вернуть её можно в течение 14 дней.","Лампа «Гриб» светит 5 часов на одной зарядке. Вернуть её после покупки не получится."];
+function Two({head,onSave}:Part){
+ const [texts,setTexts]=useState(["",""]),ready=texts.every(t=>t.trim());
+ const mut=useMutation({mutationFn:(t:string[])=>api<Check>("/check",{claim:t[0].slice(0,200),mode:"compare",sources:t.map((snippet,i)=>({title:["Первый текст","Второй текст"][i],snippet}))})}),r=mut.data,c=r?.comparison[0];
+ const only=(a:string[]=[],b:string[]=[])=>a.filter(x=>!b.includes(x)).sort((x,y)=>parseFloat(x)-parseFloat(y)),first=only(c?.numbers_a,c?.numbers_b),second=only(c?.numbers_b,c?.numbers_a);
+ const has=(t="")=>t.toLowerCase().split(/[^a-zа-яё]+/).some(w=>["не","нет","без","нельзя","not","no","never","without"].includes(w)),denied=c?has(c.quote_a)!==has(c.quote_b):false;
+ return <>
+  <div className="tool-main">{head}
+   {texts.map((t,i)=><label key={i}>{i?"Второй текст":"Первый текст"}<textarea rows={4} maxLength={1600} value={t} onChange={e=>{setTexts(texts.map((x,j)=>i===j?e.target.value:x));mut.reset()}} placeholder={i?"Та же новость или товар с другого сайта":"Новость, описание товара или условия"}/></label>)}
+   <div className="row actions"><button className="primary" disabled={!ready||mut.isPending} onClick={()=>mut.mutate(texts)}>Сравнить</button><button className="secondary" onClick={()=>{setTexts(PAIR);mut.mutate(PAIR)}}>Показать пример</button>{r&&<button className="secondary" onClick={()=>onSave(FACT_MODES.compare,texts[0].slice(0,80),r)}>Сохранить</button>}</div>
+   {mut.error&&<p role="alert" className="error">{mut.error.message}</p>}
+  </div>
+  <Side title={r?factTitle(r):"Что Крючок сверяет"} note={r?.explanation}>
+   <Item name="Числа" state={c?first.length||second.length?"found":"absent":""} about={c?"не расходятся":"цены, сроки, проценты"}>
+    {first.length>0&&<p>Только в первом: {first.join(", ")}</p>}{second.length>0&&<p>Только во втором: {second.join(", ")}</p>}</Item>
+   <Item name="Отрицания" state={c?denied?"found":"absent":""} about={c?"не расходятся":"«не», «нет», «нельзя»"}>
+    {denied&&<p>Есть только {has(c!.quote_a)?"в первом":"во втором"}. Возможно, тексты говорят обратное.</p>}</Item>
+   <Item name="Общие слова" state={c?"found":""} about="не перепечатка ли это">
+    {c&&<p>{c.overlap>=.75?"Почти все одинаковые: похоже на перепечатку.":c.overlap<.1?"Почти нет. Кажется, тексты о разном.":`Совпадает ${pct(c.overlap)}.`}</p>}</Item>
+  </Side>
+ </>;
+}
+
+function Side({title,note,children}:{title:string;note?:string;children:React.ReactNode}){
+ return <div className="tool-side">
+  <div className="trap" aria-hidden="true"><Hang kind="sinker" style={{"--u":58} as React.CSSProperties}/></div>
+  <section className="checklist" aria-live="polite"><h2>{title}</h2><ul>{children}</ul>{note&&<p className="muted small">{note}</p>}</section>
+ </div>;
+}
+function Item({name,about,state,children}:{name:string;about:string;state:string;children?:React.ReactNode}){
+ return <li className={state}><strong>{name}</strong>{state!=="found"&&<span className="small muted">{about}</span>}{children}</li>;
 }

@@ -135,6 +135,8 @@ class Publication:
     fragments: tuple[str, ...] = ()
     review: dict | None = None
     evidence: dict | None = None
+    language: str = ""  # пусто, если искали на языке самой фразы
+    russian: dict | None = None  # перевод: title, text, rating
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Publication:
@@ -151,6 +153,8 @@ class Publication:
             fragments=tuple(data.get("fragments", ())),
             review=data.get("review"),
             evidence=data.get("evidence"),
+            language=data.get("language", ""),
+            russian=data.get("russian"),
         )
 
     def to_dict(self) -> dict:

@@ -10,6 +10,8 @@ RUN pip install --no-cache-dir --no-deps .
 COPY models ./models
 COPY web/dist ./web/dist
 COPY demo ./demo
+COPY extension/dist ./extension/dist
+COPY extension/dist-firefox ./extension/dist-firefox
 RUN useradd --system --uid 10001 --create-home kruchok
 USER 10001
 EXPOSE 8000

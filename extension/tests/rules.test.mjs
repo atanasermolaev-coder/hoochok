@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {build} from "esbuild";
 const result=await build({entryPoints:["src/shared.ts"],bundle:true,format:"esm",write:false,platform:"node"});
 const shared=await import("data:text/javascript;base64,"+Buffer.from(result.outputFiles[0].text).toString("base64"));
@@ -19,3 +20,13 @@ test("remote API configuration requires HTTPS and no credentials/path",()=>{asse
 test("trial converts to explicit billed period",()=>assert.ok(detect("Free trial for 7 days. Then $9.99 per month","purchase").some(x=>x.code==="V1-trial-convert")));
 test("free delivery is not a paid trial",()=>assert.ok(!detect("Free delivery in 7 days, then order again","purchase").some(x=>x.code==="V1-trial-convert")));
 test("manual cancellation channel",()=>assert.ok(detect("Cancel your subscription by phone or call us","purchase").some(x=>x.code==="V1-cancel-channel")));
+
+// Фразы с главной страницы сайта: расширение должно видеть то же, что обещает сайт.
+const lures=await readFile(new URL("../../web/src/lures.ts",import.meta.url),"utf8");
+const examples=[...lures.matchAll(/code:"(K\d)".*?bait:"([^"]+)",honest:"([^"]+)"/g)];
+test("site examples are parsed",()=>assert.equal(examples.length,8));
+for(const [,code,bait,honest] of examples)test("site example "+code,()=>{assert.ok(detect(bait,"signals").some(x=>x.code===code),bait);assert.equal(detect(honest,"signals").length,0,honest)});
+
+// Условия, как их пишут на самом деле. Правила общие с сервером, см. tests/test_conditions_ru.py.
+for(const [phrase,code] of [["По окончании подписка продлевается автоматически","V1-renewal"],["За выставление счёта взимается комиссия 49 рублей","V1-extra"],["Средства за неиспользованный период не возвращаются","V1-refund"]])test("real terms "+code,()=>assert.ok(detect(phrase,"purchase").some(x=>x.code===code),phrase));
+for(const [phrase,code] of [["Срок хранения сведений не ограничен","V2-retention"],["Данные передаются в рекламных целях","V2-ads"]])test("real policy "+code,()=>assert.ok(detect(phrase,"privacy").some(x=>x.code===code),phrase));

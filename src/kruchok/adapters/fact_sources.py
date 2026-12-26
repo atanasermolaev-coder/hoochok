@@ -6,8 +6,10 @@ optional authenticated API; the key remains server-side and is never returned.
 
 from __future__ import annotations
 
-import os
 import re
+
+from kruchok.adapters.wikipedia import coverage, shorten, terms
+from kruchok.config import google_enabled, google_key  # noqa: F401
 from kruchok.analysis.evidence import (
     public_url,
     normalize_claim,
@@ -17,14 +19,14 @@ from kruchok.analysis.evidence import (
 )
 
 GOOGLE_ENDPOINT = "https://factchecktools.googleapis.com/v1alpha1/claims:search"
+# Архивы редакций ищут только на своём языке, поэтому русское утверждение туда не отправляем.
 PUBLISHERS = {
     "FactCheck.org": "https://www.factcheck.org/wp-json/wp/v2/posts",
     "Chequeado": "https://chequeado.com/wp-json/wp/v2/posts",
 }
 
 
-def google_enabled() -> bool:
-    return bool(os.environ.get("GOOGLE_FACTCHECK_API_KEY", "").strip())
+PUBLISHER_LANGUAGE = {"FactCheck.org": "en", "Chequeado": "es"}
 
 
 def extract_google(response: dict, query: str, clean) -> list[dict]:
@@ -77,18 +79,62 @@ def extract_google(response: dict, query: str, clean) -> list[dict]:
     return results
 
 
-def google_claims(client, query: str, clean) -> list[dict]:
-    key = os.environ.get("GOOGLE_FACTCHECK_API_KEY", "").strip()
+def google_claims(client, query: str, clean, language: str = "") -> list[dict]:
+    key = google_key()
     if not key:
         return []
     # Header avoids including the key in URL/proxy access logs.
     response = client.get(
         GOOGLE_ENDPOINT,
-        params={"query": query, "pageSize": 10},
+        params={
+            "query": query,
+            "pageSize": 10,
+            # По-русски отвечаем русскими разборами: остальные человек может не прочитать.
+            **({"languageCode": language} if language else {}),
+        },
         headers={"X-Goog-Api-Key": key, "Accept": "application/json"},
     )
     response.raise_for_status()
     return extract_google(response.json(), query, clean)
+
+
+# Глаголы в разборе почти всегда другие: «бьёт» и «ударяет», «растут» и «становятся».
+VERB = re.compile(
+    r"(?:ет|ит|ют|ут|ат|ят|ал|ала|али|ел|ели|ил|ила|или|ыл|ыла|ться|тся|ать|ить|еть)$"
+)
+
+
+def main_words(claim: str, count: int = 2) -> str:
+    """Числа и самые длинные слова, кроме глаголов, в том же порядке."""
+    found = terms(claim)
+    named = [w for w in found if w.isdigit() or not VERB.search(w)] or found
+    best = sorted(named, key=lambda w: (not w.isdigit(), -len(w)))[:count]
+    return " ".join(w for w in named if w in best)
+
+
+def google_reviews(client, claim: str, clean, language: str = "") -> list[dict]:
+    """Разборы этой фразы и близких к ней. Целая фраза находит мало, тогда спрашиваем двумя словами."""
+    wanted = terms(claim)
+
+    def near(row: dict) -> float:
+        review = row["review"]
+        return 2 if review["match"] == "exact" else coverage(wanted, review["claim"])
+
+    for query in dict.fromkeys([claim, main_words(claim)]):
+        if not query:
+            continue
+        rows = google_claims(client, query, clean, language)
+        for row in rows:
+            review = row["review"]
+            same = normalize_claim(review["claim"]) == normalize_claim(claim)
+            review["match"] = "exact" if same else "related"
+            # Некоторые издания вместо оценки присылают целый абзац.
+            review["rating"] = shorten(review["rating"], 160)
+        # Google отдаёт и то, где совпало одно слово: такие разборы только путают.
+        close = sorted((r for r in rows if near(r) >= 0.6), key=near, reverse=True)
+        if close:
+            return close[:5]
+    return []
 
 
 def publisher_articles(client, publisher: str, query: str, clean) -> list[dict]:

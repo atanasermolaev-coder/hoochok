@@ -15,13 +15,39 @@ export function visible(el: HTMLElement): boolean {
     }
     return true;
 }
+/** Можно ли читать этот элемент: он виден, это не поле ввода, и рядом нет личных данных. */
+function open(el:HTMLElement):boolean {
+    if(!visible(el)||el.closest('input,textarea,select,script,style,[contenteditable],[aria-hidden="true"]')||el.querySelector(PERSONAL_FIELD))return false;
+    return !el.closest<HTMLLabelElement>("label")?.control?.matches(PERSONAL_FIELD);
+}
+const clean=(text:string)=>{const value=text.replace(/\s+/g," ").trim();return PII.test(value)?"":value};
 export function safeText(el: HTMLElement): string {
-    if(!visible(el)||el.closest('input,textarea,select,script,style,[contenteditable],[aria-hidden="true"]'))return "";
-    if(el.querySelector(PERSONAL_FIELD))return "";
-    const label=el.closest<HTMLLabelElement>("label");
-    if(label?.control?.matches(PERSONAL_FIELD))return "";
-    const value=(el.innerText||el.getAttribute("aria-label")||"").replace(/\s+/g," ").trim();
-    return PII.test(value)?"":value;
+    return open(el)?clean(el.innerText||el.getAttribute("aria-label")||""):"";
+}
+const SKIP=new Set(["SCRIPT","STYLE","NOSCRIPT","TEMPLATE","TEXTAREA","SELECT","OPTION","TITLE","KRUCHOK-MARKS"]);
+export type TextBlock={el:HTMLElement;text:string};
+/**
+ * Куски текста так, как их видит человек: абзац, пункт списка, кнопка, подпись.
+ * Идём от самого текста вверх до ближайшего блока, поэтому неважно, какими тегами свёрстана страница.
+ * У вложенных блоков текст не повторяется: каждая фраза попадает в список один раз.
+ */
+export function textBlocks(limit:number):TextBlock[]{
+    const found=new Map<HTMLElement,string>(),inline=new Map<HTMLElement,boolean>();let last:HTMLElement|undefined;
+    const isInline=(el:HTMLElement)=>{let known=inline.get(el);if(known===undefined)inline.set(el,known=/^(?:inline|contents)/.test(getComputedStyle(el).display));return known};
+    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);
+    for(let n=walk.nextNode();n;n=walk.nextNode()){
+        if(!(n instanceof Text)){
+            if((n as Element).tagName==="BR"&&last)found.set(last,found.get(last)+" ");
+            // Кнопка-картинка: текста внутри нет, но есть подпись.
+            else if(n instanceof HTMLElement&&n.hasAttribute("aria-label")&&!n.textContent?.trim()&&found.size<limit)found.set(n,n.getAttribute("aria-label")!);
+            continue;
+        }
+        let el=n.parentElement;if(!el||SKIP.has(el.tagName))continue;
+        while(el.parentElement&&el!==document.body&&!/^(?:BUTTON|LABEL)$/.test(el.tagName)&&el.getAttribute("role")!=="button"&&isInline(el))el=el.parentElement;
+        const text=found.get(el);if(text===undefined&&(found.size>=limit||!n.data.trim()))continue;
+        found.set(el,(text||"")+n.data);last=el;
+    }
+    return Array.from(found,([el,text])=>({el,text:clean(text)})).filter(b=>b.text.length>=3&&/[\p{L}\d]/u.test(b.text)&&open(b.el));
 }
 export function safeHref(href: string): string|undefined {
     try{const u=new URL(href,location.href);if(!["http:","https:"].includes(u.protocol)||u.username||u.password||restricted(u.href))return;

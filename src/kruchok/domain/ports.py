@@ -23,6 +23,10 @@ class SearchUnavailable(RuntimeError):
     """External search was unavailable or rate limited."""
 
 
+class TranslatorSilent(RuntimeError):
+    """Перевести не вышло. Найденное по-русски от этого не зависит."""
+
+
 class OcrPort(Protocol):
     def recognize(self, image: Any) -> list[OcrLine]: ...
 
@@ -48,6 +52,17 @@ class SearchPort(ABC):
     @abstractmethod
     def find(self, query: str) -> SearchResponse:
         """Search documented providers using only explicit public query text."""
+
+    def find_abroad(self, query: str, language: str) -> SearchResponse:
+        """То же на другом языке. Кто так не умеет, ничего не находит."""
+        return SearchResponse([], [])
+
+
+class Translator(Protocol):
+    """Только переводит: фразу для поиска и найденное обратно. Правду от неправды не отличает."""
+
+    def translate(self, claim: str, languages: list[str]) -> dict[str, str]: ...
+    def to_russian(self, rows: list[dict]) -> list[dict | None]: ...
 
 
 class SourceReader(Protocol):

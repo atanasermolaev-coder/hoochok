@@ -16,11 +16,11 @@ def decode_image(data: bytes):
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(BytesIO(data)) as original:
                 if original.format not in {"PNG", "JPEG", "WEBP"}:
-                    raise InvalidImage("Поддерживаются PNG, JPEG, WebP.")
+                    raise InvalidImage("Нужна картинка PNG, JPEG или WebP.")
                 if original.width * original.height > MAX_PIXELS:
-                    raise InvalidImage("Изображение слишком большое (максимум 16 Мп).")
+                    raise InvalidImage("Картинка слишком большая: больше 16 мегапикселей.")
                 if getattr(original, "n_frames", 1) > 1:
-                    raise InvalidImage("Анимированные изображения не поддерживаются.")
+                    raise InvalidImage("Анимация не подойдёт, нужна обычная картинка.")
                 image = ImageOps.exif_transpose(original).convert("RGBA")
                 background = Image.new("RGBA", image.size, "white")
                 background.alpha_composite(image)
@@ -31,4 +31,4 @@ def decode_image(data: bytes):
         Image.DecompressionBombError,
         Image.DecompressionBombWarning,
     ) as exc:
-        raise InvalidImage("Не удалось декодировать изображение.") from exc
+        raise InvalidImage("Файл не открывается. Возможно, он повреждён.") from exc

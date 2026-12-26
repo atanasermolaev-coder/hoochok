@@ -25,7 +25,9 @@ def normalize_claim(value: str) -> str:
     No cross-language or fuzzy matching is allowed to produce a verdict.
     """
     value = unicodedata.normalize("NFC", value).casefold()
-    return re.sub(r"\s+", " ", value).strip().rstrip(".!?").strip()
+    value = re.sub(r"\s+", " ", value).strip().rstrip(".!?").strip()
+    # «Правда ли, что молния…?» — то же утверждение, только вопросом. «Ё» многие пишут как «е».
+    return re.sub(r"^правда ли,? что ", "", value).replace("ё", "е")
 
 
 # Publisher rating labels are not interchangeable. Only unambiguous exact labels
@@ -43,6 +45,7 @@ RATINGS = {
     "not true": "contradicted",
     "ложь": "contradicted",
     "неправда": "contradicted",
+    "фейк": "contradicted",
     "falso": "contradicted",
     "partly true": "partially_supported",
     "partially true": "partially_supported",
@@ -50,6 +53,8 @@ RATINGS = {
     "mostly true": "partially_supported",
     "частично правда": "partially_supported",
     "частично верно": "partially_supported",
+    "полуправда": "partially_supported",
+    "большей частью правда": "partially_supported",
     "verdadero a medias": "partially_supported",
 }
 
@@ -128,19 +133,19 @@ def review_verdict(claim: str, sources: list[dict]) -> tuple[str, list[dict], st
         return (
             "unverified",
             [],
-            "Нет совпадающей по формулировке опубликованной проверки с однозначным рейтингом. Найденные материалы — кандидаты для чтения, не доказательство.",
+            "Готового разбора именно этого утверждения не нашлось, поэтому вывода нет.",
         )
     if len(verdicts) > 1:
         return (
             "unverified",
             matched,
-            "Оценки редакций различаются. Сравните оригинальные проверки и контекст; автоматический итог не установлен.",
+            "Редакции оценили это по-разному, поэтому общего вывода нет. Сравните их разборы.",
         )
     verdict = next(iter(verdicts))
     return (
         verdict,
         matched,
-        "Итог отражает опубликованные оценки фактчекеров для совпадающего текста, а не самостоятельное доказательство истинности. Сверьте дату, условия и оригинальные материалы.",
+        "Так это утверждение оценили редакции, которые проверяют факты. Дату и подробности смотрите в самом разборе.",
     )
 
 
@@ -203,7 +208,7 @@ def explicit_differences(a: str, b: str, similarity: float | None = None) -> lis
                     "unit": unit,
                     "claim_values": sorted(aa[unit]),
                     "source_values": sorted(bb[unit]),
-                    "note": "Разные значения с одинаковой единицей; сравните объект, период и источник.",
+                    "note": "Числа расходятся. Проверьте, что речь об одном и том же предмете и сроке.",
                 }
             )
     neg = {"не", "нет", "без", "not", "never", "no", "without"}
@@ -215,7 +220,7 @@ def explicit_differences(a: str, b: str, similarity: float | None = None) -> lis
         rows.append(
             {
                 "kind": "negation",
-                "note": "Отрицание встречается только в одном фрагменте; это не автоматическое противоречие.",
+                "note": "В одном отрывке есть отрицание, в другом нет. Возможно, они говорят о разном.",
             }
         )
     return rows

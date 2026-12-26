@@ -21,8 +21,9 @@ def get_fact_checker():
     from kruchok.services.factcheck import FactChecker
     from kruchok.adapters.search import WebSearchAdapter
     from kruchok.adapters.publications import PublicSourceReader
+    from kruchok.adapters.openrouter import OpenRouterTranslator
 
-    return FactChecker(WebSearchAdapter(), PublicSourceReader())
+    return FactChecker(WebSearchAdapter(), PublicSourceReader(), OpenRouterTranslator())
 
 
 from kruchok.adapters.search import search

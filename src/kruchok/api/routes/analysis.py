@@ -27,7 +27,7 @@ async def analyze(request: Request, service: ScanService = Depends(get_scan_serv
     async for chunk in request.stream():
         body.extend(chunk)
         if len(body) > MAX_BYTES + 65536:
-            raise HTTPException(413, "Снимок слишком большой.")
+            raise HTTPException(413, "Снимок слишком большой. Нужен файл до 8 МБ.")
     if "multipart/form-data" in ct:
         # email MIME parser operates only on the already bounded memory buffer.
         from email.parser import BytesParser
@@ -55,14 +55,14 @@ async def analyze(request: Request, service: ScanService = Depends(get_scan_serv
             if not isinstance(data, bytes):
                 raise ValueError()
         except (ValueError, TypeError):
-            raise HTTPException(400, "Требуется одно изображение в поле file.")
+            raise HTTPException(400, "Пришлите одну картинку.")
     else:
         data = bytes(body)
     if len(data) > MAX_BYTES:
-        raise HTTPException(413, "Снимок слишком большой.")
+        raise HTTPException(413, "Снимок слишком большой. Нужен файл до 8 МБ.")
     try:
         if not data:
-            raise InvalidImage("Изображение пустое.")
+            raise InvalidImage("Файл пустой. Выберите другой снимок.")
         validated = ScanRequest(image=data)
         async with slot:
             return (await run_in_threadpool(service.analyze, validated.image)).to_dict()
@@ -73,7 +73,7 @@ async def analyze(request: Request, service: ScanService = Depends(get_scan_serv
     except Exception:
         raise HTTPException(
             503,
-            "Анализ временно недоступен. Проверьте конфигурацию моделей и повторите.",
+            "Проверка сейчас не работает. Попробуйте ещё раз через минуту.",
         )
 
 

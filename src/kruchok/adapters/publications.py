@@ -13,6 +13,7 @@ import re
 import json
 from datetime import datetime
 import httpx
+from kruchok.config import user_agent
 from kruchok.domain.entities import Publication
 from kruchok.analysis.evidence import public_url, normalize_claim, RATINGS
 from kruchok.domain.ports import SourceReadError
@@ -42,14 +43,14 @@ def approved_url(url: str) -> str:
         )
         if not valid:
             raise SourceReadError(
-                "Автоматическое чтение доступно только для публичных HTTPS-статей FactCheck.org и Chequeado без параметров. Для других сайтов вставьте цитату вручную или используйте расширение."
+                "По ссылке Крючок сам читает только статьи FactCheck.org и Chequeado. С других сайтов скопируйте нужный отрывок в поле."
             )
         # Host is reconstructed from fixed trusted list (no alternate netloc).
         return urlunsplit(("https", parsed.hostname, parsed.path, "", ""))
     except (ValueError, TypeError) as exc:
         if isinstance(exc, SourceReadError):
             raise
-        raise SourceReadError("Некорректный адрес источника.") from exc
+        raise SourceReadError("Ссылка не похожа на адрес сайта.") from exc
 
 
 def clean_text(s: str) -> str:
@@ -248,7 +249,7 @@ class PublicSourceReader:
             timeout=httpx.Timeout(8, connect=3),
             follow_redirects=False,
             headers={
-                "User-Agent": "Kruchok-Research/1.2 (local educational project)",
+                "User-Agent": user_agent(),
                 "Accept": "text/html",
             },
         )
@@ -256,22 +257,22 @@ class PublicSourceReader:
             with client.stream("GET", address, follow_redirects=False) as response:
                 response.raise_for_status()
                 if "text/html" not in response.headers.get("content-type", "").lower():
-                    raise SourceReadError("Источник не вернул HTML-статью.")
+                    raise SourceReadError("По этой ссылке не статья. Вставьте цитату вручную.")
                 size = response.headers.get("content-length", "")
                 if size.isdigit() and int(size) > MAX_DOCUMENT:
-                    raise SourceReadError("Статья превышает лимит объёма.")
+                    raise SourceReadError("Статья слишком длинная. Вставьте нужный отрывок вручную.")
                 chunks = bytearray()
                 for chunk in response.iter_bytes():
                     chunks.extend(chunk)
                     if len(chunks) > MAX_DOCUMENT:
-                        raise SourceReadError("Статья превышает лимит объёма.")
+                        raise SourceReadError("Статья слишком длинная. Вставьте нужный отрывок вручную.")
                 text = chunks.decode(response.encoding or "utf-8", errors="replace")
             return parse_publication(text, address, claim)
         except (httpx.HTTPError, ValueError) as exc:
             if isinstance(exc, SourceReadError):
                 raise
             raise SourceReadError(
-                "Публичная статья сейчас недоступна. Добавьте цитату вручную."
+                "Статья сейчас не открывается. Вставьте цитату вручную."
             ) from exc
         finally:
             if self.client is None:

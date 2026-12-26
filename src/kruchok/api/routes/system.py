@@ -1,10 +1,12 @@
 """Health, taxonomy, model metadata and local demonstrations."""
 
 import json
+import zipfile
+from io import BytesIO
 from typing import Literal
-from fastapi import APIRouter
-from fastapi.responses import FileResponse
-from kruchok.config import ROOT, MODELS
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, Response
+from kruchok.config import ROOT, MODELS, SEARCH_ENABLED, translator_enabled, google_enabled
 from kruchok.adapters.classifier import model as m1_model
 from kruchok.adapters.saliency import onnx_model as m2_model
 from kruchok.adapters.ocr import ocr_status
@@ -74,6 +76,56 @@ def model_info():
         "ocr": ocr_status(),
         "integrity": integrity_status(),
     }
+
+
+@router.get("/api/v1/search-info")
+def search_info():
+    """Где сервер может искать. Сам ключ наружу не отдаём."""
+    return {
+        "search": SEARCH_ENABLED,
+        "google": SEARCH_ENABLED and google_enabled(),
+        "translator": translator_enabled(),
+    }
+
+
+EXTENSIONS = {"chrome": "dist", "firefox": "dist-firefox"}
+
+
+@router.get("/download/kruchok-{browser}.zip")
+def extension(browser: Literal["chrome", "firefox"], request: Request):
+    """Собранное расширение. В архив кладём адрес этого сервера, чтобы его не пришлось вписывать руками."""
+    folder = ROOT / "extension" / EXTENSIONS[browser]
+    if not (folder / "manifest.json").exists():
+        raise HTTPException(
+            404, "Расширение на этом сервере не собрано. Выполните npm run build в папке extension."
+        )
+    url = request.base_url
+    origin = f"{url.scheme}://{url.netloc}"
+    # Расширение работает только с HTTPS или со своим компьютером.
+    reachable = url.scheme == "https" or url.hostname in {"127.0.0.1", "localhost"}
+    archive = BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+            name = path.relative_to(folder).as_posix()
+            data = path.read_bytes()
+            if reachable and name == "server.json":
+                data = json.dumps({"server": origin}).encode()
+            if reachable and name == "manifest.json":
+                manifest = json.loads(data)
+                # Firefox не понимает порт в разрешениях, Chrome без порта пустил бы на все.
+                host = url.netloc if browser == "chrome" else url.hostname
+                pattern = f"{url.scheme}://{host}/*"
+                if pattern not in manifest["host_permissions"]:
+                    manifest["host_permissions"].append(pattern)
+                data = json.dumps(manifest, ensure_ascii=False, indent=2).encode()
+            z.writestr(name, data)
+    return Response(
+        archive.getvalue(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="kruchok-{browser}.zip"'
+        },
+    )
 
 
 @router.get("/demo/{name}")

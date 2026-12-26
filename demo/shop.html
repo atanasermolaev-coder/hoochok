@@ -1,6 +1,67 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Учебная витрина, Крючок</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:24px;background:#eff3ef}section{background:white;border-radius:20px;padding:24px;margin:10px 0}button{padding:16px;background:#1a635a;color:white;border:0;border-radius:6px}button.small{font-size:10px;padding:2px;background:#ddd;color:#777}label{display:block;padding:10px}</style>
-<h1>Учебная витрина</h1><p>Это искусственный пример для тестирования, не настоящий магазин.</p>
-<section><h2>ТОЛЬКО СЕГОДНЯ!</h2><p id="timer">Осталось 15 минут</p><p id="stock">Осталось всего 2 штуки</p><p>Вы не поверите!</p><button>Купить</button><button>Нет, я не хочу экономить</button></section>
-<section><h2>Оформление заказа</h2><p>Бесплатный пробный период 7 дней. Автоматическое продление.</p><p>Ежемесячное списание 499 рублей.</p><label><input type="checkbox" checked>Дополнительная платная страховка 99 рублей</label><p>Гарантия 12 месяцев</p><p>Возврат денег по заявлению. Отмена подписки в настройках.</p></section>
-<section><h2>Политика конфиденциальности</h2><p>Мы собираем персональные данные для предоставления услуг.</p><p>Передаём данные третьим лицам.</p><p>Храним данные 12 месяцев.</p><p>Используем персонализированную рекламу.</p><p>Можно удалить данные.</p><div><button>Принять</button><button class="small">Отказаться</button></div></section>
-<section><p id="claim">Aalto исследовал 193 мобильных интерфейса</p></section></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Абажур: учебный магазин для проверки Крючка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:400 17px/1.5 "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#17191f;background:#fff;padding-bottom:104px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.about{background:#17191f;color:#fff;font-size:15px;padding:9px 0}
+header .wrap{display:flex;gap:30px;align-items:center;padding-block:20px;color:#59606d;font-size:16px}
+header b{font-size:25px;letter-spacing:-.03em;color:#17191f;margin-right:auto}
+.sale{background:#e9482b;color:#fff;font-weight:700;font-size:25px;letter-spacing:-.01em;padding:11px 0}
+.sale p,.info p{margin:0}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:52px;padding-block:38px 46px;align-items:center}
+.photo{background:#dfe5ee;border-radius:16px;display:grid;place-items:center;padding:26px}
+.photo svg{width:78%}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:0 0 6px}
+.price{font-size:38px;font-weight:700;letter-spacing:-.02em;margin:14px 0 12px!important}
+.price s{font-size:22px;font-weight:400;color:#767d8a;margin-left:10px}
+#timer{display:inline-block;background:#fde8e2;color:#a92a14;font-weight:600;padding:7px 13px;border-radius:8px}
+#stock{color:#c9311a;font-weight:600;margin-top:14px!important}
+label{display:flex;gap:10px;align-items:center;margin:20px 0;width:fit-content;cursor:pointer}
+input{width:20px;height:20px;accent-color:#1d5fe0}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px}
+.buy{background:#17191f;color:#fff;font-weight:600;font-size:19px;padding:15px 38px;display:block}
+.no{background:none;color:#626977;text-decoration:underline;text-underline-offset:3px;font-size:15px;padding:12px 0 0}
+.facts{border-top:1px solid #e4e7ec;border-bottom:1px solid #e4e7ec}
+.facts .wrap{display:flex;flex-wrap:wrap;gap:8px 44px;padding-block:17px;color:#454c59}
+.facts p{margin:0}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;padding-block:46px}
+h2{font-size:23px;letter-spacing:-.02em;margin:0 0 10px;line-height:1.2}
+.more p{margin:0 0 8px;color:#454c59}
+.cookie{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 26px rgb(23 25 31/.16)}
+.cookie .wrap{display:flex;align-items:center;gap:22px;padding-block:18px}
+.cookie p{margin:0 auto 0 0}
+.yes{background:#1d5fe0;color:#fff;font-weight:600;padding:14px 34px}
+.small{background:none;color:#8d929c;font-size:12px;padding:3px 5px}
+@media(max-width:760px){.item,.more{grid-template-columns:minmax(0,1fr);gap:26px}header .wrap span{display:none}h1{font-size:32px}.cookie .wrap{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="about"><div class="wrap">Это учебный магазин, купить здесь ничего нельзя. Нажмите на значок Крючка вверху браузера.</div></div>
+<header><div class="wrap"><b>Абажур</b><span>Каталог</span><span>Доставка</span><span>Блог</span><span>Корзина</span></div></header>
+<div class="sale"><div class="wrap"><p>Только сегодня −50%</p></div></div>
+<main>
+<div class="wrap item">
+ <div class="photo"><svg viewBox="0 0 300 330" role="img" aria-label="Настольная лампа-гриб"><defs><radialGradient id="glow" cx=".5" cy=".42" r=".55"><stop stop-color="#fff3c9"/><stop offset=".55" stop-color="#ffe7a6" stop-opacity=".5"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></radialGradient><linearGradient id="cap" x1=".1" y1="0" x2=".75" y2="1"><stop stop-color="#ff8463"/><stop offset=".5" stop-color="#e9482b"/><stop offset="1" stop-color="#b52c17"/></linearGradient><linearGradient id="leg" x2="1"><stop stop-color="#fffdf6"/><stop offset=".6" stop-color="#f3e9d2"/><stop offset="1" stop-color="#cfc3a8"/></linearGradient></defs><circle cx="150" cy="168" r="150" fill="url(#glow)"/><ellipse cx="150" cy="296" rx="92" ry="11" fill="#1d2b45" opacity=".16"/><path d="M126 158h48c0 52 8 92 24 122 4 8-1 15-10 15h-76c-9 0-14-7-10-15 16-30 24-70 24-122z" fill="url(#leg)"/><ellipse cx="150" cy="160" rx="106" ry="17" fill="#ffeeb8"/><path d="M42 158C42 84 92 44 150 44s108 40 108 114c0 9-48 16-108 16S42 167 42 158z" fill="url(#cap)"/><path d="M74 122c8-28 28-46 52-53" stroke="#ffc4b1" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"/></svg></div>
+ <div class="info">
+  <h1>Лампа «Гриб»</h1><p>Настольная, 9 Вт, тёплый свет</p>
+  <p class="price">2 990 ₽ <s>5 980 ₽</s></p>
+  <p id="timer">До конца акции 00:14:59</p>
+  <p id="stock">Осталось 2 штуки</p><p>17 человек смотрят этот товар</p>
+  <label><input type="checkbox" checked>Страховка от поломки, 99 ₽</label>
+  <button class="buy">В корзину</button><button class="no">Нет, я люблю переплачивать</button>
+ </div>
+</div>
+<div class="facts"><div class="wrap"><p>Доставим в четверг</p><p>Гарантия 12 месяцев</p><p>Возврат 14 дней</p></div></div>
+<div class="wrap more">
+ <section><h2>Клуб «Абажур»</h2><p>Бесплатный пробный период 7 дней. Затем 499 ₽ в месяц.</p><p>Автоматическое продление.</p><p>Возврат денег по заявлению. Отмена подписки в настройках.</p></section>
+ <section><h2>Блог</h2><p>Вы не поверите, что делает с глазами старая лампочка</p><p id="claim">Aalto исследовал 193 мобильных интерфейса</p></section>
+ <section><h2>Политика конфиденциальности</h2><p>Мы собираем персональные данные для предоставления услуг.</p><p>Передаём данные третьим лицам.</p><p>Храним данные 12 месяцев.</p><p>Используем персонализированную рекламу.</p><p>Можно удалить данные.</p></section>
+</div>
+</main>
+<div class="cookie"><div class="wrap"><p>Мы используем cookie, чтобы показывать рекламу.</p><button class="small">Отказаться</button><button class="yes">Принять все</button></div></div>
+</body>
+</html>

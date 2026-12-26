@@ -30,7 +30,7 @@ def factcheck(req: CheckRequest, checker: FactChecker = Depends(get_fact_checker
         )
     ):
         raise HTTPException(
-            422, "Не отправляйте секреты и персональные данные во внешний поиск."
+            422, "Похоже, в тексте есть пароль или личные данные. Уберите их: текст уйдёт в интернет."
         )
     try:
         return checker.check(
@@ -40,6 +40,7 @@ def factcheck(req: CheckRequest, checker: FactChecker = Depends(get_fact_checker
             [s.model_dump() for s in req.sources],
             req.origin.model_dump() if req.origin else None,
             req.allow_source_read,
+            req.abroad,
         )
     except SearchUnavailable as e:
         raise HTTPException(503, str(e))
@@ -48,7 +49,7 @@ def factcheck(req: CheckRequest, checker: FactChecker = Depends(get_fact_checker
 @router.post("/api/v1/source", response_model=PublicationResponse)
 def read_source(req: SourceReadIn):
     if not req.allow_read:
-        raise HTTPException(422, "Для чтения публикации требуется явное согласие.")
+        raise HTTPException(422, "Разрешите открыть статью, тогда Крючок её прочитает.")
     try:
         return PublicSourceReader().read(req.url, req.claim).to_dict()
     except SourceReadError as exc:

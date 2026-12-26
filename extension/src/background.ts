@@ -1,9 +1,20 @@
 import {extensionApi,browserFamily,trustedExtensionSender,saveTicket,consumeTicket} from "./compat";
-import {defaults,restricted,ScanPage} from "./shared";
+import {BASE,defaults,normalizeApiBase,restricted,ScanPage} from "./shared";
 import {ApiClient} from "./api-client";
 const apiClient=new ApiClient();
 const MENU="kruchok-check";
-extensionApi.runtime.onInstalled.addListener(()=>{void (async()=>{if(extensionApi.contextMenus){await extensionApi.contextMenus.removeAll();extensionApi.contextMenus.create({id:MENU,title:"Проверить в «Крючке»",contexts:["selection"]});}const x=await extensionApi.storage.local.get("settings");if(!x.settings)await extensionApi.storage.local.set({settings:defaults});})().catch(()=>{});});
+/** Адрес сервера, с которого скачали расширение. Сайт сам кладёт его в архив. */
+async function homeServer():Promise<string>{
+ try{return normalizeApiBase((await (await fetch(extensionApi.runtime.getURL("server.json"))).json()).server)}catch{return BASE}
+}
+extensionApi.runtime.onInstalled.addListener(()=>{void (async()=>{
+ if(extensionApi.contextMenus){await extensionApi.contextMenus.removeAll();extensionApi.contextMenus.create({id:MENU,title:"Проверить, правда ли это",contexts:["selection"]})}
+ const stored=(await extensionApi.storage.local.get("settings")).settings as Partial<typeof defaults>|undefined,before=(await extensionApi.storage.local.get("home")).home;
+ const home=await homeServer(),settings={...defaults,...stored};
+ // Адрес, который человек вписал сам, не трогаем.
+ if(!stored||settings.apiBase===(before||BASE))settings.apiBase=home;
+ await extensionApi.storage.local.set({settings,home});
+})().catch(()=>{})});
 extensionApi.contextMenus?.onClicked?.addListener(async(info,tab)=>{
  if(info.menuItemId!==MENU||!info.selectionText)return;
  const pageUrl=info.frameUrl||info.pageUrl||tab?.url||"";let origin:any={};
@@ -35,14 +46,21 @@ extensionApi.contextMenus?.onClicked?.addListener(async(info,tab)=>{
  await saveTicket(ticket,{text:info.selectionText.slice(0,2000),origin,tabId:tab.id,expires:Date.now()+120000});
  await extensionApi.tabs.create({url:extensionApi.runtime.getURL("popup.html?panel=1&mode=fact&ticket="+encodeURIComponent(ticket))});
 });
+async function badge(tabId:number,text:string){
+ await extensionApi.action.setBadgeText({tabId,text});
+ await extensionApi.action.setBadgeBackgroundColor({tabId,color:"#ffffff"});
+ if(typeof extensionApi.action.setBadgeTextColor==="function")await extensionApi.action.setBadgeTextColor({tabId,color:"#141416"});
+}
 async function scanTab(id:number,mode:string,highlight:boolean,auto=false):Promise<ScanPage>{
- const tab=await extensionApi.tabs.get(id);
- if(!tab.url||restricted(tab.url))return {url:"",findings:[],mode,skipped:"На этой странице анализ выключен."};
- try{if(typeof extensionApi.scripting.insertCSS==="function")await extensionApi.scripting.insertCSS({target:{tabId:id},css:".kruchok-highlight-v12 {outline:2px solid #e97836 !important;outline-offset:2px !important;}"}).catch(()=>{});await extensionApi.scripting.executeScript({target:{tabId:id},files:["content.js"]});const result=await extensionApi.tabs.sendMessage(id,{type:"SCAN_PAGE",mode,highlight,auto});
- if(result.error)throw new Error(result.error);
- await extensionApi.action.setBadgeText({tabId:id,text:result.skipped?"—":String(result.findings.length)});
- await extensionApi.action.setBadgeBackgroundColor({tabId:id,color:"#b9572b"});return result;
- }catch{return {url:"",findings:[],mode,skipped:"Нет доступа к странице. Откройте обычный сайт и нажмите на значок расширения."}}
+ const tab=await extensionApi.tabs.get(id),stop=(skipped:string):ScanPage=>({url:"",findings:[],mode,skipped});
+ if(!tab.url||!/^https?:/.test(tab.url))return stop("Это служебная страница браузера, её прочитать нельзя. Откройте любой сайт и нажмите на крючок ещё раз.");
+ if(restricted(tab.url))return stop("Похоже на почту, переписку или вход в аккаунт. Такие страницы Крючок не читает.");
+ try{
+  await extensionApi.scripting.executeScript({target:{tabId:id},files:["content.js"]});
+  const result=await extensionApi.tabs.sendMessage(id,{type:"SCAN_PAGE",mode,highlight,auto});
+  if(result.error)throw new Error(result.error);
+  await badge(id,result.skipped||mode!=="signals"?"":String(result.findings.length));return result;
+ }catch{return stop("Браузер не пустил расширение на эту страницу. Обновите её и нажмите на крючок ещё раз.")}
 }
 extensionApi.tabs.onUpdated.addListener(async(id,change,tab)=>{
  if(change.status!=="complete")return;
@@ -58,7 +76,7 @@ extensionApi.runtime.onMessage.addListener((msg,sender,send)=>{
   if(msg.type==="PAGE_UPDATE"){
    const id=sender.tab?.id;if(id===undefined||!Number.isInteger(msg.count)||msg.count<0||msg.count>100)return {ok:false};
    const {settings}=await extensionApi.storage.local.get("settings");if(!(settings as {auto?:boolean}|undefined)?.auto)return {ok:false};
-   await extensionApi.action.setBadgeText({tabId:id,text:msg.status==="unavailable"?"—":String(msg.count)});return {ok:true};
+   await extensionApi.action.setBadgeText({tabId:id,text:msg.status==="unavailable"?"":String(msg.count)});return {ok:true};
   }
   if(msg.type==="STOP_AUTO"){for(const tab of await extensionApi.tabs.query({})){if(tab.id!==undefined){await extensionApi.tabs.sendMessage(tab.id,{type:"STOP_AUTO"}).catch(()=>{});await extensionApi.action.setBadgeText({tabId:tab.id,text:""}).catch(()=>{});}}return {ok:true};}
   if(msg.type==="START_SCAN"){const {settings}=await extensionApi.storage.local.get("settings");return scanTab(msg.tabId,msg.mode||"signals",Boolean(msg.highlight),Boolean((settings as {auto?:boolean}|undefined)?.auto));}
@@ -67,31 +85,31 @@ extensionApi.runtime.onMessage.addListener((msg,sender,send)=>{
   if(msg.type==="READ_SOURCE")return apiClient.request("source",msg.data);
   if(msg.type==="READ_SELECTED_TEXT"){
    const tab=await extensionApi.tabs.get(msg.tabId);
-   if(!tab.active||!tab.url||restricted(tab.url))throw Error("Выделение на этой странице недоступно. Вставьте публичный тезис вручную.");
+   if(!tab.active||!tab.url||restricted(tab.url))throw Error("На этой странице выделенный текст взять нельзя. Скопируйте его и вставьте сами.");
    const rows=await extensionApi.scripting.executeScript({target:{tabId:tab.id!},func:()=>{
     if(document.querySelector('input[type="password"], [contenteditable="true"], input[autocomplete*="cc-"]'))return null;
     const text=window.getSelection()?.toString().trim()||"";
     if(!text||/(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\d[ -]?){13,19}|(?:пароль|password|cvv)\s*[:=])/i.test(text))return null;
     return {text:text.slice(0,2000),origin:{url:location.origin+location.pathname,title:document.title.slice(0,300),author:document.querySelector<HTMLMetaElement>('meta[name="author"]')?.content?.slice(0,160)||"",date:document.querySelector<HTMLMetaElement>('meta[property="article:published_time"]')?.content?.slice(0,50)||""}};
    }});
-   if(!rows[0]?.result)throw Error("Нет безопасного выделенного текста. Выделите текст на странице или вставьте его вручную.");
+   if(!rows[0]?.result)throw Error("Сначала выделите текст на странице мышью. Письма, пароли и номера карт Крючок не берёт.");
    return rows[0].result;
   }
   if(msg.type==="CAPTURE"){
    const tab=await extensionApi.tabs.get(msg.tabId);
-   if(!tab.active||!tab.url||restricted(tab.url)||typeof extensionApi.tabs.captureVisibleTab!=="function")throw new Error("Снимок этой страницы в браузере недоступен. Загрузите файл в веб-интерфейсе.");
+   if(!tab.active||!tab.url||restricted(tab.url)||typeof extensionApi.tabs.captureVisibleTab!=="function")throw new Error("Эту страницу снять нельзя. Сделайте снимок экрана сами и проверьте его на сайте.");
    const probe=await extensionApi.scripting.executeScript({target:{tabId:tab.id!},func:()=>!!document.querySelector('input[type="password"],[contenteditable="true"],input[autocomplete*="cc-number"]')});
-   if(probe.length!==1||probe[0].result!==false)throw new Error("Страница может содержать частные данные.");
+   if(probe.length!==1||probe[0].result!==false)throw new Error("Здесь вводят пароль, карту или личный текст. Такие страницы Крючок не снимает.");
    const before=await extensionApi.tabs.query({active:true,windowId:tab.windowId});
-   if(before[0]?.id!==tab.id||before[0]?.url!==tab.url)throw new Error("Активная вкладка изменилась.");
+   if(before[0]?.id!==tab.id||before[0]?.url!==tab.url)throw new Error("Вкладка сменилась. Вернитесь на неё и попробуйте ещё раз.");
    const d=await extensionApi.tabs.captureVisibleTab(tab.windowId,{format:"png"});
    const after=await extensionApi.tabs.query({active:true,windowId:tab.windowId});
-   if(after[0]?.id!==tab.id||after[0]?.url!==tab.url)throw new Error("Активная вкладка изменилась.");
+   if(after[0]?.id!==tab.id||after[0]?.url!==tab.url)throw new Error("Вкладка сменилась. Вернитесь на неё и попробуйте ещё раз.");
    const blob=await (await fetch(d)).blob();
-   if(blob.size>8*1024*1024)throw new Error("Снимок больше 8 МБ.");
+   if(blob.size>8*1024*1024)throw new Error("Снимок слишком большой. Уменьшите окно браузера и попробуйте ещё раз.");
    return {scan:await apiClient.request("analyze",blob,true),image:d};
   }
   if(msg.type==="GET_SELECTION")return consumeTicket(msg.ticket);
 
- })().then(send,e=>send({error:e instanceof Error?e.message:"Не удалось выполнить операцию."}));return true;
+ })().then(send,e=>send({error:e instanceof Error?e.message:"Не получилось. Попробуйте ещё раз."}));return true;
 });

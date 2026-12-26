@@ -6,6 +6,9 @@ services:
     environment:
       KRUCHOK_ENABLE_SEARCH: "1"
       GOOGLE_FACTCHECK_API_KEY: ${GOOGLE_FACTCHECK_API_KEY:-}
+      KRUCHOK_CONTACT: ${KRUCHOK_CONTACT:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODELS: ${OPENROUTER_MODELS:-}
     restart: "no"
     read_only: true
     tmpfs:

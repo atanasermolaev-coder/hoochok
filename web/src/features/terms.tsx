@@ -1,9 +1,38 @@
-import React,{useEffect,useRef,useState} from "react";
+import React,{useRef,useState} from "react";
 import {useMutation,useQuery} from "@tanstack/react-query";
-import {api,Block,Scan,Check,Conditions,Technique,Source,verdicts} from "../api";
-import {history,saveEntry,removeEntry,clearHistory,Entry} from "../history";
-import {Note,Tech,pct,link} from "../components/ui";
+import {api,Conditions} from "../api";
+import {Hang} from "../tackle/tackle";
+const KINDS={
+ conditions:{label:"Подписка и оплата",save:"Подписка и оплата",hint:"Вставьте условия подписки, договор или текст рядом с кнопкой оплаты",sample:"Бесплатный пробный период 7 дней. Автоматическое продление. Ежемесячное списание 499 рублей. Дополнительная плата за сервис. Возврат денег по заявлению. Отмена подписки в настройках."},
+ privacy:{label:"Личные данные",save:"Личные данные",hint:"Вставьте политику конфиденциальности или её часть",sample:"Мы собираем персональные данные для предоставления услуг. Передаём данные третьим лицам. Храним данные 12 месяцев. Используем персонализированную рекламу. Вы вправе удалить данные."},
+} as const;
+type Kind=keyof typeof KINDS;
+
 export function Terms({onSave}:{onSave:(m:string,t:string,r:unknown)=>void}){
- const [text,setText]=useState(""),[mode,setMode]=useState("conditions");const mut=useMutation({mutationFn:()=>api<Conditions>("/"+mode,{text})});
- return <><header className="section-title"><div><p className="eyebrow">04 / УСЛОВИЯ</p><h1>Что вы принимаете?</h1><p>Извлеките важные условия покупки, подписки или политики конфиденциальности.</p></div></header><section className="card"><label>Тип проверки<select value={mode} onChange={e=>{setMode(e.target.value);mut.reset()}}><option value="conditions">Покупка и подписка</option><option value="privacy">Политика конфиденциальности</option></select></label><label>Текст<textarea rows={7} maxLength={20000} value={text} onChange={e=>{setText(e.target.value);mut.reset()}}/></label><div className="row"><button className="primary" disabled={!text.trim()||mut.isPending} onClick={()=>mut.mutate()}>Найти условия</button><button className="secondary" onClick={()=>{setText(mode==="privacy"?"Мы собираем персональные данные для предоставления услуг. Передаём данные третьим лицам. Храним данные 12 месяцев. Используем персонализированную рекламу. Вы вправе удалить данные.":"Бесплатный пробный период 7 дней. Автоматическое продление. Ежемесячное списание 499 рублей. Дополнительная плата за сервис. Возврат денег по заявлению. Отмена подписки в настройках.");mut.reset()}}>Учебный пример</button></div>{mut.error&&<p role="alert" className="error">{mut.error.message}</p>}</section>{mut.data&&<section className="card"><div className="row"><h2>Категории ({mut.data.found_count})</h2><button className="secondary" onClick={()=>onSave(mode==="privacy"?"Конфиденциальность":"Условия",text,mut.data)}>Сохранить</button></div><Note>{mut.data.note}</Note>{mut.data.categories.map(x=><div className="source" key={x.code}><h3>{x.title} · {x.found?"Найдена выдержка":"Не найдено"}</h3>{x.quotes.map((q,i)=><p className="quote" key={i}>{q.quote}{q.amount_text&&<span className="muted small"> · Сумма: {q.amount_text}{q.period_text?` / ${q.period_text}`:""}</span>}{q.qualifier==="possible_negation"&&<span className="muted small"> · Возможно, условие отрицается; прочитайте контекст.</span>}</p>)}</div>)}</section>}</>
+ const [text,setText]=useState(""),[mode,setMode]=useState<Kind>("conditions"),field=useRef<HTMLTextAreaElement>(null);
+ const mut=useMutation({mutationFn:()=>api<Conditions>("/"+mode,{text})}),r=mut.data;
+ // Список берём у сервера: на пустом примере он возвращает всё, что умеет искать.
+ const all=useQuery({queryKey:["categories",mode],staleTime:Infinity,queryFn:()=>api<Conditions>("/"+mode,{text:"."})});
+ const list=(r||all.data)?.categories||[];
+ function change(t:string){setText(t);mut.reset()}
+ /** Показать найденное место прямо в тексте. */
+ function find(quote:string){const at=text.indexOf(quote),el=field.current;if(at<0||!el)return;el.focus();el.setSelectionRange(at,at+quote.length);el.scrollIntoView({block:"center"})}
+ return <div className="tool terms-page">
+  <div className="tool-main">
+   <header className="title"><h1>Что написано в условиях?</h1><p>Вставьте договор или правила подписки. Крючок покажет места, которые обычно пролистывают.</p></header>
+   <fieldset className="switch"><legend className="hidden">Что искать</legend>{(Object.keys(KINDS) as Kind[]).map(k=><label key={k}><input type="radio" name="terms" checked={mode===k} onChange={()=>{setMode(k);mut.reset()}}/>{KINDS[k].label}</label>)}</fieldset>
+   <label>Текст<textarea ref={field} rows={9} maxLength={20000} value={text} onChange={e=>change(e.target.value)} placeholder={KINDS[mode].hint}/></label>
+   <div className="row actions"><button className="primary" disabled={!text.trim()||mut.isPending} onClick={()=>mut.mutate()}>Проверить</button><button className="secondary" onClick={()=>change(KINDS[mode].sample)}>Показать пример</button>{r&&<button className="secondary" onClick={()=>onSave(KINDS[mode].save,text,r)}>Сохранить</button>}</div>
+   {mut.error&&<p role="alert" className="error">{mut.error.message}</p>}
+  </div>
+  <div className="tool-side">
+   <div className="trap" aria-hidden="true"><Hang kind="trap" style={{"--u":88} as React.CSSProperties}/></div>
+   <section className="checklist" aria-live="polite">
+    <h2>{r?`Нашлось ${r.found_count} из ${list.length}`:"Что Крючок ищет"}</h2>
+    <ul>{list.map(x=><li key={x.code} className={r?x.found?"found":"absent":""}><strong>{x.title}</strong>{r&&!x.found&&<span className="small">не нашлось</span>}
+     {x.quotes.map((q,i)=><div key={i}><button className="quote" title="Показать в тексте" onClick={()=>find(q.quote)}>{q.quote}</button>{q.qualifier==="possible_negation"&&<p className="muted small">Возможно, здесь написано, что этого не будет. Прочитайте внимательно.</p>}</div>)}</li>)}</ul>
+    {r&&<p className="muted small">{r.note}</p>}
+   </section>
+  </div>
+ </div>;
 }

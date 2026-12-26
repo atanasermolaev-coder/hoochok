@@ -34,7 +34,7 @@ def analyze_ui_risk(text):
     if not letters or latin / len(letters) < 0.9 or len(text) > 1200 or latin < 5:
         return {
             "available": False,
-            "note": "Дополнительная модель проверена только на коротких англоязычных текстах интернет-магазинов. К1–К8 работают независимо.",
+            "note": "Отдельная модель понимает только короткие английские фразы из интернет-магазинов.",
         }
     try:
         meta, weight, idf = risk_model()
@@ -46,7 +46,7 @@ def analyze_ui_risk(text):
         if meta["model"] == "tfidf" and not np.any(vec):
             return {
                 "available": False,
-                "note": "Недостаточно известных признаков для дополнительной модели.",
+                "note": "Для отдельной английской модели здесь мало знакомых слов.",
             }
         if meta["model"] != "tfidf":
             vec = np.concatenate([vec, embed([text])[0]])
@@ -58,10 +58,10 @@ def analyze_ui_risk(text):
             "threshold": round(meta["threshold"], 4),
             "candidate": score >= meta["threshold"],
             "model": meta["model"],
-            "note": "Экспериментальный сигнал для английского e-commerce, не вероятность обмана, не оценка истинности и не вклад в AWMI.",
+            "note": "Это отдельная экспериментальная модель для английских магазинов. В индекс она не входит.",
         }
     except Exception:
         return {
             "available": False,
-            "note": "Дополнительная модель недоступна; К1–К8 работают независимо.",
+            "note": "Отдельная английская модель сейчас недоступна.",
         }

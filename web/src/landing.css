@@ -1,0 +1,167 @@
+/* Главная */
+.land>section+section{margin-top:clamp(110px,17vh,190px)}
+.land h2{font-size:clamp(1.875rem,4vw,3.375rem);letter-spacing:-.035em;line-height:1.05}
+
+/* Первый экран */
+.start{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);min-height:calc(100svh - 250px);align-items:center}
+.start h1{font-size:clamp(2.5rem,5.6vw,4.875rem);letter-spacing:-.042em;line-height:1}
+.start .lead{font-size:1.25rem;line-height:1.6;max-width:36ch;margin:28px 0 32px}
+.start .row>*{padding:15px 28px;font-size:1.0625rem}
+.hint{color:var(--sub);margin:18px 0 0}
+.lure{position:absolute;right:0;top:-126px;bottom:-60px;width:46%;pointer-events:none}
+.lure canvas{display:block;width:100%;height:100%}
+.lure i{position:absolute;left:50%;top:0;height:20%;border-left:1.5px solid var(--thread);translate:-50%}
+.lure img{position:absolute;left:50%;top:18.6%;height:69%;translate:-50%}
+
+/* Таймер: фольга блестит, пока он давит, и гаснет на нуле. */
+.land>.rush{margin-top:clamp(48px,9vh,96px)}
+.rush-clock{max-width:none;margin:36px calc(50% - 50vw);padding:clamp(18px,3.4vw,56px) max(40px,calc(50vw - 640px));position:relative;overflow:hidden;background:var(--raise);color:#141416;transition:color .5s}
+.rush-clock::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#ffc4e4,#ffe6ad 20%,#bdf5da 42%,#b3dcff 64%,#d8c7ff 82%,#ffc4e4);transition:opacity .5s}
+.foil-sheet{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}
+.rush.over .foil-sheet{visibility:hidden}
+.rush-clock span{position:relative;display:block;font-size:clamp(7rem,33.5vw,30rem);line-height:.78;letter-spacing:-.048em;font-weight:500;font-variant-numeric:tabular-nums;margin-left:-.036em;padding:.06em 0 .07em;white-space:nowrap}
+.rush.over .rush-clock{color:var(--rule)}
+.rush.over .rush-clock::before{opacity:0}
+.rush-text{min-height:9rem}
+.rush-text p{font-size:1.1875rem;color:var(--sub);margin:0 0 22px;max-width:60ch}
+
+/* Пример: учебный магазин в окне браузера. Прокрутка наклоняет его, как поверхность воды. */
+.show-text h2{font-size:clamp(1.75rem,2.7vw,2.375rem)}
+.show-text ul{list-style:none;margin:18px 0 0;padding:0;border-bottom:1px solid var(--line)}
+.show-text li button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:.9375rem}
+.show-text li button>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.show-text li button:is(:hover,[aria-pressed=true])>span:first-child{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:.22em}
+.show-more{color:var(--sub);opacity:0;transition:opacity .4s}
+.show[data-deep] .show-more{opacity:1}
+.window{position:relative;background:#fff;border-radius:18px;transform-origin:0 0;box-shadow:0 22px 60px rgb(0 0 0/.22)}
+.window-bar{position:relative;display:flex;align-items:center;gap:12px;padding:9px 12px 9px 14px;background:#e4e4e8;border-radius:18px 18px 0 0;color:#3a3a40}
+.window-address{flex:1;min-width:0;background:#fff;border-radius:99px;padding:6px 18px;font:400 15px/22px "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.window-here{font-weight:600;font-size:15px;white-space:nowrap}
+.window-hook{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#1d1d20;color:#fff;flex:none}
+.window-hook svg{width:19px;height:23px}
+.window-hook:focus-visible{outline-color:#1d1d20}
+.window-hook b{position:absolute;right:-6px;top:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:#fff;color:var(--dark);font:600 13px/21px "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;box-shadow:0 0 0 1.5px #1d1d20}
+.window-hook:not([aria-pressed=true])::after{content:"";position:absolute;inset:-4px;border-radius:17px;border:2px solid #1d1d20;animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{opacity:.9}70%,to{opacity:0;transform:scale(1.35)}}
+.window-page{position:relative;color:#17191f}
+.window .mock{border-radius:0 0 18px 18px}
+@media(min-width:1001px) and (prefers-reduced-motion:no-preference){
+  .show{height:215vh}
+  .show-pin{position:sticky;top:84px;height:calc(100svh - 84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:52px;align-items:start;padding-top:28px}
+}
+
+/* Перемёт: восемь приманок на одной верёвке */
+.rack-scroll{margin:0 calc(50% - 50vw);overflow-x:auto;scrollbar-width:none}
+.rack-line{--sagging:70px;position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:452px;min-width:1040px}
+.rack-line>svg{position:absolute;left:0;top:0;width:100%;height:var(--sagging);overflow:visible;pointer-events:none}
+.rack-line path{fill:none;stroke:var(--thread);stroke-width:1.5}
+.rack-line button{display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--sag)*var(--sagging));height:100%}
+.rack-line button:focus-visible{outline-offset:-6px;border-radius:14px}
+.rack-line .hang{--px:clamp(64px,5.6vw,82px);--line:34px}
+.rack-line .hang-line{transition:height .5s cubic-bezier(.3,1.5,.5,1)}
+.rack-line [aria-selected=true] .hang{--line:66px}
+.rack-line button>span:last-child{margin-top:14px;padding:3px 13px 5px;border-radius:99px;font-size:.9375rem;font-weight:500;line-height:1.3;transition:background-color .15s,color .15s}
+.rack-line button:hover>span:last-child{background:var(--lift)}
+.rack-line [aria-selected=true]>span:last-child,.rack-line [aria-selected=true]:hover>span:last-child{background:var(--c);color:var(--dark)}
+.rack-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 72px;background:var(--raise);border-radius:28px;padding:44px 48px 40px;animation:appear .25s}
+.rack-card h3{font-size:clamp(2rem,4.4vw,3.75rem);letter-spacing:-.045em;line-height:1;margin:0 0 18px}
+.rack-card p{font-size:1.1875rem;line-height:1.45;max-width:36ch}
+.rack-card a,.rack-card .link{text-decoration-color:currentColor}
+.rack-card dl{margin:0;display:grid;align-content:start;gap:20px}
+.rack-card dt,.rack-card p+p,.rack-about.rack-about{color:var(--sub)}
+.rack-card dt{font-size:.9375rem;margin-bottom:3px}
+.rack-card dd{margin:0;font-size:1.4375rem;font-weight:500;letter-spacing:-.02em;line-height:1.3}
+.rack-about{grid-column:1/-1;margin:0;padding-top:20px;border-top:1px solid var(--line);max-width:none}
+
+/* Другие проверки: крючок цепляет слово, на которое вы смотрите. */
+.ways h2{margin-bottom:36px}
+.ways a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding:26px 0;border-top:1px solid var(--line);text-decoration:none;overflow:hidden}
+.ways>div{border-bottom:1px solid var(--line)}
+.ways strong{font-size:clamp(1.75rem,3.9vw,3.25rem);letter-spacing:-.04em;line-height:1.05;font-weight:500;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.ways a>span:last-child{color:var(--sub);max-width:46ch}
+.ways-hook{position:absolute;left:14px;top:0;transform:translateY(-150px);transition:transform .55s cubic-bezier(.2,1.25,.4,1)}
+.ways-hook i{position:absolute;left:19.5px;top:-100px;height:141px;border-left:1.5px solid var(--thread)}
+.ways-hook svg{position:absolute;left:0;top:40px;width:30px;height:37px}
+.ways a:is(:hover,:focus-visible) .ways-hook{transform:none}
+.ways a:is(:hover,:focus-visible) strong{transform:translateX(66px)}
+
+/* Вопросы */
+.open-source{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);gap:28px 72px;align-items:start}
+.open-source p{color:var(--sub);max-width:44ch;margin:18px 0 26px}
+.open-source dl{margin:0}
+.open-source dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.open-source dl>div:last-child{border-bottom:1px solid var(--line)}
+.open-source dt{font-size:1.1875rem;line-height:1.35;text-wrap:balance}
+.open-source dd{margin:0;color:var(--sub)}
+.open-source dd a{color:var(--ink)}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);gap:28px 72px;align-items:start}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{font-size:1.1875rem;padding:17px 0}
+.faq details p{color:var(--sub);margin:0 0 20px}
+
+/* Кнопка на крючке */
+.close{display:grid;justify-items:center;text-align:center;padding-bottom:20px}
+.close-hook{--line:110px;pointer-events:none;translate:-28px 0;margin-top:26px}
+.close-hook .hang-swing{width:max-content;position:relative;left:50%;translate:-50% 0}
+.close-button{position:relative;display:block;pointer-events:auto;margin-top:7px;left:28px}
+/* Кольцо надето на изгиб крючка. */
+.close-button::before{content:"";position:absolute;left:50%;top:-29px;width:34px;height:34px;margin-left:-17px;border:4.5px solid var(--ink);border-radius:50%}
+.close .primary{padding:21px 38px;font-size:1.3125rem;letter-spacing:-.02em}
+.close>p{color:var(--sub);margin-top:32px}
+
+/* Расширение: шаги установки */
+.install-row{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:72px;align-items:start}
+.install aside img{display:block;width:100%;max-width:400px;height:auto;border-radius:18px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgb(0 0 0/.25)}
+.install aside h2{margin:44px 0 14px}
+.install dl{margin:0}
+.install dt{font-weight:500}
+.install dd{margin:2px 0 16px;color:var(--sub)}
+.steps{list-style:none;counter-reset:step;margin:36px 0 0;padding:0}
+.steps li{position:relative;padding:0 0 38px 66px}
+.steps li::before{position:absolute;left:0;top:-6px;margin:0}
+/* Леска от шага к шагу */
+.steps li::after{content:"";position:absolute;left:20px;top:44px;bottom:14px;border-left:1.5px solid var(--thread)}
+.steps h2{font-size:1.3125rem}
+.steps p{color:var(--sub);margin:.6rem 0 0}
+.steps .primary{margin-top:4px}
+.pic.pic{display:flex;flex-wrap:wrap;gap:14px;align-items:center;width:fit-content;background:#fff;color:#1f1f1f;border-radius:12px;padding:12px 18px;font:400 15px/20px "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;margin-top:12px}
+.pic svg{display:block;width:24px;height:24px;color:#474747}
+.pic-switch{position:relative;width:36px;height:20px;border-radius:99px;background:#0b57d0}
+.pic-switch::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.pic-button{border:1px solid #747775;border-radius:99px;padding:6px 16px;color:#0b57d0;font-weight:500}
+.address{display:flex;gap:10px;align-items:center;margin-top:12px;max-width:560px}
+.address input{margin:0!important;min-width:0}
+.address button{flex:none}
+.ready{border-top:1px solid var(--line);padding-top:26px}
+.ready .secondary{margin:10px 0 8px}
+
+@media(max-width:1000px){
+  .show-pin{display:flex;flex-direction:column;gap:24px}
+  .show .depths-sheet{width:100%}
+  .rack-card{grid-template-columns:minmax(0,1fr);padding:32px 30px}
+  .show-text{display:contents}
+  .show-text ul{order:2}
+  .show-more{display:none}
+  .ways a,.faq,.install-row,.open-source,.open-source dl>div{grid-template-columns:minmax(0,1fr)}
+  .ways a{gap:8px;padding:20px 0}
+  .install-row{gap:56px}
+}
+@media(max-width:760px){
+  .start{grid-template-columns:minmax(0,1fr);align-items:end;min-height:calc(100svh - 130px);padding-top:262px}
+  .start .lead{font-size:1.0625rem;margin:18px 0 24px}
+  .start .row>*{padding:13px 22px;font-size:1rem}
+  .lure{left:0;right:0;width:100%;top:-22px;bottom:auto;height:292px;-webkit-mask:linear-gradient(transparent,#000 60px);mask:linear-gradient(transparent,#000 60px)}
+  .show{margin-inline:-20px}
+  .show-pin{gap:0}
+  .show-text>*,.show-text ul{margin-inline:20px}
+  .show-scene{margin-top:20px}
+  .window,.window-bar,.window .mock{border-radius:0}
+  .rack-line{height:410px;--sagging:56px}
+  .rack-card{margin-inline:-20px;border-radius:0;padding:30px 20px}
+  .rack-card p{font-size:1.0625rem}
+  .rack-card dd{font-size:1.25rem}
+  .rush-clock{padding-inline:20px}
+  .steps li{padding-left:58px}
+  .address{flex-wrap:wrap}
+}

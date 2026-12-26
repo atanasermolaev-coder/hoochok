@@ -1,10 +1,44 @@
-<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Крючок</title><link rel="stylesheet" href="popup.css"></head><body>
-<header><div class="brand"><div class="logo">К</div><div><strong>крючок</strong><small>Проверяй осознанно</small></div></div><a id="open-web" href="http://127.0.0.1:8000/" target="_blank" rel="noreferrer">Веб-сервис ↗</a></header>
-<nav><button data-tab="page" class="active">Страница</button><button data-tab="fact">Источники</button><button data-tab="shot">Снимок</button><button data-tab="history">История</button><button data-tab="settings">⚙</button></nav>
-<main><p id="status" role="status" hidden></p>
-<section id="page"><h1>Проверка страницы</h1><p class="muted">Анализ текста и структуры локально в браузере.</p><label>Режим<select id="page-mode"><option value="signals">Сигналы давления</option><option value="purchase">Покупка и подписка</option><option value="privacy">Конфиденциальность</option></select></label><div class="row"><button id="scan" class="primary">Проверить страницу</button><button id="clear" class="secondary">Снять рамки</button></div><div id="findings"></div><button id="save-page" class="secondary full" hidden>Сохранить результат</button></section>
-<section id="fact" hidden><h1>Проверка утверждения</h1><button id="read-selection" type="button" class="secondary">Взять выделение со страницы</button><label>Выделенный или введённый текст<textarea id="claim" rows="4" maxlength="2000"></textarea></label><label>Режим<select id="fact-mode"><option value="verify">Проверка источника</option><option value="search">Поиск публикаций</option><option value="compare">Сравнение публикаций</option><option value="advertising">Рекламное обещание</option></select></label><label class="note"><input id="consent" type="checkbox"> Разрешаю внешний поиск по этому утверждению<br><small>До 350 символов передаётся Google Fact Check (если настроен), FactCheck.org, Chequeado, Wikipedia и Crossref. Не передавайте личные данные.</small></label><label class="note"><input id="source-consent" type="checkbox"> Разрешаю чтение публичных статей FactCheck.org/Chequeado (без личных адресов)<br><small>Для других источников вставьте цитату или прочтите открытую страницу. Полный текст не уходит во внешний поиск.</small></label><details><summary>Добавить свою цитату</summary><label>Название<input id="manual-title"></label><label>Ссылка<input id="manual-url" type="url"></label><label>Выдержка<textarea id="manual-snippet" maxlength="1600"></textarea></label><button id="add-source" class="secondary">Добавить</button><button id="read-source" class="secondary">Прочитать публичную ссылку</button><div id="manual-list"></div></details><button id="check" class="primary full">Проверить</button><div id="fact-result"></div><button id="save-fact" class="secondary full" hidden>Сохранить результат</button></section>
-<section id="shot" hidden><h1>Снимок вкладки</h1><p class="muted">Снимок видимой области отправляется только локальному серверу, не сохраняется автоматически.</p><button id="capture" class="primary full">Снять и проанализировать</button><div id="shot-result"></div><p><a href="http://127.0.0.1:8000/" target="_blank" rel="noreferrer">Загрузить свой файл или вставить Ctrl+V в веб-сервисе</a></p></section>
-<section id="history" hidden><div class="row"><h1>История</h1><button id="clear-history" class="secondary">Очистить</button></div><p class="muted">Только записи, сохранённые вручную в этом браузере.</p><div id="history-list"></div></section>
-<section id="settings" hidden><h1>Настройки</h1><label><input id="auto" type="checkbox"> Автоматический локальный анализ</label><p class="muted small">Требует разрешения для всех сайтов. Личные страницы и формы с чувствительными данными исключаются.</p><label><input id="highlight" type="checkbox" checked> Подсвечивать найденные элементы</label><button id="grant-server" type="button" class="secondary">Разрешить браузеру доступ к серверу</button><p class="muted small">В Safari может потребоваться явно разрешить localhost или выбранный HTTPS-сайт; разрешение запрашивается только после нажатия.</p><label>Сервер API<input id="api-base" type="url" placeholder="http://127.0.0.1:8000"></label><p class="muted small">Локальный по умолчанию. При смене на удалённый HTTPS-сервер результаты выбранных проверок будут отправляться на этот сервер.</p><button id="save-settings" class="primary">Сохранить</button><p class="note">Отсутствие предупреждений не означает безопасность сайта. Сигналы не доказывают манипуляцию.</p></section>
-</main><script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Крючок</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header>
+ <button class="brand" data-tab="page" aria-label="Крючок, проверка страницы"><svg viewBox="0 0 26 32" fill="none" aria-hidden="true"><path d="M17 8v13a6.500 6.500 0 0 1-13 0v-4l4.500 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="5" r="3" stroke="currentColor" stroke-width="2.500"/></svg>Крючок</button>
+ <button class="quiet" data-tab="history">История</button><button class="quiet" data-tab="settings">Настройки</button>
+</header>
+<nav aria-label="Что проверить"><button data-tab="page">Страница</button><button data-tab="shot">Снимок экрана</button><button data-tab="fact">Правда ли это</button></nav>
+<p id="status" role="status" hidden></p>
+<main>
+ <section id="page">
+  <div id="catch" aria-hidden="true"></div>
+  <div id="summary" aria-live="polite"><h1>Проверяю страницу…</h1></div>
+  <div id="findings"></div>
+  <div class="bar" id="page-bar" hidden><label class="switch"><input id="marks" type="checkbox"><span>Отметки на странице</span></label><button id="save-page" class="secondary">Сохранить</button></div>
+  <div class="also"><p>Проверить на этой странице:</p><div class="row" id="modes"></div></div>
+ </section>
+ <section id="shot" hidden>
+  <div id="shot-intro"><h1>Снимок экрана</h1><p>Крючок снимет то, что сейчас видно на странице, и прочитает даже надписи на картинках.</p><button id="capture" class="primary">Снять и проверить</button><p class="small muted">Снимок уйдёт на сервер Крючка и там не сохранится.</p></div>
+  <div id="shot-result"></div>
+ </section>
+ <section id="fact" hidden>
+  <h1>Правда ли это?</h1>
+  <label>Утверждение<textarea id="claim" rows="3" maxlength="2000" placeholder="Например: девять из десяти врачей советуют эту пасту"></textarea></label>
+  <button id="read-selection" type="button" class="link">Взять выделенный текст со страницы</button>
+  <label class="switch"><input id="abroad" type="checkbox"><span>Искать и за рубежом<small>Нейросеть переведёт фразу и найденное, это дольше</small></span></label>
+  <div class="row"><button id="check" class="primary">Проверить</button><button id="check-ad" class="secondary">Разобрать как рекламу</button></div>
+  <p class="small muted">Крючок поищет фразу в интернете. Не пишите в ней личного.</p>
+  <div id="fact-result"></div>
+  <button id="save-fact" class="secondary" hidden>Сохранить</button>
+ </section>
+ <section id="history" hidden><h1>История</h1><p class="muted">Здесь только то, что вы сохранили. Записи лежат в этом браузере.</p><div id="history-list"></div><button id="clear-history" class="link" hidden>Очистить всё</button></section>
+ <section id="settings" hidden>
+  <h1>Настройки</h1>
+  <label class="switch"><input id="auto" type="checkbox"><span>Проверять каждую страницу<small>Число уловок появится на значке. Браузер спросит разрешение читать все сайты. Почту, переписку и страницы входа Крючок пропускает.</small></span></label>
+  <label class="switch"><input id="highlight" type="checkbox"><span>Отмечать уловки на странице</span></label>
+  <details><summary>Сервер</summary><p class="small muted">Страницы проверяются прямо в браузере. На сервер уходят только снимки и утверждения, которые вы проверяете сами.</p><label>Адрес<input id="api-base" type="url" placeholder="http://127.0.0.1:8000"></label><button id="save-settings" class="secondary">Сохранить адрес</button></details>
+  <p><a id="open-web" target="_blank" rel="noreferrer">Открыть сайт Крючка</a></p>
+ </section>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

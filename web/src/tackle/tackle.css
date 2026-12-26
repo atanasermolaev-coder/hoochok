@@ -1,0 +1,9 @@
+/* Снасть на леске: --w и --h размеры формы, --u пикселей на единицу (или готовая длина --px), --line длина лески. */
+.hang{--px:calc(var(--u,60)*1px);display:block;width:calc(var(--w)*var(--px));pointer-events:none}
+.hang-swing{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0}
+.hang-line{display:block;flex:none;width:1.5px;height:var(--line,0px);background:var(--thread);position:relative}
+/* Запас лески сверху: при забросе снасть проседает чуть ниже места. */
+.hang.cast .hang-line::before{content:"";position:absolute;left:0;bottom:100%;width:100%;height:160px;background:inherit}
+.hang-body{position:relative;display:block;flex:none;width:calc(var(--w)*var(--px));height:calc(var(--h)*var(--px))}
+.hang-body img,.hang-body canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hang-body canvas{visibility:hidden}

@@ -160,12 +160,12 @@ def test_search_mock(monkeypatch):
                 200,
                 json={
                     "query": {
-                        "search": [
+                        "pages": [
                             {
                                 "title": "Test",
                                 "pageid": 123,
-                                "snippet": "<b>test</b>",
-                                "timestamp": "2020-01-01",
+                                "index": 1,
+                                "extract": "A test is an examination.",
                             }
                         ]
                     }
@@ -190,7 +190,7 @@ def test_search_mock(monkeypatch):
                     "items": [
                         {
                             "DOI": "10.1234/abc",
-                            "title": ["Paper"],
+                            "title": ["A test paper"],
                             "author": [{"given": "A", "family": "B"}],
                             "published": {"date-parts": [[2020]]},
                             "abstract": "<p>Text</p>",
@@ -203,11 +203,14 @@ def test_search_mock(monkeypatch):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         src, errors = search("test", client)
     assert (
-        len(src) == 4
+        len(src) == 3
         and not errors
-        and any(s["provider"] == "Wikipedia" and s["snippet"] == "test" for s in src)
+        and any(
+            s["provider"] == "Википедия" and s["snippet"].startswith("A test")
+            for s in src
+        )
         and any(s["url"].startswith("https://doi.org/") for s in src)
-        and len([s for s in src if s["source_kind"] == "publisher_article"]) == 2
+        and len([s for s in src if s["source_kind"] == "publisher_article"]) == 1
     )
 
 

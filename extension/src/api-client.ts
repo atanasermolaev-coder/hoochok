@@ -10,11 +10,11 @@ export class ApiClient implements IRestApi {
         const settings={...defaults,...stored.settings as Partial<typeof defaults>|undefined};
         const base=normalizeApiBase(settings.apiBase||BASE);
         if(browserFamily()==="safari"||base!==BASE&&base!=="http://localhost:8000"){
-            if(!await extensionApi.permissions.contains({origins:[permissionPattern(base)]}))throw Error("Разрешение для выбранного сервера отсутствует. Откройте настройки расширения.");
+            if(!await extensionApi.permissions.contains({origins:[permissionPattern(base)]}))throw Error("Браузер не пускает расширение на сервер Крючка. Нажмите кнопку ещё раз и разрешите доступ.");
         }
-        const response=await fetchWithTimeout(base+"/api/v1/"+path,{method:"POST",headers:{"Content-Type":raw?"image/png":"application/json"},body:raw?body as BodyInit:JSON.stringify(body)},path==="check"?60000:45000);
-        const data=await response.json().catch(()=>({detail:"Некорректный ответ сервера"}));
-        if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"Ошибка сервера "+response.status);
+        const response=await fetchWithTimeout(base+"/api/v1/"+path,{method:"POST",headers:{"Content-Type":raw?"image/png":"application/json"},body:raw?body as BodyInit:JSON.stringify(body)},path==="check"?95000:45000).catch(()=>{throw Error("Сервер Крючка не отвечает. Проверка самой страницы работает и без него.")});
+        const data=await response.json().catch(()=>({detail:"Сервер ответил непонятно. Попробуйте ещё раз."}));
+        if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"Сервер не справился с запросом ("+response.status+").");
         return data as T;
     }
 }

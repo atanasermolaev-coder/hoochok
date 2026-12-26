@@ -11,5 +11,5 @@ for(const variant of variants){
  await rm(variant.dir,{recursive:true,force:true});await mkdir(variant.dir,{recursive:true});
  await build({entryPoints:["src/content.ts","src/background.ts","src/popup.ts"],bundle:true,format:"iife",target:variant.target,outdir:variant.dir,minify:false});
  await writeFile(`${variant.dir}/manifest.json`,JSON.stringify(variant.manifest,null,2)+"\n");
- for(const name of ["popup.html","popup.css","icons"])await cp(name,`${variant.dir}/${name}`,{recursive:true});
+ for(const name of ["popup.html","popup.css","server.json","icons","fonts","lures"])await cp(name,`${variant.dir}/${name}`,{recursive:true});
 }

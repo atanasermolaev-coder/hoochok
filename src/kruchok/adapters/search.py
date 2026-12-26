@@ -2,21 +2,31 @@
 
 import html, re, time, threading
 from concurrent.futures import ThreadPoolExecutor
+from kruchok.adapters.wikipedia import coverage, terms, wikipedia
 from kruchok.adapters.fact_sources import (
+    PUBLISHER_LANGUAGE,
     PUBLISHERS,
-    google_claims,
+    google_reviews,
     google_enabled,
     publisher_articles,
 )
 from collections import deque
 import httpx
-from kruchok.config import SEARCH_ENABLED
+from kruchok.config import SEARCH_ENABLED, user_agent
 from html.parser import HTMLParser
 from kruchok.domain.ports import SearchUnavailable, SearchPort, SearchResponse
 from kruchok.domain.entities import Publication
 
 _recent = deque()
 _lock = threading.Lock()
+# Недавние ответы, десять минут в памяти: повторное нажатие не тратит чужие запросы.
+_answers: dict[str, tuple[float, list]] = {}
+
+
+def language_of(text: str) -> str:
+    if re.search("[А-Яа-яЁё]", text):
+        return "ru"
+    return "es" if re.search("[ñ¿¡]", text, re.I) else "en"
 
 
 def check_rate():
@@ -25,7 +35,7 @@ def check_rate():
         while _recent and _recent[0] < now - 60:
             _recent.popleft()
         if len(_recent) >= 12:
-            raise SearchUnavailable("Предел частоты поиска: повторите через минуту.")
+            raise SearchUnavailable("Слишком много запросов подряд. Повторите через минуту.")
         _recent.append(now)
 
 
@@ -58,38 +68,8 @@ def source_type(url):
     return "публикация"
 
 
-def wiki(client, q, language):
-    base = f"https://{language}.wikipedia.org"
-    resp = client.get(
-        base + "/w/api.php",
-        params={
-            "action": "query",
-            "list": "search",
-            "srsearch": q,
-            "srlimit": 5,
-            "format": "json",
-            "utf8": 1,
-        },
-    )
-    resp.raise_for_status()
-    results = []
-    for a in resp.json().get("query", {}).get("search", []):
-        results.append(
-            {
-                "title": clean(a.get("title")),
-                "url": base + "/?curid=" + str(int(a["pageid"])),
-                "snippet": clean(a.get("snippet"))[:180],
-                "author": "Участники Википедии",
-                "date": str(a.get("timestamp", ""))[:10],
-                "provider": "Wikipedia",
-                "source_type": "энциклопедическая справка (вторичный источник)",
-                "source_kind": "reference",
-            }
-        )
-    return results
-
-
 def crossref(client, q):
+    wanted = terms(q)
     resp = client.get(
         "https://api.crossref.org/works",
         params={
@@ -109,12 +89,16 @@ def crossref(client, q):
             " ".join(filter(None, [n.get("given"), n.get("family")]))
             for n in a.get("author", [])[:4]
         ]
+        title = clean((a.get("title") or [""])[0])
+        # Crossref возвращает пять работ на любой запрос, в том числе совсем о другом.
+        if not title or coverage(wanted, title) < 0.5:
+            continue
         out.append(
             {
-                "title": clean((a.get("title") or ["Без заголовка"])[0]),
+                "title": title,
                 "url": "https://doi.org/" + doi,
                 "snippet": clean(a.get("abstract"))[:180]
-                or "Аннотация не предоставлена поисковым API.",
+                or "Описания нет.",
                 "author": ", ".join(names) or a.get("publisher") or "Не указан",
                 "date": "-".join(map(str, dates)),
                 "provider": "Crossref",
@@ -125,41 +109,56 @@ def crossref(client, q):
     return out
 
 
-def search(query, client=None):
+def about(claim: str, source: dict) -> float:
+    """Насколько лучшее место статьи совпадает с фразой по словам."""
+    wanted = terms(claim)
+    return max(coverage(wanted, t) for t in [source["title"], source["snippet"], *source.get("fragments", [])])
+
+
+def search(query, client=None, abroad=""):
+    """Материалы и имена тех, кто не ответил. abroad: язык перевода, если ищем не на языке фразы."""
     if not SEARCH_ENABLED:
-        raise SearchUnavailable("Интернет-поиск отключён настройкой сервера.")
+        raise SearchUnavailable("На этом сервере поиск в интернете выключен.")
     # Query only, never URL, context, screenshot or cookies; caller has consented.
     q = " ".join(query.split())[:350]
     if not q:
         raise ValueError("Пустой запрос")
-    language = "ru" if re.search("[А-Яа-яЁё]", q) else "en"
+    language = abroad or language_of(q)
     own = client is None
     if own:
-        check_rate()
+        saved = _answers.get(abroad + q)
+        if saved and time.monotonic() - saved[0] < 600:
+            return saved[1], []
+        # Переводы относятся к проверке, которую уже посчитали.
+        if not abroad:
+            check_rate()
     try:
         client = client or httpx.Client(
-            timeout=httpx.Timeout(6, connect=3),
+            # Второй шаг и так долгий, поэтому медленных там ждём дольше.
+            timeout=httpx.Timeout(12 if abroad else 6, connect=3),
             follow_redirects=False,
-            headers={"User-Agent": "Kruchok-Research/1.0 (local educational project)"},
+            headers={"User-Agent": user_agent()},
         )
     except (ImportError, ValueError) as exc:
         raise SearchUnavailable("Проверьте настройки сетевого прокси.") from exc
-    # Prioritise dedicated fact-check providers; the generic reference APIs remain
-    # available to look for background and scientific sources. Run bounded calls
-    # concurrently so one slow publisher cannot serially delay all others.
+    # Сначала те, кто проверяет факты, потом справочники. Источники зависят от языка утверждения:
+    # англоязычный архив на русский запрос не отвечает. Опрашиваем разом, чтобы один медленный не держал всех.
     providers = []
     if google_enabled():
         providers.append(
-            ("Google Fact Check Tools", lambda: google_claims(client, q, clean))
+            ("Google Fact Check Tools", lambda: google_reviews(client, q, clean, language if abroad or language == "ru" else ""))
         )
     for name in PUBLISHERS:
+        if PUBLISHER_LANGUAGE[name] != language:
+            continue
         providers.append(
             (name, lambda name=name: publisher_articles(client, name, q, clean))
         )
-    providers += [
-        ("Wikipedia", lambda: wiki(client, q, language)),
-        ("Crossref", lambda: crossref(client, q)),
-    ]
+    # Запросов к Википедии мало, испанскую поэтому не спрашиваем: новых ответов она не добавляла.
+    if abroad != "es":
+        providers.append(("Википедия", lambda: wikipedia(client, q, language)))
+    if language == "en":
+        providers.append(("Crossref", lambda: crossref(client, q)))
     out = []
     errors = []
     try:
@@ -179,7 +178,7 @@ def search(query, client=None):
                     # should never leak into a response.
                     errors.append(provider)
         if len(errors) == len(providers):
-            raise SearchUnavailable("Все поисковые сервисы временно недоступны.")
+            raise SearchUnavailable("Поиск сейчас не отвечает. Попробуйте ещё раз через минуту.")
         seen = set()
         unique = []
         for a in out:
@@ -190,6 +189,17 @@ def search(query, client=None):
             if key not in seen:
                 unique.append(a)
                 seen.add(key)
+        # Есть разбор редакции: статьи, где совпала пара слов из фразы, рядом с ним только мешают.
+        if any(a.get("review") for a in unique):
+            unique = [
+                a
+                for a in unique
+                if a["source_kind"] != "reference" or about(q, a) >= 0.67
+            ]
+        if own and not errors:
+            if len(_answers) >= 64:
+                _answers.pop(next(iter(_answers)))
+            _answers[abroad + q] = (time.monotonic(), unique)
         return unique, errors
     finally:
         if own:
@@ -200,3 +210,11 @@ class WebSearchAdapter(SearchPort):
     def find(self, query: str) -> SearchResponse:
         sources, errors = search(query)
         return SearchResponse([Publication.from_dict(s) for s in sources], errors)
+
+    def find_abroad(self, query: str, language: str) -> SearchResponse:
+        sources, errors = search(query, abroad=language)
+        # Архивы редакций отдают и статьи не по теме: нейросети их читать незачем.
+        close = [s for s in sources if s.get("review") or about(query, s) >= 0.5]
+        return SearchResponse(
+            [Publication.from_dict({**s, "language": language}) for s in close], errors
+        )

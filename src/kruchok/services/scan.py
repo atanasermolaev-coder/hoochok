@@ -37,7 +37,7 @@ class ScanService:
         t1 = time.perf_counter()
         if not blocks:
             raise NoTextFound(
-                "Текст на снимке не распознан. Индекс не рассчитан; попробуйте другой снимок."
+                "На картинке не нашлось текста. Индекс не рассчитан, попробуйте другой снимок."
             )
         for block in blocks:
             block.score_with(self.classifier.classify(block.text))

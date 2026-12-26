@@ -1,0 +1,105 @@
+/* Учебные страницы намеренно светлые и чужие: это не наш интерфейс, а то, что мы проверяем. */
+.mock{position:relative;background:#fff;color:#17191f;border-radius:16px;overflow:hidden;font:400 16px/1.4 "Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;letter-spacing:0;text-align:left;color-scheme:light}
+.mock b{font-weight:700}
+.mock-top{display:flex;align-items:center;gap:26px;padding:17px 30px;border-bottom:1px solid #e4e7ec;font-size:14.5px;color:#59606d}
+.mock-top b{font-size:20px;color:#17191f;letter-spacing:-.02em;margin-right:auto}
+.spot{display:block;width:fit-content;max-width:100%;color:inherit;font:inherit;text-align:left;border-radius:6px;padding:4px 8px;margin:0 -8px;cursor:inherit;position:relative;transition:background-color .15s,color .15s}
+.spot:focus-visible{outline:3px solid #1d5fe0;outline-offset:1px}
+.spot.clean{background:#e9f4ee;color:#1f5a3c}
+.spot.caught,.spot.missed{background:var(--c);color:#141416;text-decoration:none;opacity:1}
+.spot.caught{animation:tug .5s cubic-bezier(.16,1,.3,1) .16s}
+.spot.missed{outline:2px dashed #17191f;outline-offset:-2px}
+@keyframes tug{0%{transform:none}25%{transform:translateY(-7px) rotate(-.7deg)}60%{transform:translateY(1px)}}
+.mock-clock{font-variant-numeric:tabular-nums}
+.mock-option.spot{display:flex;align-items:center;gap:10px}
+.mock-tick{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#1d5fe0;flex:none}
+.mock-tick svg{width:15px;height:15px}
+
+.shop-sale{background:#e9482b;color:#fff;padding:9px 30px;font-size:23px;font-weight:700;letter-spacing:-.01em}
+.shop-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:34px;padding:26px 30px 22px}
+.shop-photo{background:#dfe5ee;border-radius:12px;display:grid;place-items:center;min-height:330px}
+.shop-photo svg{width:82%;max-height:340px}
+.shop-info{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.shop-name{font-size:29px;line-height:1.15;letter-spacing:-.02em;margin-bottom:4px}
+.shop-price.spot{font-size:31px;font-weight:700;letter-spacing:-.02em;padding-block:2px}
+.shop-timer.spot{font-weight:600;padding-block:7px;margin:3px 0 5px}
+.shop-timer.spot:not(.caught,.missed,.clean){background:#fde8e2;color:#a92a14}
+.shop-hot.spot:not(.caught,.missed,.clean){color:#c9311a}
+.shop-hot.spot{font-weight:600}
+.shop-info .mock-option{margin-top:8px}
+.shop-buy.spot{margin:12px 0 2px;padding:12px 30px;border-radius:9px;font-weight:600}
+.shop-buy.spot:not(.clean){background:#17191f;color:#fff}
+.shop-decline.spot:not(.caught,.missed,.clean){color:#626977}
+.shop-decline.spot{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.shop-foot{display:flex;flex-wrap:wrap;gap:4px 34px;padding:13px 30px 17px;border-top:1px solid #e4e7ec;font-size:15px;color:#454c59}
+
+.news-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;padding:24px 30px;align-items:center}
+.news-photo{border-radius:10px;overflow:hidden;aspect-ratio:1.75}
+.news-photo svg{display:block;width:100%;height:100%}
+.news-big.spot{font-size:29px;line-height:1.18;font-weight:700;letter-spacing:-.02em}
+.news-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;padding:0 30px 14px}
+.news-list .spot{font-size:17px;font-weight:600;line-height:1.35;padding-block:11px;align-self:start}
+.news-ad.spot{width:auto;display:block;margin:4px 30px 28px;padding:16px 20px;border-radius:10px;font-weight:600;max-width:none}
+.news-ad.spot:not(.caught,.missed){background:#eef1e4}
+
+.cancel-body{display:flex;flex-direction:column;align-items:center;padding:30px 30px 24px;text-align:center}
+.cancel-title{font-size:32px;letter-spacing:-.02em;line-height:1.15;margin-bottom:4px}
+.cancel .spot{text-align:center}
+.cancel-card{width:min(100%,470px);margin:18px 0 14px;padding:22px 26px;border-radius:16px;background:#eee9fb;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cancel-offer.spot{font-size:23px;font-weight:700;letter-spacing:-.01em}
+.cancel-stay.spot{width:100%;font-weight:700;font-size:18px;border-radius:12px;padding:15px;margin:10px 0 2px}
+.cancel-stay.spot:not(.clean){background:#5b34d6;color:#fff}
+.cancel-shame.spot:not(.caught,.missed,.clean){color:#5d5a72}
+.cancel-shame.spot{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.cancel-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;font-size:14.5px;color:#454c59}
+.cancel-tiny.spot:not(.caught,.missed){color:#a3a7b1}
+.cancel-tiny.spot{font-size:12px;margin-top:14px}
+
+.window .shop-photo{min-height:300px}
+
+/* Игра */
+.hunt{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:48px;align-items:start}
+.hunt-page{position:relative;border-radius:16px;cursor:url("./hook-cursor.svg") 9 27,pointer}
+.hunt-cast{position:absolute;top:0;width:0;border-left:1.5px solid rgb(23 25 31/.32);pointer-events:none;transform-origin:top;animation:cast-line .32s cubic-bezier(.3,0,.2,1)}
+.hunt-cast svg{position:absolute;left:-10.5px;bottom:-17px;width:20px;height:25px;color:#17191f}
+@keyframes cast-line{from{transform:translateY(-100%)}}
+.hunt-side{position:sticky;top:96px}
+.hunt-score{font-size:1.75rem;letter-spacing:-.025em;line-height:1.15;margin:0 0 14px}
+.hunt-hooks{display:flex;gap:12px;margin:0 0 20px}
+.hunt-hooks i{width:22px;height:28px;background:rgb(118 118 127/.5);-webkit-mask:url("./hook.svg") center/contain no-repeat;mask:url("./hook.svg") center/contain no-repeat;transition:background-color .2s}
+.hunt-hooks i.on{background:var(--c);animation:tug .5s cubic-bezier(.16,1,.3,1)}
+.hunt-note{font-size:1.0625rem;min-height:7.5em}
+.hunt-note p{margin:.5rem 0 0}.hunt-note>p:first-child{margin-top:0}
+.hunt-note strong{font-weight:500}
+.hunt.done .hunt-note{min-height:0;margin-bottom:22px}
+.hunt.done .hunt-side{position:static}
+.hunt-list{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:30px 48px}
+.hunt-list p{color:var(--sub);margin:.4rem 0 0}
+.hunt-list strong{color:var(--ink);font-weight:500}
+.hunt-list em{font-style:normal;color:var(--bad)}
+/* Когда счёт не помещается сбоку, он держится у нижнего края окна: видно, что вы поймали. */
+@media(max-width:1000px){
+ .hunt{display:block}
+ .hunt-side{position:sticky;top:auto;bottom:0;z-index:2;background:var(--raise);box-shadow:0 0 0 100vmax var(--raise);clip-path:inset(0 -100vmax);padding:16px 0 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;align-items:center}
+ .hunt-side>*{grid-column:1/-1;margin:0}
+ .hunt-score{grid-column:1;font-size:1.25rem}.hunt-hooks{grid-column:2;gap:9px}.hunt-hooks i{width:17px;height:22px}
+ .hunt-note{font-size:1rem;min-height:5.5em}
+ .hunt.done .hunt-side{display:block;padding-top:28px;background:none;box-shadow:none}
+ .hunt.done .hunt-score{font-size:1.75rem;margin-bottom:14px}.hunt.done .hunt-hooks{margin-bottom:18px}.hunt.done .hunt-hooks i{width:22px;height:28px}
+ .hunt-list{margin-top:34px}
+}
+@media(max-width:640px){
+ .mock{border-radius:0;font-size:15px}
+ .hunt-page{margin:0 -20px}
+  .mock-top{padding:13px 20px;gap:16px}.mock-top span:nth-of-type(n+3){display:none}
+ .shop-sale{padding:8px 20px;font-size:20px}
+ .shop-body{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 20px}
+ .shop-photo{min-height:0}.shop-photo svg{width:52%}
+ .shop-foot{padding:10px 20px 14px;gap:2px 24px}
+ .news-lead{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px 20px 8px}.news-big.spot{font-size:23px}
+ .news-list{grid-template-columns:minmax(0,1fr);padding:0 20px 10px}
+ .news-ad.spot{margin:4px 20px 20px}
+ .cancel-body{padding:22px 20px}.cancel-card{padding:18px 16px}.cancel-offer.spot{font-size:20px}
+ .spot{padding-block:7px}
+}
+@media(prefers-reduced-motion:reduce){.spot.caught,.hunt-cast,.hunt-hooks i.on{animation:none}}
